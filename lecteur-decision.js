@@ -23,8 +23,8 @@
     'rappel des faits', 'rappel de la procedure', 'objet de la demande',
   ];
   const DISPOSITIF = ['par ces motifs', 'dispositif'];
-  const ROLE = /^(partie\s+(demanderesse|defenderesse|requerante|requise|appelante|intimee|intervenante|civile|poursuivante)|(le\s+)?(demandeur|defendeur|requerant|appelant|intime)s?\b)/;
-  const NEVER_MERGE = /^(partie\s|comparant|assiste|represente|demeurant|etant\s|e\s?n\s?t\s?r\s?e|e\s?t$|dans la cause|-\s|•|\d+[.)]\s)/;
+  const ROLE = /^(parties?\s+(demanderesses?|defenderesses?|requerantes?|requises?|appelantes?|intimees?|intervenantes?|civiles?|poursuivantes?)|(le\s+)?(demandeur|defendeur|requerant|appelant|intime)s?\b)/;
+  const NEVER_MERGE = /^(parties?\s|sub\s\d|comparant|assiste|represente|demeurant|etant\s|e\s?n\s?t\s?r\s?e|e\s?t$|dans la cause|-\s|•|\d+[.)]\s)/;
   const TERMINAL = /[.:;!?»”)]\s*$/;
   const VERBS = /^(dit|declare|condamne|ordonne|fixe|rejette|donne acte|resilie|autorise|reserve|constate|prononce|invite|renvoie|laisse|deboute|annule|confirme|infirme|accorde|refuse|met|rappelle|statue|se declare|dit n)/i;
   const MOIS = 'janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre';
@@ -48,7 +48,7 @@
     const lines = raw.replace(/\r/g, '').replace(/ /g, ' ').split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim());
     lines.forEach((l, i) => {
       if (/^-{2,}\s*page suivante\s*-{2,}$/i.test(l)) return out.push('');
-      if (/^\d{1,3}$/.test(l) && (i === 0 || lines[i - 1] === '' || /page suivante/i.test(lines[i - 1]))) return;
+      if (/^\d{1,3}$/.test(l)) return;   // numéro de page isolé
       if (i < 12 && /pseudonymis|anonymis|valeur purement informative/i.test(l)) { notice.push(l.replace(/^\*\s*/, '')); return; }
       if (/^[_\-–—=]{5,}$/.test(l)) return out.push('\u0000rule');
       out.push(unspace(l));
@@ -70,7 +70,8 @@
       const longOpen = cur.length >= 68 && !TERMINAL.test(cur);
       const wrapped = hyphen || longOpen || ((!TERMINAL.test(cur) || /,$/.test(cur)) && startsLower);
       const dateLine = cur.length < 70 && /^(audience publique )?du\s/i.test(cur);
-      const forced = (NEVER_MERGE.test(fold(l)) && !hyphen) || isHeading(cur, true) || dateLine;
+      const nextIsHead = isMajor(l) || isLettered(l) || /^(le jugement qui suit|l[’']ordonnance qui suit|l[’']arr[êe]t qui suit)\s*:?$/i.test(l);
+      const forced = (NEVER_MERGE.test(fold(l)) && !hyphen) || isHeading(cur, true) || dateLine || nextIsHead;
       if (wrapped && !forced && cur.length > 30) cur += (hyphen ? '' : ' ') + l;
       else { push(); cur = l; }
     }
@@ -78,10 +79,12 @@
     return blocks;
   }
 
+  const LETTERED = /^([A-Z]|[IVX]{1,4})[.)]\s+\S[^\n]{2,110}$/;
+  const isLettered = (t) => LETTERED.test(t) && !/[.;:,]$/.test(t);
   function isMajor(t) { return MAJOR.includes(fold(t).replace(/[:.]+$/, '')); }
   function isHeading(t, strictOnly) {
     if (!t || t === '\u0000rule') return false;
-    if (isMajor(t)) return true;
+    if (isMajor(t) || isLettered(t)) return true;
     if (strictOnly) return false;
     const words = t.split(/\s+/).length;
     return t.length <= 70 && words <= 9 && /^[A-ZÀ-ÝÉ«“]/.test(t) && !/[.;,:]$/.test(t) && !/,/.test(t) && !/^(Lors|Sur|Par|Suivant|Vu|Aucun|Aucune|Il|Elle)\s/.test(t);
@@ -119,24 +122,19 @@
     const siege = head.findIndex((h) => /^le tribunal de paix de/i.test(h));
     if (siege >= 0) { doc.meta.push(['Siège', head[siege].replace(/,?\s*a rendu le jugement qui suit$/i, '').replace(/,$/, '') + (head[siege + 1] && /^si[ée]geant/i.test(head[siege + 1]) ? ' — ' + head[siege + 1].replace(/,$/, '') : '')]); head.splice(siege, head[siege + 1] && /^si[ée]geant/i.test(head[siege + 1]) ? 2 : 1); }
 
-    // parties : description = bloc précédant la ligne de rôle
-    const rest = [];
+    // parties : tous les blocs qui précèdent la ligne de rôle décrivent la partie
+    const CONN = /^(e\s?n\s?t\s?r\s?e|entre|e\s?t|dans la cause( entre)?\s*:?)$/i;
+    const SKIP = /^(décision|decision|jugement|ordonnance|arrêt)$/i;
+    let pend = [];
     for (let i = 0; i < head.length; i++) {
-      if (ROLE.test(fold(head[i]))) {
-        const prev = rest.pop();
-        doc.parties.push({ role: cap(head[i].replace(/[.,]$/, '')), text: prev || '', extra: [] });
-        continue;
-      }
+      const h = head[i];
+      if (CONN.test(h) || SKIP.test(h)) continue;
+      if (ROLE.test(fold(h))) { doc.parties.push({ role: cap(h.replace(/[.,]$/, '')), text: pend, extra: [] }); pend = []; continue; }
       const last = doc.parties[doc.parties.length - 1];
-      if (last && /^(comparant|assist|repr[ée]sent)/i.test(head[i])) { last.extra.push(head[i]); continue; }
-      rest.push(head[i]);
+      if (last && /^(comparant|assist|repr[ée]sent|sub\s\d|étant|etant|présent)/i.test(h)) { last.extra.push(h); continue; }
+      pend.push(h);
     }
-    // une partie défenderesse sans rôle écrit : le bloc « PERSONNE… demeurant » suit sa description
-    doc.intro = rest.filter((r) => !/^(e\s?n\s?t\s?r\s?e|entre|et|dans la cause( entre)?\s*:?|et\s*:?)$/i.test(r) && !/^(décision|decision|jugement)$/i.test(r) && !/^[\u0000]/.test(r));
-    // lignes restantes qui sont des « suites » de parties (ex. : « étant présent lors… »)
-    doc.parties.forEach((p) => { p.text = p.text.replace(/\s+/g, ' '); });
-    const orphan = doc.intro.filter((r) => /^(étant|etant|comparant|présent|present)/i.test(r));
-    if (orphan.length && doc.parties.length) { doc.parties[doc.parties.length - 1].extra.push(...orphan); doc.intro = doc.intro.filter((r) => !orphan.includes(r)); }
+    doc.intro = pend;
 
     // corps : sections
     let sec = { level: 2, title: '', id: 's0', blocks: [], kind: 'texte' };
@@ -145,9 +143,9 @@
       if (b === '\u0000rule') return;
       if (/^(le jugement qui suit|l[’']ordonnance qui suit)/i.test(b)) {
         sec.blocks.push({ t: 'lead', v: b });
-      } else if (isHeading(b) && (isMajor(b) || (body[i + 1] && body[i + 1].length > 50 && body[i + 1] !== '\u0000rule'))) {
-        const major = isMajor(b);
-        sec = { level: major ? 2 : 3, title: major ? cap(b.replace(/[:.]+$/, '')) : b.replace(/[:.]+$/, ''), blocks: [], kind: DISPOSITIF.includes(fold(b)) ? 'dispositif' : 'texte' };
+      } else if (isHeading(b) && (isMajor(b) || isLettered(b) || (body[i + 1] && body[i + 1].length > 50 && body[i + 1] !== '\u0000rule'))) {
+        const major = isMajor(b) || isLettered(b);
+        sec = { level: major ? 2 : 3, title: isMajor(b) ? cap(b.replace(/[:.]+$/, '')) : b.replace(/[:.]+$/, ''), blocks: [], kind: DISPOSITIF.includes(fold(b)) ? 'dispositif' : 'texte' };
         sec.id = 's' + secs.length + '-' + slug(sec.title);
         secs.push(sec);
       } else if (/^(l e j|le jugement qui suit|l[’']ordonnance qui suit)/i.test(b)) {
@@ -207,7 +205,7 @@
     if (meta.length || doc.parties.length || doc.intro.length) {
       h.push('<header class="jr-head">');
       if (meta.length) h.push('<dl class="jr-meta">' + meta.map((m) => `<div><dt>${esc(labels[m[0]] || m[0])}</dt><dd>${inline(m[1])}</dd></div>`).join('') + '</dl>');
-      if (doc.parties.length) h.push('<div class="jr-parties">' + doc.parties.map((q) => `<section class="jr-party"><h2>${esc(q.role)}</h2><p>${inline(q.text)}</p>${q.extra.map((e) => `<p class="jr-party-extra">${inline(e)}</p>`).join('')}</section>`).join('') + '</div>');
+      if (doc.parties.length) h.push('<div class="jr-parties">' + doc.parties.map((q) => `<section class="jr-party"><h2>${esc(q.role)}</h2><p>${q.text.map((t) => inline(t)).join('</p><p>')}</p>${q.extra.map((e) => `<p class="jr-party-extra">${inline(e)}</p>`).join('')}</section>`).join('') + '</div>');
       if (doc.intro.length) h.push('<div class="jr-intro">' + doc.intro.map((i) => `<p>${inline(i)}</p>`).join('') + '</div>');
       h.push('</header>');
     }

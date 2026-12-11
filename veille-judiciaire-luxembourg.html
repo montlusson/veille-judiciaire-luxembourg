@@ -5578,7 +5578,7 @@ function _normApostrophes(s){ return s.replace(/[’‘]/g, "'"); }
    n'a pas pu être analysé : l'appelant garde alors l'ancien affichage brut. */
 function renderFulltextHtml(text, q, tools){
   if(!text || typeof DecisionReader === 'undefined') return null;
-  return DecisionReader.html(reflowFulltext(text), { q: q, tools: !!tools });
+  return DecisionReader.html(text, { q: q, tools: !!tools });   /* texte brut : le lecteur recompose lui-même les paragraphes */
 }
 
 function reflowFulltext(text){
