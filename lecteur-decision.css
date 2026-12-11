@@ -1,0 +1,79 @@
+/* Lecteur de décisions — confort de lecture (voir lecteur-decision.js).
+   Reprend les variables de l'outil (--text, --card-border, --accent-blue…). */
+.jr-doc {
+  --jr-size: 17px;
+  --jr-ink: var(--text, #101114);
+  --jr-soft: var(--text-muted, #6B6B6E);
+  --jr-line: var(--card-border, #E4E4E1);
+  --jr-card: var(--card-bg, #fff);
+  --jr-accent: var(--accent-blue, #5E71A1);
+  --jr-accent-bg: #EAEEF7;
+  --jr-amt: #7A4A00; --jr-amt-bg: #FFF3DC; --jr-ph-bg: #F1EFE9;
+  --jr-serif: "Source Serif 4", "Iowan Old Style", Charter, Georgia, serif;
+  --jr-sans: 'Roboto', Arial, sans-serif;
+  --jr-head: 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  container-type: inline-size;
+  color: var(--jr-ink);
+  font: 400 var(--jr-size)/1.75 var(--jr-serif);
+  white-space: normal;               /* remplace le pre-wrap de l'ancien affichage */
+  max-width: 44em; margin: 0 auto;
+  text-rendering: optimizeLegibility;
+}
+.jr-doc[data-font="sans"] { font-family: var(--jr-sans); line-height: 1.7; }
+
+.jr-tools { position: sticky; top: 0; z-index: 3; display: flex; gap: 6px; justify-content: flex-end;
+  padding: 6px 0 10px; margin-bottom: 8px; background: var(--bg, #fff); }
+.jr-tools button { border: 1px solid var(--jr-line); background: var(--jr-card); color: var(--jr-ink); border-radius: 8px;
+  min-width: 38px; height: 30px; cursor: pointer; font: 600 13px var(--jr-sans); }
+.jr-tools button:hover { border-color: var(--jr-accent); color: var(--jr-accent); }
+
+/* Identité de la décision */
+.jr-head { margin: 0 0 32px; padding-bottom: 26px; border-bottom: 1px solid var(--jr-line); }
+.jr-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5em, 1fr)); gap: 14px 28px; margin: 0; }
+.jr-meta dt { font: 700 11px var(--jr-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--jr-soft); }
+.jr-meta dd { margin: 3px 0 0; font: 400 14px/1.5 var(--jr-sans); }
+.jr-parties { display: grid; grid-template-columns: repeat(auto-fit, minmax(15em, 1fr)); gap: 12px; margin-top: 20px; }
+.jr-party { background: var(--jr-card); border: 1px solid var(--jr-line); border-radius: 10px; padding: 14px 16px; }
+.jr-party h2 { margin: 0 0 6px; font: 700 11px var(--jr-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--jr-accent); }
+.jr-party p { margin: 0; font: 400 14px/1.6 var(--jr-sans); }
+.jr-party .jr-party-extra { margin-top: 8px; color: var(--jr-soft); font-size: 13px; }
+.jr-intro p { margin: 14px 0 0; font: 400 14px/1.6 var(--jr-sans); color: var(--jr-soft); }
+
+/* Plan cliquable */
+.jr-plan { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 0 0 34px; font: 600 12.5px var(--jr-sans); }
+.jr-plan span { margin-right: 4px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--jr-soft); font-size: 11px; }
+.jr-plan button { border: 1px solid var(--jr-line); background: var(--jr-card); color: var(--jr-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; font: inherit; }
+.jr-plan button:hover { border-color: var(--jr-accent); color: var(--jr-accent); }
+
+/* Texte */
+.jr-body p { margin: 0 0 1.15em; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty; }
+.jr-body p.jr-lead { color: var(--jr-soft); font-style: italic; margin: 1.6em 0 1.2em; }
+.jr-body ul { margin: 0 0 1.4em; padding-left: 1.3em; }
+.jr-body li { margin-bottom: .6em; padding-left: .2em; }
+.jr-body li::marker { color: var(--jr-accent); }
+.jr-sec { scroll-margin-top: 54px; }
+.jr-sec h2 { margin: 3em 0 1em; padding-top: 1.1em; border-top: 1px solid var(--jr-line);
+  font: 700 1.35em/1.25 var(--jr-head); letter-spacing: .005em; text-wrap: balance; color: var(--jr-ink); }
+.jr-sec:first-child h2 { margin-top: 0; border-top: 0; padding-top: 0; }
+.jr-sec h3 { margin: 2em 0 .7em; font: 700 .9em/1.35 var(--jr-sans); letter-spacing: .01em; color: var(--jr-accent); }
+
+/* Repères dans le texte */
+.jr-ph { display: inline-block; padding: 0 .4em; border-radius: 5px; background: var(--jr-ph-bg); font: 600 .8em/1.55 var(--jr-sans); white-space: nowrap; }
+.jr-amt { font-weight: 700; color: var(--jr-amt); background: var(--jr-amt-bg); padding: 0 .3em; border-radius: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.jr-date { white-space: nowrap; }
+.jr-ref { border-bottom: 1.5px solid rgba(94,113,161,.45); }
+.jr-doc mark { background: #FAEDC8; color: inherit; border-radius: 3px; padding: 0 2px; }
+
+/* Dispositif : ce que le tribunal décide */
+.jr-dispositif { margin-top: 3em; padding: 22px 24px 8px; background: var(--jr-card); border: 1px solid var(--jr-line); border-left: 5px solid var(--jr-accent); border-radius: 10px; }
+.jr-dispositif h2 { margin-top: 0; border-top: 0; padding-top: 0; font: 700 .85em var(--jr-sans); text-transform: uppercase; letter-spacing: .08em; color: var(--jr-accent); }
+.jr-orders { list-style: none; counter-reset: o; margin: 0 0 1.3em; padding: 0; }
+.jr-orders li { counter-increment: o; position: relative; padding: 2px 0 2px 2.3em; margin-bottom: .8em; }
+.jr-orders li::before { content: counter(o); position: absolute; left: 0; top: .25em; width: 1.55em; height: 1.55em; border-radius: 50%;
+  display: grid; place-items: center; background: var(--jr-accent-bg); color: var(--jr-accent); font: 700 .72em var(--jr-sans); }
+.jr-orders strong { color: var(--jr-accent); }
+
+.jr-notice { margin-top: 3em; padding-top: 14px; border-top: 1px solid var(--jr-line); font: 400 12px/1.5 var(--jr-sans); color: var(--jr-soft); }
+
+/* Plein écran : plus de place, texte un peu plus grand */
+.fulltext-modal-body .jr-doc { --jr-size: 18px; padding-bottom: 40px; }

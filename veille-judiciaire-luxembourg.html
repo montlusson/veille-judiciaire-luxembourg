@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700&family=Roboto:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lecteur-decision.css">
 <style>
 :root{
   --bg:#FFFFFF;
@@ -3265,7 +3266,7 @@ function openReader(id){
       <div class="reader-section-title" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin:14px 0 10px;">
         ${isDE?'Auszug aus dem Urteil':'Texte extrait du jugement'}
       </div>
-      <div class="detail-full-text" id="detail-fulltext-body">${hl(reflowFulltext(d.fulltext||d.excerpt)||'— '+(isDE?'Text nicht verfügbar':'Texte non disponible pour cette décision')+' —')}</div>
+      <div class="detail-full-text" id="detail-fulltext-body">${renderFulltextHtml(d.fulltext||d.excerpt, q, false)||hl(reflowFulltext(d.fulltext||d.excerpt)||'— '+(isDE?'Text nicht verfügbar':'Texte non disponible pour cette décision')+' —')}</div>
       ${d.entities&&(d.entities.societes.length||d.entities.montants.length)?`
       <div style="margin-top:22px;">
         <div class="reader-section-title" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin-bottom:10px;">${isDE?'Automatisch extrahierte Entitäten':'Entités extraites automatiquement'}</div>
@@ -3286,7 +3287,7 @@ function openReader(id){
       .then(({data, error}) => {
         if(!error && data && data.fulltext){
           d.fulltext = data.fulltext;
-          if(ftEl()) ftEl().innerHTML = hl(reflowFulltext(d.fulltext));
+          if(ftEl()) ftEl().innerHTML = renderFulltextHtml(d.fulltext, q, false) || hl(reflowFulltext(d.fulltext));
         }
       });
   }
@@ -5573,6 +5574,13 @@ function _despaceHeadingLine(line){
 const PARA_BREAK_MARKERS = ["vu l'arrêt", "vu l'avis", "vu les conclusions", "selon l'arrêt", "vu l'article"];
 function _normApostrophes(s){ return s.replace(/[’‘]/g, "'"); }
 
+/* Mise en forme de lecture (lecteur-decision.js). Renvoie null si indisponible ou si le texte
+   n'a pas pu être analysé : l'appelant garde alors l'ancien affichage brut. */
+function renderFulltextHtml(text, q, tools){
+  if(!text || typeof DecisionReader === 'undefined') return null;
+  return DecisionReader.html(reflowFulltext(text), { q: q, tools: !!tools });
+}
+
 function reflowFulltext(text){
   if(!text) return text;
   const rawLines = text.split('\n');
@@ -6666,8 +6674,11 @@ function openFulltextModal(){
   const isDE = currentLang==='de';
   document.getElementById('fulltext-modal-title').textContent = `${d.ref} — ${d.jur}`;
   document.getElementById('fulltext-modal-print-label').textContent = isDE ? 'Drucken' : 'Imprimer';
-  document.getElementById('fulltext-modal-body').textContent =
-    reflowFulltext(d.fulltext || d.excerpt) || (isDE?'Text nicht verfügbar':'Texte non disponible pour cette décision');
+  const _ftBody = document.getElementById('fulltext-modal-body');
+  const _ftHtml = renderFulltextHtml(d.fulltext || d.excerpt, (searchState.q||'').trim(), true);
+  if(_ftHtml) _ftBody.innerHTML = _ftHtml;
+  else _ftBody.textContent = reflowFulltext(d.fulltext || d.excerpt) || (isDE?'Text nicht verfügbar':'Texte non disponible pour cette décision');
+  _ftBody.scrollTop = 0;
   document.getElementById('fulltext-modal-overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
@@ -7310,6 +7321,7 @@ initAuth();
 </div>
 <script src="admin-parse.js"></script>
 <script src="decisions-admin.js"></script>
+<script src="lecteur-decision.js"></script>
 <script src="plein-texte.js"></script>
 <script src="radar-themes.js"></script>
 <script src="decision-focus.js"></script>
