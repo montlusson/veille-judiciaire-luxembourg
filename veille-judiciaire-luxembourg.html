@@ -1015,6 +1015,7 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
   body{background:#fff!important;}
 }
 body.printing-decision > *:not(#print-decision-area){display:none!important;}
+html:has(body.printing-decision),body.printing-decision{height:auto!important;min-height:0!important;overflow:visible!important;}
 body.printing-decision #print-decision-area{display:block!important;color:#000;background:#fff;padding:0 8px;}
 #print-decision-area .print-ref{font-family:'Roboto Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:20px;margin-bottom:4px;}
 #print-decision-area .print-meta{font-size:13px;color:#444;margin-bottom:18px;}
@@ -6693,6 +6694,8 @@ function printDecision(id){
   if(!d) return;
   const isDE = currentLang==='de';
   const area = document.getElementById('print-decision-area');
+  // la règle d'impression masque tout sauf les enfants directs de <body> : la zone doit en être un
+  if(area.parentNode !== document.body) document.body.appendChild(area);
   const socs = d.entities && d.entities.societes.length
     ? `<div class="print-section-title">${isDE?'Gesellschaften':'Sociétés citées'}</div><div>${d.entities.societes.map(escHtml).join(', ')}</div>` : '';
   const amts = d.entities && d.entities.montants.length
