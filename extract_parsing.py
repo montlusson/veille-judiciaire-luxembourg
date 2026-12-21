@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-"""Extraction et parsing du texte des décisions PDF."""
+"""Extraction et parsing du texte des décisions (PDF et pages HTML)."""
 
 import hashlib
 import io
 import re
 from datetime import datetime
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pdfplumber
@@ -14,7 +15,7 @@ import pdfplumber
 RE_DATE      = re.compile(r'\b(\d{1,2})[.\s/](\d{1,2})[.\s/](20\d{2})\b')
 RE_REF       = re.compile(r'\b(N[°o°]?\s*\d{3,6}[\s/]\d{2,4}|TAL[-\s]\w+[-\s]\d{4}[-\s]\d+)\b', re.I)
 RE_AMOUNT    = re.compile(r'(\d[\d\s.,]+)\s*(?:euros?|EUR|€)', re.I)
-RE_SOCIETE   = re.compile(r'\b([A-ZÀÂÉÈÊËÎÏÔÙÛÜ][A-Za-zÀ-ÿ\s&\-\'\.]{2,40}(?:S\.A\.|S\.à\s*r\.l\.|S\.à\s*r\.l|SARL|SA|sàrl|GmbH|AG|SAS|SCI|ASBL|a\.s\.b\.l\.))', re.M)
+RE_SOCIETE   = re.compile(r'\b([A-ZÀÂÉÈÊËÎÏÔÙÛÜ][A-Za-zÀ-ÿ\s&\-\'\.]{2,40}(?:S\.A\.|S\.à\s*r\.l\.|S\.à\s*r\.l|SARL|SA|sàrl|GmbH|AG|SAS|SCI|ASBL|a\.s\.b\.l\.))(?![A-Za-zÀ-ÿ])', re.M)
 RE_LAWYER    = re.compile(r'(?:Maître|Maı̂tre|Me\.?|avocat(?:e)?(?:\s+\w+)?\s+)\s+([A-ZÀÂÉÈÊËÎÏÔÙÛÜ][A-Za-zÀ-ÿ\-\']{2,30}(?:\s+[A-ZÀÂÉÈÊËÎÏÔÙÛÜ][A-Za-zÀ-ÿ\-\']{1,25}){0,2})', re.M)
 RE_RAPPORTEUR = re.compile(r'(?:rapporteur|conseiller\s+rapporteur|juge\s+rapporteur|référendaire)[^\n:]{0,20}:\s*([A-ZÀÂÉÈÊËÎÏÔÙÛÜ][A-Za-zÀ-ÿ\s\-\']{3,40}?)(?=\s*[,\n])', re.I | re.M)
 RE_JUDGE     = re.compile(r'(?:président|présidente|juge|conseiller|juge\s+d(?:e\s+)?instruction)[^\n:]{0,15}:\s*([A-ZÀÂÉÈÊËÎÏÔÙÛÜ][A-Za-zÀ-ÿ\s\-\']{3,40}?)(?=\s*[,\n])', re.I | re.M)
@@ -55,6 +56,49 @@ def extract_text(pdf_bytes: bytes) -> str:
             return "\n".join(pages)
     except Exception:
         return ""
+
+
+class _Fragments(HTMLParser):
+    """Texte des blocs «doc-fragment» des pages du portail, sans l'habillage
+    (bouton d'impression, avertissement, témoin de chargement)."""
+    BLOCS = {"p", "div", "br", "tr", "li", "h1", "h2", "h3", "h4", "table"}
+
+    def __init__(self):
+        super().__init__()
+        self.depth = 0      # profondeur de <div> à l'intérieur d'un fragment
+        self.muet = 0       # à l'intérieur de <style> ou <script>
+        self.parts: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("style", "script"):
+            self.muet += 1
+        elif tag == "div" and (self.depth or "doc-fragment" in (dict(attrs).get("class") or "").split()):
+            self.depth += 1
+        if self.depth and tag in self.BLOCS:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag):
+        if tag in ("style", "script"):
+            self.muet = max(0, self.muet - 1)
+            return
+        if self.depth and tag in self.BLOCS:
+            self.parts.append("\n")
+        if tag == "div" and self.depth:
+            self.depth -= 1
+
+    def handle_data(self, data):
+        if self.depth and not self.muet:
+            # les retours à la ligne du code source ne sont pas ceux du jugement
+            self.parts.append(re.sub(r"\s+", " ", data))
+
+
+def extract_text_html(html_bytes: bytes) -> str:
+    """Extrait le texte d'une décision publiée en page HTML pseudonymisée."""
+    parser = _Fragments()
+    parser.feed(html_bytes.decode("utf-8", "replace"))
+    parser.close()
+    lines = (re.sub(r"[ \t\xa0]+", " ", l).strip() for l in "".join(parser.parts).split("\n"))
+    return "\n".join(l for l in lines if l)
 
 
 def parse_date(text: str, year_hint: int) -> str | None:
@@ -153,13 +197,22 @@ def _make_id(jur: str, year: int, ref: str, excerpt: str, fulltext: str = "") ->
 
 
 def process_pdf(pdf_bytes: bytes, filename: str, source: dict, year: int, zip_url: str = "") -> dict | None:
-    """Transforme un PDF en entrée structurée."""
-    text = extract_text(pdf_bytes)
+    """Transforme un PDF ou une page HTML en entrée structurée."""
+    is_html = filename.lower().endswith(".html")
+    text = extract_text_html(pdf_bytes) if is_html else extract_text(pdf_bytes)
     if len(text) < 50:
-        return None  # PDF illisible ou vide
+        return None  # document illisible ou vide
 
     ref      = parse_ref(text, filename)
     date     = parse_date(text, year)
+    if is_html:
+        # La date d'audience est écrite en lettres dans la page : le nom de
+        # fichier (AAAAMMJJ_...) est plus sûr, et sert aussi de référence.
+        stem = re.sub(r"[ _]?pseudonymis\w*(?:\s*\(\d+\))?$", "", Path(filename).stem)
+        ref  = stem.replace("_", " ")[:60]
+        m = re.match(r"(20\d\d)(\d\d)(\d\d)", stem)
+        if m:
+            date = f"{m[1]}-{m[2]}-{m[3]}"
     amounts  = parse_amounts(text)
     societes = parse_societes(text)
     lawyers  = parse_lawyers(text)

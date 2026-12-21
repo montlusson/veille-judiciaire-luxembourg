@@ -71,8 +71,9 @@ def process_task(source: dict, year_int: int, zip_url: str, origin: str) -> tupl
 
     try:
         with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
-            pdf_names = [n for n in zf.namelist() if n.lower().endswith(".pdf")]
-            _log(f"    → {label} : {len(pdf_names)} PDF")
+            # Depuis mi-2026 le portail publie aussi des pages HTML pseudonymisées.
+            pdf_names = [n for n in zf.namelist() if n.lower().endswith((".pdf", ".html"))]
+            _log(f"    → {label} : {len(pdf_names)} documents (PDF et HTML)")
             local["pdfs"] += len(pdf_names)
             for pdf_name in pdf_names:
                 try:
