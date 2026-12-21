@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://lhtkvogmkebslihuwfyu.supabase.co https://whoswho-lu.pages.dev https://data.public.lu https://download.data.public.lu https://cdn.jsdelivr.net; frame-src 'self' blob:; worker-src blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://lhtkvogmkebslihuwfyu.supabase.co wss://lhtkvogmkebslihuwfyu.supabase.co https://whoswho-lu.pages.dev https://data.public.lu https://download.data.public.lu https://cdn.jsdelivr.net; frame-src 'self' blob:; worker-src blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <title>Veille judiciaire — Outil de collecte, recherche et radar décisions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1825,6 +1825,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
         integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"
         integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
+<script src="notes-partagees.js"></script>
 <script>
 'use strict';
 
@@ -2698,7 +2699,12 @@ async function saveAnnotation(id, patch){
   }
 }
 function getAnnotation(id){ return ANNOTATIONS[id]||null; }
-function hasAnnotation(id){ const a=ANNOTATIONS[id]; return !!(a&&(a.parties.length||a.notes||a.tags.length)); }
+/* Texte des notes : table partagée si disponible, sinon l'ancien champ. */
+function notesText(id){
+  const np = window.NotesPartagees;
+  return np && np.ready() ? np.text(id) : ((ANNOTATIONS[id]||{}).notes||'');
+}
+function hasAnnotation(id){ const a=ANNOTATIONS[id]; return !!((a&&(a.parties.length||a.tags.length))||notesText(id)); }
 
 /* ── Persistance recherches sauvegardées ── */
 function saveAlerts(){
@@ -3164,7 +3170,7 @@ function filteredDecisions(){
     if(searchState.q){
       const q   = searchState.q.toLowerCase();
       const ann = ANNOTATIONS[d.id];
-      const annText = ann ? (ann.parties.join(' ')+' '+ann.tags.join(' ')+' '+(ann.notes||'')).toLowerCase() : '';
+      const annText = ((ann ? ann.parties.join(' ')+' '+ann.tags.join(' ')+' ' : '') + notesText(d.id)).toLowerCase();
       const socs    = d.entities ? d.entities.societes.join(' ') : '';
       const laws    = d.entities && d.entities.lawyers ? d.entities.lawyers.join(' ') : '';
       const hay = (d.ref+' '+d.type+' '+d.jur+' '+(d.fulltext||d.excerpt||'')+' '+socs+' '+laws+' '+annText).toLowerCase();
@@ -3201,7 +3207,7 @@ function renderResults(){
     + (annotCount ? ' <span class="annot-badge">✎ ' + annotCount + ' annotée' + (annotCount>1?'s':'') + '</span>' : '');
   $('#results-body').innerHTML = list.map(d => {
     const ann = hasAnnotation(d.id);
-    const firstParty = ann && ANNOTATIONS[d.id].parties.length ? ANNOTATIONS[d.id].parties[0] : '';
+    const firstParty = ann && ANNOTATIONS[d.id] && ANNOTATIONS[d.id].parties.length ? ANNOTATIONS[d.id].parties[0] : '';
     const subLine = firstParty
       ? `<div class="ref-sub" style="color:#8A6418;">✎ ${escHtml(firstParty)}</div>`
       : `<div class="ref-sub">${escHtml((d.entities&&d.entities.societes[0])||'')}</div>`;
@@ -3264,6 +3270,7 @@ function openReader(id){
           ${isDE?'Beteiligte Person identifizieren':'Identifier la personne concernée'}
         </button>
       </div>
+      ${window.NotesPartagees && NotesPartagees.ready() ? NotesPartagees.readerHtml(id) : ''}
       <div class="reader-section-title" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin:14px 0 10px;">
         ${isDE?'Auszug aus dem Urteil':'Texte extrait du jugement'}
       </div>
@@ -3337,6 +3344,10 @@ function removeAnnotItem(id, type, i){
 
 function commitAnnotation(id){
   const notes=$('#annot-notes')?.value||'';
+  if(window.NotesPartagees && NotesPartagees.ready()){
+    NotesPartagees.save(id, notes).then(NotesPartagees.status);
+    return;
+  }
   saveAnnotation(id,{notes});
   const btn=event.target;
   btn.textContent=t('annot_saved');
@@ -3345,6 +3356,7 @@ function commitAnnotation(id){
 }
 
 async function deleteAnnotation(id){
+  if(window.NotesPartagees && NotesPartagees.ready()) await NotesPartagees.save(id, '');
   delete ANNOTATIONS[id];
   if(_sb && _currentUser){
     try {
@@ -3389,8 +3401,9 @@ function _annotFormHtml(id){
         <button class="btn btn-secondary" onclick="addAnnotItem('${id}','tag')" style="padding:0 14px;white-space:nowrap;">${isDE?'Hinzufügen':'Ajouter'}</button>
       </div>
       <div class="annot-tags" id="annot-tags">${chips(ann.tags,'tag')}</div>
+      ${window.NotesPartagees && NotesPartagees.ready() ? NotesPartagees.formHtml(id) : `
       <label>${isDE?'Notizen':'Notes d\'enquête'}</label>
-      <textarea class="input" id="annot-notes" placeholder="${isDE?'Kontext, Verbindungen…':'Contexte, liens avec d\'autres affaires…'}" style="height:60px;resize:none;width:100%;">${escHtml(ann.notes||'')}</textarea>
+      <textarea class="input" id="annot-notes" placeholder="${isDE?'Kontext, Verbindungen…':'Contexte, liens avec d\'autres affaires…'}" style="height:60px;resize:none;width:100%;">${escHtml(ann.notes||'')}</textarea>`}
       <div style="display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap;">
         <button class="btn" onclick="commitAnnotation('${id}')"
           style="background:var(--accent-blue);color:#fff;border-color:var(--accent-blue);">${isDE?'Speichern':'Enregistrer'}</button>
@@ -3420,7 +3433,8 @@ function openAnnotModal(id){
       if(msg){ msg.textContent='✓ '+(isDE?'Automatisch gespeichert':'Sauvegardé'); msg.style.opacity='1'; setTimeout(()=>msg.style.opacity='0',1500); }
     }, 800);
   };
-  $('#annot-notes')?.addEventListener('input', save);
+  if(window.NotesPartagees && NotesPartagees.ready()) NotesPartagees.bind(id);
+  else $('#annot-notes')?.addEventListener('input', save);
 }
 
 function closeAnnotModal(){
@@ -3657,7 +3671,7 @@ var _radarSig = '';       /* évite de recalculer quand rien n'a changé */
 
 function decSearchText(d){
   const ann  = ANNOTATIONS[d.id];
-  const ann_ = ann ? ann.parties.join(' ')+' '+ann.tags.join(' ')+' '+(ann.notes||'') : '';
+  const ann_ = (ann ? ann.parties.join(' ')+' '+ann.tags.join(' ')+' ' : '') + notesText(d.id);
   const socs = d.entities ? d.entities.societes.join(' ') : '';
   const laws = d.entities && d.entities.lawyers ? d.entities.lawyers.join(' ') : '';
   return [d.ref, d.jur, d.type, d.fulltext||d.excerpt||'', socs, laws, ann_].join(' ');
@@ -6311,6 +6325,7 @@ async function authOnSession(session){
   loadAffairesFromSupabase();
   loadWatchlistFromSupabase();
   loadAnnotationsFromSupabase();
+  if(window.NotesPartagees) NotesPartagees.load();
   _logConnexion();
   restoreStoredFeuilles().then(loadSharedFeuilles);
   loadWhoswhoIndex();
