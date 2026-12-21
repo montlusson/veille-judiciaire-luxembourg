@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700&family=Roboto:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lecteur-decision.css">
+<link rel="stylesheet" href="lecteur-decision.css?v=20261221b">
 <style>
 :root{
   --bg:#FFFFFF;
@@ -1877,7 +1877,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
         integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"
         integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
-<script src="notes-partagees.js"></script>
+<script src="notes-partagees.js?v=20261221b"></script>
 <script>
 'use strict';
 
@@ -6383,12 +6383,51 @@ async function authOnSession(session){
   loadWhoswhoIndex();
 }
 
+/* Déconnexion : les copies des données de la base sont effacées de cet appareil, puis la
+   page est rechargée pour vider la mémoire. Les recherches sauvegardées et les feuilles
+   déposées n'existent parfois qu'ici : leur effacement est demandé à la personne. */
+let _deconnexion = false;
+
+async function purgerDonneesLocales(tout){
+  const cles = ['vj_annotations','vj_watchlist','vj_last_generated','vj_radar_notified'];
+  if(tout) cles.push('vj_alerts');
+  cles.forEach(k => localStorage.removeItem(k));
+  sessionStorage.removeItem('vj_connexion_logged');
+  try {
+    const db = await _vjOpenDB();
+    await new Promise((ok, ko) => {
+      const tx = db.transaction('cache','readwrite');
+      tx.objectStore('cache').clear();
+      tx.oncomplete = () => { db.close(); ok(); };
+      tx.onerror = tx.onabort = () => { db.close(); ko(tx.error); };
+    });
+  } catch(e){ console.warn('[déconnexion] cache des décisions non effacé', e); }
+  try { await _feuillesTx('readwrite', s => s.clear(), WW_STORE); } catch(e){ console.warn('[déconnexion] index whoswho non effacé', e); }
+  if(tout){
+    try { await _feuillesTx('readwrite', s => s.clear()); } catch(e){ console.warn('[déconnexion] feuilles non effacées', e); }
+  }
+}
+
+function rechargerSansDonnees(){
+  history.replaceState(null, '', location.pathname + location.search);
+  location.reload();
+}
+
 async function authSignOut(){
-  if(_sb) await _sb.auth.signOut();
+  let feuilles = 0;
+  try { feuilles = (await _feuillesTx('readonly', s => s.getAll()) || []).length; } catch(e){}
+  const tout = (ALERTS.length || feuilles) ? confirm(currentLang === 'de'
+    ? 'Auch Ihre gespeicherten Suchen und die hinterlegten Sitzungsblätter auf diesem Gerät löschen?\n\nOK = alles löschen (auf einem gemeinsam genutzten Rechner)\nAbbrechen = hier behalten\n\nSie werden in beiden Fällen abgemeldet.'
+    : 'Effacer aussi vos recherches sauvegardées et les feuilles déposées sur cet appareil\u00a0?\n\nOK = tout effacer (poste partagé)\nAnnuler = les garder ici\n\nVous serez déconnecté dans les deux cas.') : true;
+  _deconnexion = true;
   _currentUser = null;
-  hideStoredFeuilles();
-  $('#sidebar-user').style.display = 'none';
   showAuthOverlay();
+  if(_sb){
+    const { error } = await _sb.auth.signOut().catch(e => ({ error: e }));
+    if(error) await _sb.auth.signOut({ scope: 'local' }).catch(() => {});
+  }
+  await purgerDonneesLocales(tout);
+  rechargerSansDonnees();
 }
 
 function showAuthOverlay(){
@@ -6423,7 +6462,12 @@ async function initAuth(){
   /* Listener en premier — capte SIGNED_IN même si le hash est traité avant getSession() */
   _sb.auth.onAuthStateChange(async (_event, session) => {
     if(session && !_currentUser) await authOnSession(session);
-    else if(!session && _currentUser){ _currentUser = null; showAuthOverlay(); }
+    else if(!session && _currentUser && !_deconnexion){
+      /* Session expirée ou fermée dans un autre onglet */
+      _currentUser = null; showAuthOverlay();
+      await purgerDonneesLocales(false);
+      rechargerSansDonnees();
+    }
   });
 
   const { data: { session } } = await _sb.auth.getSession();
@@ -7389,19 +7433,19 @@ initAuth();
 <p class="rpt-message">Ce module est actuellement indisponible&hellip;</p>
 <p class="rpt-message-strong">Nous travaillons au r&eacute;tablissement de l'acc&egrave;s.</p>
 </div>
-<script src="sources-extra.js"></script>
-<script src="admin-parse.js"></script>
-<script src="decisions-admin.js"></script>
-<script src="lecteur-decision.js"></script>
-<script src="plein-texte.js"></script>
-<script src="radar-themes.js"></script>
-<script src="decision-focus.js"></script>
-<script src="publications.js"></script>
-<script src="recherche-issue.js"></script>
-<script src="recherche-transversale.js"></script>
-<script src="alerte-collecte.js"></script>
-<script src="tableau-de-bord.js"></script>
-<script src="traduction-de.js"></script>
+<script src="sources-extra.js?v=20261221b"></script>
+<script src="admin-parse.js?v=20261221b"></script>
+<script src="decisions-admin.js?v=20261221b"></script>
+<script src="lecteur-decision.js?v=20261221b"></script>
+<script src="plein-texte.js?v=20261221b"></script>
+<script src="radar-themes.js?v=20261221b"></script>
+<script src="decision-focus.js?v=20261221b"></script>
+<script src="publications.js?v=20261221b"></script>
+<script src="recherche-issue.js?v=20261221b"></script>
+<script src="recherche-transversale.js?v=20261221b"></script>
+<script src="alerte-collecte.js?v=20261221b"></script>
+<script src="tableau-de-bord.js?v=20261221b"></script>
+<script src="traduction-de.js?v=20261221b"></script>
 <script>
 (function(){
   var overlay = document.getElementById('rpt-offline-overlay');

@@ -65,8 +65,10 @@
     var cle = document.getElementById('rt-cle'), nom = document.getElementById('rt-nom');
     showScreen('recherche');
     if(!cle) return;
-    nom.value = '';
-    cle.value = q;
+    /* Des mots à majuscule, sans chiffre : un nom. Le reste décrit les faits. */
+    var estNom = /^(?:(?:de|du|da|van|von|der|le|la)\s+|d['’])?\p{Lu}[\p{L}'’.-]*(?:\s+(?:(?:de|du|da|des|van|von|der|le|la|et|&)\s+)*(?:d['’])?\p{Lu}[\p{L}'’.-]*){0,4}$/u.test(q);
+    nom.value = estNom ? q : '';
+    cle.value = estNom ? '' : q;
     cle.form.requestSubmit();
     cle.form.scrollIntoView({ block: 'start' });
   });

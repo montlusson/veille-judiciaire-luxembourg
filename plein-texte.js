@@ -39,12 +39,18 @@
     try {
       var ids = new Set();
       for(var from = 0; from < MAX_ROWS; from += PAGE){
-        var req = _sb.from('decisions').select('id')
-          .textSearch('fts', q, { config: 'french', type: 'websearch' })
-          .order('id', { ascending: true })
-          .range(from, from + PAGE - 1);
-        if(sinceISO) req = req.gte('created_at', sinceISO);
-        var res = await req;
+        /* recherche_fts (recherche-fts.sql) utilise l'index ; tant qu'elle n'est pas
+           créée dans la base (PGRST202), on retombe sur la requête directe. */
+        var res = await _sb.rpc('recherche_fts', { q: q, depuis: sinceISO || null })
+          .order('id', { ascending: true }).range(from, from + PAGE - 1);
+        if(res.error && res.error.code === 'PGRST202'){
+          var req = _sb.from('decisions').select('id')
+            .textSearch('fts', q, { config: 'french', type: 'websearch' })
+            .order('id', { ascending: true })
+            .range(from, from + PAGE - 1);
+          if(sinceISO) req = req.gte('created_at', sinceISO);
+          res = await req;
+        }
         if(res.error) throw res.error;
         var rows = res.data || [];
         rows.forEach(function(r){ ids.add(String(r.id)); });
