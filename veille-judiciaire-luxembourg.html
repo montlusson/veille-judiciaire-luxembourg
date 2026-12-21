@@ -16,19 +16,19 @@
   --sidebar-bg:#0D0E12;
   --sidebar-text:#FFFFFF;
   --sidebar-text-muted:#A7A7AC;
-  --sidebar-text-faint:#75757A;
+  --sidebar-text-faint:#8E8E93;
   --sidebar-active-bg:#202126;
   --sidebar-hover-bg:#18191D;
   --accent-red:#C8202F;
   --accent-red-hover:#A01824;
   --accent-red-tint:#FBE9EA;
-  --accent-gold:#C6861A;
+  --accent-gold:#94650F;
   --accent-blue:#5E71A1;
   --accent-blue-hover:#48588A;
   --reporter-brand:#5E71A1;
   --success-bg:#EAF1EC;--success-border:#CFE0D4;--success-fg:#3F6B4E;--success-icon-bg:#4A7C59;
   --card-bg:#FFFFFF;--card-border:#E4E4E1;--row-sep:#F3F3F1;
-  --text:#101114;--text-muted:#6B6B6E;--text-faint:#8B8B88;--text-placeholder:#A8A8A5;
+  --text:#101114;--text-muted:#6B6B6E;--text-faint:#6E6E6B;--text-placeholder:#737370;
   --radius-sm:6px;--radius-md:10px;--radius-lg:14px;
 }
 *{box-sizing:border-box;}
@@ -62,7 +62,7 @@ a{color:var(--accent-blue);}
 .brand-badge{width:34px;height:34px;border-radius:8px;overflow:hidden;flex:0 0 34px;display:flex;align-items:center;justify-content:center;}
 .brand-badge img{width:100%;height:100%;object-fit:cover;}
 .brand-name{font-family:'Roboto Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:16px;color:var(--sidebar-text);line-height:1.2;}
-.brand-sub{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--sidebar-text-faint);margin-top:2px;}
+.brand-sub{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--sidebar-text-faint);margin-top:2px;}
 nav.navlist{display:flex;flex-direction:column;gap:2px;margin-top:6px;}
 .navbtn{
   display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:transparent;border:none;
@@ -71,7 +71,7 @@ nav.navlist{display:flex;flex-direction:column;gap:2px;margin-top:6px;}
   transition:background .18s cubic-bezier(0.16,1,0.3,1),color .18s cubic-bezier(0.16,1,0.3,1);
 }
 .navbtn:hover{background:var(--sidebar-hover-bg);color:var(--sidebar-text);}
-.navbadge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent-red);color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;font-variant-numeric:tabular-nums;}
+.navbadge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent-red);color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center;font-variant-numeric:tabular-nums;}
 .navbadge[hidden]{display:none;}
 .radar-notice{background:var(--accent-red-tint);border:1px solid var(--accent-red);border-radius:var(--radius-md);padding:14px 16px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;}
 .radar-notice ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;}
@@ -91,7 +91,7 @@ nav.navlist{display:flex;flex-direction:column;gap:2px;margin-top:6px;}
 .lang-btn.active{background:var(--accent-blue);border-color:var(--accent-blue);color:#fff;}
 .lang-btn:hover:not(.active){background:var(--sidebar-hover-bg);color:var(--sidebar-text);}
 
-.sidebar-footer{margin-top:auto;padding:14px 10px 0;color:var(--sidebar-text-faint);font-size:11.5px;line-height:1.5;}
+.sidebar-footer{margin-top:auto;padding:14px 10px 0;color:var(--sidebar-text-faint);font-size:12px;line-height:1.5;}
 
 main{flex:1;min-width:0;padding:36px 40px 56px;max-width:1180px;}
 /* Le calendrier des audiences (grille de jours + bandeaux de convocations) profite d'une
@@ -128,7 +128,7 @@ h1.title{font-size:28px;}
 .kpi-card.kpi-green:hover{border-color:var(--success-icon-bg);}
 .kpi-num{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;}
 .kpi-label{color:var(--text-muted);font-size:12px;margin-top:5px;font-weight:500;letter-spacing:.01em;}
-.kpi-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:var(--text-faint);font-size:11.5px;}
+.kpi-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:var(--text-faint);font-size:12px;}
 .kpi-arrow{opacity:0;transition:opacity .2s,transform .25s cubic-bezier(0.16,1,0.3,1);transform:translateX(-4px);}
 .kpi-card:hover .kpi-arrow,.kpi-card:focus-visible .kpi-arrow{opacity:1;transform:translateX(0);}
 
@@ -195,7 +195,7 @@ select,.input{border:1px solid var(--card-border);background:#fff;border-radius:
 .source-actions{display:flex;gap:5px;flex:0 0 auto;align-items:center;}
 .btn-dl{
   display:inline-flex;align-items:center;justify-content:center;
-  border-radius:5px;padding:4px 9px;font-size:11.5px;font-weight:700;
+  border-radius:5px;padding:4px 9px;font-size:12px;font-weight:700;
   text-decoration:none;white-space:nowrap;border:1px solid transparent;cursor:pointer;
   transition:background .15s,border-color .15s;
 }
@@ -207,7 +207,7 @@ select,.input{border:1px solid var(--card-border);background:#fff;border-radius:
 .btn-dl-secondary:hover{background:var(--card-border);color:var(--text);}
 .btn-dl-page{background:transparent;color:var(--text-faint);border-color:var(--card-border);}
 .btn-dl-page:hover{background:var(--row-sep);color:var(--accent-blue);}
-.btn-dl-disabled{background:transparent;color:var(--text-faint);border-color:transparent;font-size:11px;opacity:.45;cursor:default;}
+.btn-dl-disabled{background:transparent;color:var(--text-faint);border-color:transparent;font-size:12px;opacity:.45;cursor:default;}
 
 /* Sub-tabs for Collecte */
 .subtabs{display:flex;gap:0;border-bottom:2px solid var(--card-border);margin-top:22px;}
@@ -258,7 +258,7 @@ select,.input{border:1px solid var(--card-border);background:#fff;border-radius:
   background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-md);
   padding:14px 16px;display:flex;align-items:center;gap:14px;
 }
-.upload-item-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:0 0 38px;font-size:11px;font-weight:700;}
+.upload-item-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:0 0 38px;font-size:12px;font-weight:700;}
 .upload-item-icon.pdf{background:#FBE9E6;color:#9A2A20;}
 .upload-item-icon.csv{background:#EAF1EC;color:#3F6B4E;}
 .upload-item-icon.xlsx{background:#FBF1DC;color:#8A6418;}
@@ -278,7 +278,7 @@ select,.input{border:1px solid var(--card-border);background:#fff;border-radius:
 .recherche-left{flex:0 0 38%;overflow-y:auto;border-right:2px solid var(--card-border);padding-right:0;display:flex;flex-direction:column;}
 .recherche-right{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--card-bg);border-radius:0 var(--radius-lg) var(--radius-lg) 0;}
 .detail-text-zone{flex:1;overflow-y:auto;padding:24px 28px;min-height:0;}
-.annot-count-badge{background:var(--accent-red-tint);color:var(--accent-red);font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px;}
+.annot-count-badge{background:var(--accent-red-tint);color:var(--accent-red);font-size:12px;font-weight:700;padding:1px 7px;border-radius:20px;}
 .detail-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-faint);text-align:center;gap:14px;}
 .detail-placeholder svg{opacity:.25;}
 .detail-placeholder p{font-size:13.5px;}
@@ -288,13 +288,13 @@ select,.input{border:1px solid var(--card-border);background:#fff;border-radius:
 .detail-full-text mark{background:#FAEDC8;color:var(--text);border-radius:3px;padding:0 2px;}
 
 table.results{width:100%;border-collapse:collapse;margin-top:0;font-size:13px;table-layout:fixed;}
-table.results th{text-align:left;color:var(--text-faint);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:7px 8px;border-bottom:1px solid var(--card-border);}
+table.results th{text-align:left;color:var(--text-faint);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:7px 8px;border-bottom:1px solid var(--card-border);}
 table.results td{padding:9px 8px;border-bottom:1px solid var(--row-sep);vertical-align:top;}
 table.results tbody tr{cursor:pointer;}
 table.results tbody tr:hover{background:var(--row-sep);}
 table.results tbody tr.selected{background:#EAEEF5;border-left:3px solid var(--accent-blue);}
 .ref-cell{font-weight:700;}
-.ref-sub{color:var(--text-muted);font-size:11.5px;margin-top:2px;}
+.ref-sub{color:var(--text-muted);font-size:12px;margin-top:2px;}
 
 .detail-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:22px;margin-top:18px;}
 .detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;}
@@ -302,7 +302,7 @@ table.results tbody tr.selected{background:#EAEEF5;border-left:3px solid var(--a
 .detail-excerpt mark{background:#FAEDC8;color:var(--text);border-radius:3px;padding:0 2px;}
 
 /* ── Veille timeline étendue ── */
-.tl-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:5px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-left:8px;}
+.tl-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-left:8px;}
 .tl-badge-decision{background:#FBE9E6;color:var(--accent-red);}
 .tl-badge-audience{background:#E8F0F8;color:var(--accent-blue);}
 .tl-badge-archive{background:#F0F4F9;color:#4A6080;}
@@ -317,7 +317,7 @@ table.results tbody tr.selected{background:#EAEEF5;border-left:3px solid var(--a
 .graphwrap{margin-top:18px;}
 svg.graph{width:100%;height:auto;}
 .graph-node{cursor:pointer;}
-.graph-node text{font-size:11px;}
+.graph-node text{font-size:12px;}
 details.alt-table summary{cursor:pointer;color:var(--accent-blue);font-size:13px;margin-top:10px;}
 details.alt-table table{width:100%;margin-top:8px;font-size:12.5px;border-collapse:collapse;}
 details.alt-table th,details.alt-table td{border:1px solid var(--card-border);padding:6px 8px;text-align:left;}
@@ -378,10 +378,10 @@ details.alt-table th,details.alt-table td{border:1px solid var(--card-border);pa
 .reader-close:hover{background:var(--row-sep);}
 .reader-body{flex:1;overflow-y:auto;padding:24px 28px;}
 .reader-section{margin-bottom:28px;}
-.reader-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin-bottom:10px;}
+.reader-section-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin-bottom:10px;}
 .reader-text{font-size:14px;line-height:1.8;color:var(--text);background:var(--row-sep);border-radius:var(--radius-md);padding:16px 18px;white-space:pre-wrap;word-break:break-word;}
 .reader-text mark{background:#FAEDC8;color:var(--text);border-radius:3px;padding:0 2px;}
-.annot-badge{display:inline-flex;align-items:center;gap:4px;background:#FBF1DC;color:#8A6418;border:1px solid #e6d3b0;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;vertical-align:middle;margin-left:6px;}
+.annot-badge{display:inline-flex;align-items:center;gap:4px;background:#FBF1DC;color:#8A6418;border:1px solid #e6d3b0;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700;vertical-align:middle;margin-left:6px;}
 .annot-row-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8A6418;vertical-align:middle;margin-right:4px;}
 .annot-form{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:18px 20px;}
 .annot-form label{display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;margin-top:14px;}
@@ -403,7 +403,7 @@ details.alt-table th,details.alt-table td{border:1px solid var(--card-border);pa
 }
 .agenda-day-header .today-badge{
   background:var(--accent-blue);color:#fff;border-radius:6px;
-  padding:2px 8px;font-size:11px;
+  padding:2px 8px;font-size:12px;
 }
 .agenda-row{
   display:flex;align-items:center;gap:0;
@@ -421,7 +421,7 @@ details.alt-table th,details.alt-table td{border:1px solid var(--card-border);pa
 .agenda-jur-inline{font-weight:700;color:var(--text);}
 .agenda-sep{color:var(--text-faint);margin:0 6px;user-select:none;}
 .agenda-chambre-inline{color:var(--text-muted);}
-.agenda-salle-inline{color:var(--text-faint);font-size:11.5px;}
+.agenda-salle-inline{color:var(--text-faint);font-size:12px;}
 .agenda-copy-btn{
   flex:0 0 auto;margin-left:8px;
   background:none;border:none;cursor:pointer;padding:3px 5px;
@@ -432,7 +432,7 @@ details.alt-table th,details.alt-table td{border:1px solid var(--card-border);pa
 .agenda-copy-btn.copied{color:#1A7F3C;opacity:1;}
 /* Dossiers identifiés (convocation déposée) dans le détail d'un jour de l'agenda */
 .agenda-day-identified{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--row-sep);}
-.agenda-day-identified-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent-gold);margin-bottom:8px;}
+.agenda-day-identified-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent-gold);margin-bottom:8px;}
 .agenda-day-identified-row{display:flex;gap:10px;padding:6px 10px;border-radius:6px;}
 .agenda-day-identified-row:hover{background:var(--card-bg);}
 .agenda-day-identified-num{flex:0 0 60px;font-weight:700;font-size:12.5px;color:var(--text);}
@@ -454,15 +454,15 @@ details.alt-table th,details.alt-table td{border:1px solid var(--card-border);pa
 .agenda-day-card-id-badge{
   position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;padding:0 4px;
   background:var(--accent-gold);color:#fff;border-radius:10px;
-  font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;
   box-shadow:0 1px 3px rgba(0,0,0,.25);
 }
-.agenda-day-card-dow{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);font-weight:700;}
+.agenda-day-card-dow{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);font-weight:700;}
 .agenda-day-card-num{font-family:'Roboto Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:30px;line-height:1.15;color:var(--text-main);}
-.agenda-day-card-month{font-size:11.5px;color:var(--text-muted);margin-bottom:8px;}
+.agenda-day-card-month{font-size:12px;color:var(--text-muted);margin-bottom:8px;}
 .agenda-day-card-count{font-size:12px;font-weight:700;color:var(--accent-blue);margin-bottom:6px;}
 .agenda-day-card-jurs{display:flex;flex-wrap:wrap;gap:4px;}
-.agenda-day-card-jur-badge{font-size:10.5px;padding:2px 7px;border-radius:10px;background:var(--row-sep);color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.agenda-day-card-jur-badge{font-size:12px;padding:2px 7px;border-radius:10px;background:var(--row-sep);color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
 /* Chips juridiction */
 .agenda-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
 .agenda-chip{
@@ -493,7 +493,7 @@ details.alt-table th,details.alt-table td{border:1px solid var(--card-border);pa
 .ics-btn:hover{background:#D0E2F5;}
 
 .agenda-update-banner{
-  background:#1A7F3C;color:#fff;font-size:11px;font-weight:600;
+  background:#1A7F3C;color:#fff;font-size:12px;font-weight:600;
   padding:3px 20px;text-align:center;letter-spacing:.02em;
   display:none;margin-bottom:18px;border-radius:var(--radius-md);
   transition:background 1s ease, color 1s ease;
@@ -517,7 +517,7 @@ details.alt-table th,details.alt-table td{border:1px solid var(--card-border);pa
 .agenda-data-meta{font-size:12.5px;color:var(--text-muted);margin-top:3px;}
 .agenda-data-note{
   display:flex;align-items:center;gap:5px;
-  margin-top:5px;font-size:11.5px;color:var(--text-faint);
+  margin-top:5px;font-size:12px;color:var(--text-faint);
   padding-top:5px;border-top:1px solid var(--row-sep);
 }
 .convoc-card{
@@ -590,7 +590,7 @@ details.alt-table th,details.alt-table td{border:1px solid var(--card-border);pa
 .archive-pdf-icon{
   width:34px;height:34px;border-radius:7px;background:#FBE9E6;
   display:flex;align-items:center;justify-content:center;
-  font-size:10px;font-weight:700;color:#9A2A20;flex:0 0 34px;
+  font-size:12px;font-weight:700;color:#9A2A20;flex:0 0 34px;
 }
 .archive-pdf-main{flex:1;min-width:0;}
 .archive-pdf-name{font-weight:700;font-size:13px;}
@@ -646,8 +646,8 @@ details.alt-table th,details.alt-table td{border:1px solid var(--card-border);pa
 .analyse-result-body{padding:24px 28px;max-height:70vh;overflow-y:auto;}
 .analyse-text{font-size:14px;line-height:1.85;color:var(--text);white-space:pre-wrap;word-break:break-word;font-family:'Roboto',Arial,sans-serif;}
 .analyse-section{margin-bottom:24px;}
-.analyse-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
-.analyse-page-sep{border:none;border-top:1px dashed var(--card-border);margin:20px 0;color:var(--text-faint);font-size:11px;text-align:center;}
+.analyse-section-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.analyse-page-sep{border:none;border-top:1px dashed var(--card-border);margin:20px 0;color:var(--text-faint);font-size:12px;text-align:center;}
 .analyse-page-sep::after{content:attr(data-label);display:block;margin-top:-9px;background:var(--card-bg);padding:0 10px;display:inline-block;}
 .analyse-table-wrap{overflow-x:auto;margin-top:0;}
 table.analyse-tbl{border-collapse:collapse;width:100%;font-size:13px;}
@@ -678,13 +678,14 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .auth-logo-badge{width:40px;height:40px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;}
 .auth-logo-badge img{width:100%;height:100%;object-fit:cover;}
 .auth-logo-name{font-size:17px;font-weight:800;color:var(--sidebar-bg);}
-.auth-logo-sub{font-size:11px;color:var(--text-muted);}
+.auth-logo-sub{font-size:12px;color:var(--text-muted);}
 .auth-title{font-family:'Roboto Condensed','Arial Narrow',sans-serif;font-size:22px;font-weight:700;color:var(--sidebar-bg);margin:0 0 6px;}
 .auth-sub{font-size:13px;color:var(--text-muted);margin:0 0 24px;}
 .auth-field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
 .auth-field label{font-size:12px;font-weight:700;color:var(--text);}
 .auth-field input{border:1.5px solid var(--card-border);border-radius:8px;padding:9px 13px;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s;}
 .auth-field input:focus{border-color:var(--accent-blue);}
+.auth-field input:focus-visible,[data-clavier]:focus-visible{outline:2px solid var(--accent-blue);outline-offset:2px;}
 .auth-btn{width:100%;padding:11px;background:var(--sidebar-bg);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;margin-top:6px;transition:opacity .15s;font-family:inherit;}
 .auth-btn:hover{opacity:.88;}
 .auth-linkbtn{width:100%;background:none;border:none;color:var(--accent-blue);font-size:12.5px;font-family:inherit;cursor:pointer;margin-top:12px;padding:4px;text-align:center;text-decoration:underline;}
@@ -697,10 +698,10 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .auth-lang{display:flex;gap:8px;justify-content:center;margin-top:20px;}
 .auth-lang button{background:transparent;border:1.5px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);border-radius:6px;padding:4px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
 .auth-lang button.active{background:rgba(255,255,255,.15);border-color:#fff;color:#fff;}
-.auth-domain-badge{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#6B7399;background:#F0F4F9;border:1px solid #C0D0E4;border-radius:6px;padding:6px 10px;margin-bottom:14px;}
+.auth-domain-badge{display:flex;align-items:center;gap:6px;font-size:12px;color:#6B7399;background:#F0F4F9;border:1px solid #C0D0E4;border-radius:6px;padding:6px 10px;margin-bottom:14px;}
 .auth-domain-badge svg{flex-shrink:0;color:#2B4280;}
 .sidebar-user{padding:22px 10px 16px;border-top:1px solid rgba(255,255,255,.1);}
-.sidebar-user-btn{width:100%;background:transparent;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.75);border-radius:6px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s;}
+.sidebar-user-btn{width:100%;background:transparent;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.75);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s;}
 .sidebar-user-btn:hover{background:rgba(255,255,255,.1);}
 /* ── Bannière juridique globale ── */
 .legal-banner{background:#FAF8F4;border:1px solid #D4C8B0;border-left:5px solid var(--accent-red);border-radius:var(--radius-lg);margin-bottom:32px;overflow:hidden;}
@@ -735,7 +736,7 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .affaires-section-head h2{font-size:16px;margin-bottom:2px;}
 .affaires-section-head p{font-size:12.5px;color:var(--text-muted);margin-top:4px;}
 .affaires-section-body{padding:18px 20px;}
-.stade-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;}
+.stade-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;}
 .stade-fixation{background:#FBF1DC;color:#8A6418;}
 .stade-plaidoiries{background:#E8F0F8;color:var(--accent-blue);}
 .stade-plaidoirie{background:#E8F0F8;color:var(--accent-blue);}
@@ -746,12 +747,12 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .stade-decide{background:var(--success-bg);color:var(--success-fg);}
 .watchlist-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-md);margin-bottom:8px;gap:12px;}
 .affaires-table{width:100%;border-collapse:collapse;font-size:13px;}
-.affaires-table th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-faint);padding:6px 10px;border-bottom:1px solid var(--card-border);background:var(--row-sep);font-weight:700;}
+.affaires-table th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-faint);padding:6px 10px;border-bottom:1px solid var(--card-border);background:var(--row-sep);font-weight:700;}
 .affaires-table td{padding:9px 10px;border-bottom:1px solid var(--row-sep);vertical-align:top;}
 .affaires-table tr:last-child td{border-bottom:none;}
 .affaires-table tr:hover td{background:var(--row-sep);}
 .num-cell{font-family:'Roboto Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:13.5px;white-space:nowrap;}
-.watchlist-toggle{background:none;border:1px solid var(--card-border);border-radius:5px;padding:3px 9px;font-size:11px;cursor:pointer;color:var(--text-muted);font-family:inherit;transition:all .15s;white-space:nowrap;}
+.watchlist-toggle{background:none;border:1px solid var(--card-border);border-radius:5px;padding:3px 9px;font-size:12px;cursor:pointer;color:var(--text-muted);font-family:inherit;transition:all .15s;white-space:nowrap;}
 .watchlist-toggle.watching{background:var(--accent-blue);border-color:var(--accent-blue);color:#fff;}
 .watchlist-toggle:hover:not(.watching){background:var(--row-sep);}
 /* Lien vers whoswho-lu — même gabarit de puce que .annot-count-badge (fond
@@ -765,17 +766,17 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .affaire-whoswho-link:hover{background:var(--accent-red);color:#fff;}
 /* Pastille de recoupement : un prévenu dont le nom correspond à une fiche whoswho-lu.
    Pleine = prénom(s) identique(s) ; contour = même nom, prénom proche (homonymie possible). */
-.ww-pill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;line-height:1;
+.ww-pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;line-height:1;
   padding:3px 7px;border-radius:10px;margin-left:6px;vertical-align:1px;text-decoration:none;
   background:var(--accent-red);color:#fff;border:1px solid var(--accent-red);}
 .ww-pill.is-probable{background:transparent;color:var(--accent-red);}
 .ww-pill:hover{filter:brightness(.92);}
-.ww-note{font-size:11.5px;color:var(--text-faint);margin:0 0 8px;}
+.ww-note{font-size:12px;color:var(--text-faint);margin:0 0 8px;}
 /* Recoupement whoswho : bloc d'état + synthèse */
 .ww-card{display:flex;gap:16px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;
   border:1px solid var(--card-border);background:var(--card-bg);border-radius:var(--radius-lg);padding:16px 20px;margin:0 0 16px;}
 .ww-card.has-hits{border-color:var(--accent-red);background:var(--accent-red-tint);}
-.ww-card-title{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;}
+.ww-card-title{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;}
 .ww-card-main{font-size:19px;font-weight:700;line-height:1.3;color:var(--text);}
 .ww-card-sub{font-size:13px;line-height:1.45;color:var(--text-muted);margin-top:3px;max-width:62ch;}
 .ww-card-actions{display:flex;gap:10px;flex-wrap:wrap;}
@@ -795,7 +796,7 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .ww-seg{display:inline-flex;border:1px solid var(--card-border);border-radius:var(--radius-sm);overflow:hidden;margin:10px 0 4px;}
 .ww-seg button{min-height:40px;padding:0 14px;border:0;background:var(--card-bg);font:600 13px/1 inherit;font-family:inherit;color:var(--text-muted);cursor:pointer;}
 .ww-seg button[aria-pressed="true"]{background:var(--accent-red);color:#fff;}
-.ww-section{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);margin:20px 0 8px;}
+.ww-section{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);margin:20px 0 8px;}
 .ww-person{border:1px solid var(--card-border);border-radius:var(--radius-md,10px);padding:14px 16px;margin-bottom:10px;background:var(--card-bg);}
 .ww-person h3{font-size:15px;margin:0;display:inline;}
 .ww-person-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:4px;}
@@ -811,7 +812,7 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .affaires-tab{padding:10px 16px;font-size:12px;font-weight:600;letter-spacing:.03em;color:var(--text-muted);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s,border-color .15s;border-radius:0;font-family:inherit;white-space:nowrap;}
 .affaires-tab:hover{color:var(--text-main);}
 .affaires-tab.active{color:var(--accent-blue);border-bottom-color:var(--accent-blue);}
-.affaires-tab .tab-count{font-size:10.5px;font-weight:500;margin-left:5px;color:inherit;opacity:.7;}
+.affaires-tab .tab-count{font-size:12px;font-weight:500;margin-left:5px;color:inherit;opacity:.7;}
 /* Onglets Toutes/Cour adm./Tribunal adm. — premier niveau, agrandis */
 .affaires-tabs-lg{padding:0;border-bottom:2px solid var(--card-border);background:none;margin-top:22px;gap:4px;}
 .affaires-tabs-lg .affaires-tab{padding:12px 22px;font-size:15px;font-weight:700;font-family:'Roboto Condensed','Arial Narrow',sans-serif;border-bottom-width:3px;}
@@ -822,11 +823,11 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .affaires-subtab.active{background:var(--accent-blue);border-color:var(--accent-blue);color:#fff;}
 .affaires-subtab .tab-count{opacity:.8;font-weight:500;margin-left:3px;}
 .affaires-summary{display:flex;align-items:center;gap:18px;padding:8px 20px;background:var(--card-bg);border-bottom:1px solid var(--row-sep);flex-wrap:wrap;}
-.affaires-summary-item{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-faint);}
+.affaires-summary-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-faint);}
 .affaires-summary-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
 .affaires-group-row td{background:var(--row-sep) !important;padding:5px 10px !important;border-bottom:1px solid var(--card-border) !important;border-top:1px solid var(--card-border) !important;}
-.affaires-group-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);}
-.affaires-group-count{font-size:11px;font-weight:400;color:var(--text-faint);margin-left:8px;}
+.affaires-group-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);}
+.affaires-group-count{font-size:12px;font-weight:400;color:var(--text-faint);margin-left:8px;}
 .stat-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:13px;}
 .stat-bar-label{flex:0 0 240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);font-size:12.5px;}
 .stat-bar-track{flex:1;height:9px;background:var(--row-sep);border-radius:5px;overflow:hidden;}
@@ -851,8 +852,8 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .stat-row:last-child{margin-bottom:0;}
 .stat-detail{max-height:0;overflow:hidden;transition:max-height .2s ease;}
 .stat-detail.open{max-height:260px;overflow-y:auto;margin-top:8px;}
-.stat-detail-sub{font-size:11px;color:var(--text-faint);margin-bottom:6px;}
-.stat-detail-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--row-sep);font-size:11.5px;}
+.stat-detail-sub{font-size:12px;color:var(--text-faint);margin-bottom:6px;}
+.stat-detail-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--row-sep);font-size:12px;}
 .stat-detail-row:last-child{border-bottom:none;}
 .stat-detail-row .num-cell{font-size:12px;flex:0 0 auto;cursor:pointer;background:none;border:none;font-family:inherit;color:inherit;padding:3px 7px;margin:-3px -7px -3px 0;border-radius:4px;transition:background .12s,color .12s;}
 .stat-detail-row .num-cell:hover{background:var(--row-sep);}
@@ -861,7 +862,7 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .watchlist-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-md);padding:11px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
 .watchlist-num{font-family:'Roboto Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:15px;white-space:nowrap;}
 .watchlist-meta{flex:1;font-size:12.5px;color:var(--text-muted);}
-.watchlist-del{background:none;border:1px solid var(--card-border);border-radius:5px;padding:4px 9px;font-size:11px;cursor:pointer;color:var(--text-muted);font-family:inherit;}
+.watchlist-del{background:none;border:1px solid var(--card-border);border-radius:5px;padding:4px 9px;font-size:12px;cursor:pointer;color:var(--text-muted);font-family:inherit;}
 .watchlist-del:hover{background:var(--accent-red-tint);color:var(--accent-red);border-color:#F5C5BF;}
 .lookup-result{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:18px 20px;margin-top:14px;}
 .lookup-result-title{font-family:'Roboto Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:18px;margin-bottom:6px;}
@@ -887,7 +888,7 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .legal-modal-close:hover{background:var(--row-sep);}
 .legal-modal-body{padding:18px 28px 28px;}
 .legal-modal-body p{font-size:13px;color:var(--text-muted);line-height:1.65;margin:0 0 18px;}
-.legal-modal-section{font-family:'Roboto Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--card-border);}
+.legal-modal-section{font-family:'Roboto Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--card-border);}
 .legal-modal-risk{border-left:3px solid var(--accent-red);padding:10px 14px;background:var(--accent-red-tint);border-radius:0 6px 6px 0;margin-bottom:10px;}
 .legal-modal-risk strong{display:block;font-size:13px;color:#7A2420;margin-bottom:3px;}
 .legal-modal-risk span{font-size:12px;color:#7A2420;line-height:1.55;}
@@ -899,7 +900,7 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .legal-modal-step-title{font-weight:700;color:var(--text-main);margin-bottom:3px;}
 .legal-modal-step-desc{color:var(--text-muted);}
 .legal-modal-outcomes{display:flex;flex-direction:column;gap:4px;margin-top:8px;}
-.legal-modal-outcome{font-size:11.5px;padding:4px 10px;border-radius:4px;}
+.legal-modal-outcome{font-size:12px;padding:4px 10px;border-radius:4px;}
 .legal-modal-outcome.ok{background:#E8F4EC;color:#2B6B3C;}
 .legal-modal-outcome.ko{background:var(--accent-red-tint);color:#7A2420;}
 .legal-modal-outcome.mid{background:#FBF1DC;color:#8A6418;}
@@ -953,7 +954,7 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .rappr-btn-primary:hover{opacity:.9;}
 .rappr-btn-secondary{background:transparent;color:var(--text-muted);border:1px solid var(--card-border);}
 .rappr-btn-secondary:hover{background:var(--row-sep);}
-.rappr-card-note{margin-top:8px;font-size:11.5px;color:var(--text-faint);}
+.rappr-card-note{margin-top:8px;font-size:12px;color:var(--text-faint);}
 .rappr-card-note summary{cursor:pointer;font-weight:600;list-style:none;}
 .rappr-card-note summary::-webkit-details-marker{display:none;}
 .rappr-card-note summary::before{content:'▸';display:inline-block;margin-right:5px;transition:transform .15s ease;}
@@ -963,7 +964,7 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .rappr-card-form select,.rappr-card-form input[type=text]{border:1px solid var(--card-border);border-radius:6px;padding:6px 9px;font-size:12px;font-family:inherit;}
 .rappr-card-form input[type=text]{flex:1;min-width:140px;}
 .rappr-history{margin-top:6px;}
-.rappr-history-row{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-muted);padding:5px 0;border-bottom:1px solid var(--row-sep);flex-wrap:wrap;}
+.rappr-history-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);padding:5px 0;border-bottom:1px solid var(--row-sep);flex-wrap:wrap;}
 .rappr-history-row:last-child{border-bottom:none;}
 .rappr-status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
 .rappr-status-dot.a_verifier{background:#C6861A;}
@@ -1021,6 +1022,57 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
 #print-decision-area .print-meta{font-size:13px;color:#444;margin-bottom:18px;}
 #print-decision-area .print-section-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 8px;}
 #print-decision-area .print-text{white-space:pre-wrap;font-size:13px;line-height:1.6;}
+
+/* Styles repris des attributs style du balisage fixe */
+.u1.u1.u1{font-size:40px;margin-bottom:16px;}
+.u2.u2.u2{text-align:center;}
+.u3.u3.u3{margin-top:8px;background:#6B7399;}
+.u4.u4.u4{color:rgba(255,255,255,.75);}
+.u5.u5.u5{margin-bottom:8px;}
+.u6.u6.u6{min-width:0;}
+.u7.u7.u7{max-width:560px;}
+.u8.u8.u8{font-family:'Roboto Condensed','Arial Narrow',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);margin-bottom:6px;}
+.u9.u9.u9{font-size:12px;padding:5px 12px;}
+.u10.u10.u10{max-width:560px;height:auto;max-height:80vh;}
+.u11.u11.u11{white-space:normal;}
+.u12.u12.u12{font-size:12px;padding:5px 12px;white-space:nowrap;}
+.u13.u13.u13{padding:0;}
+.u14.u14.u14{width:100%;height:100%;border:none;background:#525659;}
+.u15.u15.u15{max-width:640px;height:auto;max-height:88vh;}
+.u16.u16.u16{max-width:480px;height:auto;max-height:80vh;}
+.u17.u17.u17{flex:0 0 auto;}
+.u18.u18.u18{margin-top:0;}
+.u19.u19.u19{font-size:12px;padding:4px 11px;}
+.u20.u20.u20{font-size:12px;color:var(--text-faint);}
+.u21.u21.u21{margin-top:8px;}
+.u22.u22.u22{font-size:12px;color:var(--text-faint);margin-top:10px;}
+.u23.u23.u23{margin-top:28px;}
+.u24.u24.u24{margin-top:20px;}
+.u25.u25.u25{margin-top:14px;}
+.u26.u26.u26{width:24%;}
+.u27.u27.u27{width:42%;}
+.u28.u28.u28{width:34%;}
+.u29.u29.u29{flex:1;min-width:0;}
+.u30.u30.u30{height:max(440px, calc(100vh - 500px));}
+.u31.u31.u31{padding:32px 18px;}
+.u32.u32.u32{font-size:12.5px;}
+.u33.u33.u33{padding:48px 24px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);}
+.u34.u34.u34{margin-top:12px;}
+.u35.u35.u35{font-size:12.5px;margin-bottom:14px;}
+.u36.u36.u36{flex:1;}
+.u37.u37.u37{flex-shrink:0;margin-top:1px;}
+.u38.u38.u38{color:#8A6418;cursor:pointer;}
+.u39.u39.u39{flex:1;max-width:320px;}
+.u40.u40.u40{width:100%;padding-left:36px;}
+.u41.u41.u41{font-size:13px;}
+.u42.u42.u42{font-size:12.5px;color:var(--text-muted);margin:0 0 14px;}
+.u43.u43.u43{flex:1;min-width:220px;}
+.u44.u44.u44{overflow-x:auto;}
+.u45.u45.u45{width:100px;}
+.u46.u46.u46{width:160px;}
+.u47.u47.u47{width:180px;}
+.u48.u48.u48{width:110px;}
+.u49.u49.u49{width:90px;}
 </style>
 </head>
 <body>
@@ -1059,10 +1111,10 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
     </div>
     <!-- État "lien envoyé" -->
     <div id="auth-sent-block" style="display:none;text-align:center;">
-      <div style="font-size:40px;margin-bottom:16px;">📬</div>
-      <h2 class="auth-title" style="text-align:center;" data-i18n="auth_sent_title">Lien envoyé !</h2>
-      <p class="auth-sub" style="text-align:center;" id="auth-sent-desc"></p>
-      <button class="auth-btn" style="margin-top:8px;background:#6B7399;" onclick="authResetForm()" data-i18n="auth_sent_back">← Modifier l'adresse</button>
+      <div class="u1">📬</div>
+      <h2 class="auth-title u2" data-i18n="auth_sent_title">Lien envoyé !</h2>
+      <p class="auth-sub u2" id="auth-sent-desc"></p>
+      <button class="auth-btn u3" onclick="authResetForm()" data-i18n="auth_sent_back">← Modifier l'adresse</button>
     </div>
   </div>
   <div class="auth-lang">
@@ -1073,7 +1125,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
 <!-- ═════════════════════════════════════════════════════ -->
 
 <a class="skip-link" href="#main-content" id="skip-link-el">Aller au contenu principal</a>
-<div id="json-banner" style="display:none;background:#1A7F3C;color:#fff;font-size:11px;font-weight:600;padding:4px 0;text-align:center;letter-spacing:.02em;width:100%;transition:background 1s ease,color 1s ease;"></div>
+<div id="json-banner" style="display:none;background:#1A7F3C;color:#fff;font-size:12px;font-weight:600;padding:4px 0;text-align:center;letter-spacing:.02em;width:100%;transition:background 1s ease,color 1s ease;"></div>
 <div class="app">
   <aside class="sidebar" aria-label="Navigation principale" id="sidebar-el">
     <div class="brand" data-target="dashboard" title="Tableau de bord">
@@ -1120,11 +1172,11 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
       <button class="lang-btn" id="lang-de" onclick="setLang('de')">DE</button>
     </div>
     <div class="sidebar-user" id="sidebar-user" style="display:none;">
-      <div style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <span data-i18n="connexions_count_label">Connexions enregistrées :</span> <strong id="dashboard-connexions-count" style="color:rgba(255,255,255,.75);">—</strong>
-        <button id="dashboard-connexions-detail-btn" class="sidebar-user-btn" style="display:none;width:auto;font-size:10.5px;padding:2px 8px;" onclick="openConnexionsModal()" data-i18n="connexions_detail_btn">Voir le détail</button>
+      <div style="font-size:12px;color:rgba(255,255,255,.5);margin-bottom:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span data-i18n="connexions_count_label">Connexions enregistrées :</span> <strong class="u4" id="dashboard-connexions-count">—</strong>
+        <button id="dashboard-connexions-detail-btn" class="sidebar-user-btn" style="display:none;width:auto;font-size:12px;padding:2px 8px;" onclick="openConnexionsModal()" data-i18n="connexions_detail_btn">Voir le détail</button>
       </div>
-      <button class="sidebar-user-btn" onclick="authSetPassword()" id="sidebar-setpw-btn" data-i18n="auth_set_password" style="margin-bottom:8px;">Définir un mot de passe</button>
+      <button class="sidebar-user-btn u5" onclick="authSetPassword()" id="sidebar-setpw-btn" data-i18n="auth_set_password">Définir un mot de passe</button>
       <button class="sidebar-user-btn" onclick="authSignOut()" id="sidebar-logout-btn" data-i18n="auth_logout">Se déconnecter</button>
     </div>
     <div class="sidebar-footer" id="sidebar-footer-el">
@@ -1139,7 +1191,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
   <div class="reader-backdrop" id="reader-backdrop" onclick="closeReader()"></div>
   <aside class="reader-panel" id="reader-panel" role="dialog" aria-modal="true" aria-labelledby="reader-ref">
     <div class="reader-bar">
-      <div style="min-width:0;">
+      <div class="u6">
         <div class="reader-bar-ref" id="reader-ref"></div>
         <div class="reader-bar-sub" id="reader-sub"></div>
       </div>
@@ -1155,10 +1207,10 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
          fois par navigateur (localStorage). Contenu détaillé toujours délégué à la FAQ
          (FAQ_CONTENT), jamais dupliqué ici. -->
     <div class="legal-modal-overlay" id="intro-tutorial-overlay" onclick="if(event.target===this)closeIntroTutorial()">
-      <div class="legal-modal" style="max-width:560px;" role="dialog" aria-modal="true" aria-labelledby="intro-tutorial-title">
+      <div class="legal-modal u7" role="dialog" aria-modal="true" aria-labelledby="intro-tutorial-title">
         <div class="legal-modal-head">
           <div>
-            <div style="font-family:'Roboto Condensed','Arial Narrow',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);margin-bottom:6px;" data-i18n="intro_tutorial_eyebrow">Première connexion</div>
+            <div class="u8" data-i18n="intro_tutorial_eyebrow">Première connexion</div>
             <div class="legal-modal-title" id="intro-tutorial-title" data-i18n="intro_tutorial_title">Bienvenue dans la Veille judiciaire</div>
           </div>
         </div>
@@ -1178,7 +1230,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
       <div class="legal-modal" role="dialog" aria-modal="true" aria-labelledby="rappr-modal-title">
         <div class="legal-modal-head">
           <div>
-            <div style="font-family:'Roboto Condensed','Arial Narrow',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);margin-bottom:6px;" data-i18n="rappr_eyebrow">Piste d'identification — mode manuel assisté</div>
+            <div class="u8" data-i18n="rappr_eyebrow">Piste d'identification — mode manuel assisté</div>
             <div class="legal-modal-title" id="rappr-modal-title">—</div>
           </div>
           <button class="legal-modal-close" onclick="closeRapprochement()" aria-label="Fermer">&times;</button>
@@ -1192,7 +1244,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
       <div class="fulltext-modal" role="dialog" aria-modal="true" aria-labelledby="fulltext-modal-title">
         <div class="fulltext-modal-bar">
           <span id="fulltext-modal-title"></span>
-          <button class="btn btn-secondary" style="font-size:12px;padding:5px 12px;" onclick="printDecision(selectedDecisionId)">🖨️ <span id="fulltext-modal-print-label">Imprimer</span></button>
+          <button class="btn btn-secondary u9" onclick="printDecision(selectedDecisionId)">🖨️ <span id="fulltext-modal-print-label">Imprimer</span></button>
           <button class="legal-modal-close" onclick="closeFulltextModal()" aria-label="Fermer">&times;</button>
         </div>
         <div class="fulltext-modal-body" id="fulltext-modal-body"></div>
@@ -1201,12 +1253,12 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
 
     <!-- MODAL DÉTAIL D'UNE JOURNÉE D'AUDIENCES -->
     <div class="legal-modal-overlay" id="agenda-day-modal-overlay" onclick="if(event.target===this)closeAgendaDayModal()">
-      <div class="fulltext-modal" style="max-width:560px;height:auto;max-height:80vh;" role="dialog" aria-modal="true" aria-labelledby="agenda-day-modal-title">
+      <div class="fulltext-modal u10" role="dialog" aria-modal="true" aria-labelledby="agenda-day-modal-title">
         <div class="fulltext-modal-bar">
           <span id="agenda-day-modal-title"></span>
           <button class="legal-modal-close" onclick="closeAgendaDayModal()" aria-label="Fermer">&times;</button>
         </div>
-        <div class="fulltext-modal-body" id="agenda-day-modal-body" style="white-space:normal;"></div>
+        <div class="fulltext-modal-body u11" id="agenda-day-modal-body"></div>
       </div>
     </div>
 
@@ -1215,11 +1267,11 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
       <div class="fulltext-modal" role="dialog" aria-modal="true" aria-labelledby="pdf-viewer-modal-title">
         <div class="fulltext-modal-bar">
           <span id="pdf-viewer-modal-title"></span>
-          <a id="pdf-viewer-modal-dl-btn" href="#" download class="btn btn-secondary" style="font-size:12px;padding:5px 12px;white-space:nowrap;" data-i18n="pdf_viewer_download">Télécharger</a>
+          <a id="pdf-viewer-modal-dl-btn" href="#" download class="btn btn-secondary u12" data-i18n="pdf_viewer_download">Télécharger</a>
           <button class="legal-modal-close" onclick="closePdfViewer()" aria-label="Fermer">&times;</button>
         </div>
-        <div class="fulltext-modal-body" style="padding:0;">
-          <iframe id="pdf-viewer-modal-iframe" style="width:100%;height:100%;border:none;background:#525659;" title="PDF"></iframe>
+        <div class="fulltext-modal-body u13">
+          <iframe class="u14" id="pdf-viewer-modal-iframe" title="PDF"></iframe>
         </div>
       </div>
     </div>
@@ -1229,23 +1281,23 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
 
     <!-- MODAL ANNOTATION PERSONNELLE -->
     <div class="legal-modal-overlay" id="annot-modal-overlay" onclick="if(event.target===this)closeAnnotModal()">
-      <div class="fulltext-modal" style="max-width:640px;height:auto;max-height:88vh;" role="dialog" aria-modal="true" aria-labelledby="annot-modal-title">
+      <div class="fulltext-modal u15" role="dialog" aria-modal="true" aria-labelledby="annot-modal-title">
         <div class="fulltext-modal-bar">
           <span id="annot-modal-title"></span>
           <button class="legal-modal-close" onclick="closeAnnotModal()" aria-label="Fermer">&times;</button>
         </div>
-        <div class="fulltext-modal-body" id="annot-modal-body" style="white-space:normal;"></div>
+        <div class="fulltext-modal-body u11" id="annot-modal-body"></div>
       </div>
     </div>
 
     <!-- MODAL DÉTAIL DES CONNEXIONS (accès restreint côté base de données) -->
     <div class="legal-modal-overlay" id="connexions-modal-overlay" onclick="if(event.target===this)closeConnexionsModal()">
-      <div class="fulltext-modal" style="max-width:480px;height:auto;max-height:80vh;" role="dialog" aria-modal="true" aria-labelledby="connexions-modal-title">
+      <div class="fulltext-modal u16" role="dialog" aria-modal="true" aria-labelledby="connexions-modal-title">
         <div class="fulltext-modal-bar">
           <span id="connexions-modal-title" data-i18n="connexions_detail_title">Détail des connexions</span>
           <button class="legal-modal-close" onclick="closeConnexionsModal()" aria-label="Fermer">&times;</button>
         </div>
-        <div class="fulltext-modal-body" id="connexions-modal-body" style="white-space:normal;"></div>
+        <div class="fulltext-modal-body u11" id="connexions-modal-body"></div>
       </div>
     </div>
 
@@ -1256,18 +1308,18 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
           <span id="faq-modal-title">FAQ</span>
           <button class="legal-modal-close" onclick="closeFaqModal()" aria-label="Fermer">&times;</button>
         </div>
-        <div class="fulltext-modal-body" id="faq-modal-body" style="white-space:normal;"></div>
+        <div class="fulltext-modal-body u11" id="faq-modal-body"></div>
       </div>
     </div>
 
     <!-- DASHBOARD -->
     <section class="screen active" data-screen="dashboard" aria-labelledby="h-dashboard">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;">
-        <div style="min-width:0;">
+        <div class="u6">
           <div class="eyebrow" data-i18n="dashboard_eyebrow">Vue d'ensemble</div>
           <h1 id="h-dashboard" class="title" data-i18n="dashboard_title">Bonjour</h1>
         </div>
-        <button class="btn btn-primary" onclick="openFaqModal()" data-i18n-title="action_faq_desc" title="Comprendre d'où viennent les données (open data anonymisé vs PDF déposés) et comment utiliser les outils d'investigation." style="flex:0 0 auto;">
+        <button class="btn btn-primary u17" onclick="openFaqModal()" data-i18n-title="action_faq_desc" title="Comprendre d'où viennent les données (open data anonymisé vs PDF déposés) et comment utiliser les outils d'investigation.">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 0c0 1.5-2.5 2-2.5 3.5"/><circle cx="12" cy="16.7" r="0.2" fill="currentColor"/></svg>
           <span data-i18n="action_faq_title">FAQ</span>
         </button>
@@ -1396,12 +1448,12 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
         </div>
 
         <!-- Sources connectées -->
-        <div class="section-h" style="margin-top:0;">
+        <div class="section-h u18">
           <h2 data-i18n="sources_title">Sources connectées</h2>
           <div style="display:flex;align-items:center;gap:8px;">
             <span class="badge badge-official" data-i18n="sources_badge">8 jeux de données officiels</span>
-            <button id="api-refresh-btn" class="btn btn-secondary" onclick="fetchLatestFromAPI()" style="font-size:11.5px;padding:4px 11px;" title="Vérifier les nouvelles archives publiées sur data.public.lu">↺ <span data-i18n="api_refresh_short">Actualiser les liens</span></button>
-            <span id="api-refresh-ts" style="font-size:11px;color:var(--text-faint);"></span>
+            <button id="api-refresh-btn" class="btn btn-secondary u19" onclick="fetchLatestFromAPI()" title="Vérifier les nouvelles archives publiées sur data.public.lu">↺ <span data-i18n="api_refresh_short">Actualiser les liens</span></button>
+            <span class="u20" id="api-refresh-ts"></span>
           </div>
         </div>
         <div class="list-card" id="sources-list"></div>
@@ -1409,10 +1461,10 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
 
       <!-- Sub-panel: Import de fichiers -->
       <div class="subpanel" id="subpanel-import" role="tabpanel" aria-labelledby="subtab-import">
-        <div class="section-h" style="margin-top:0;">
+        <div class="section-h u18">
           <h2 data-i18n="import_title">Importer vos propres fichiers</h2>
         </div>
-        <p class="intro" style="margin-top:8px;" data-i18n="import_intro">Déposez des décisions en PDF, des exports CSV ou des classeurs XLSX pour les intégrer à votre base de recherche personnelle. Les fichiers sont analysés localement et leurs entités sont extraites automatiquement.</p>
+        <p class="intro u21" data-i18n="import_intro">Déposez des décisions en PDF, des exports CSV ou des classeurs XLSX pour les intégrer à votre base de recherche personnelle. Les fichiers sont analysés localement et leurs entités sont extraites automatiquement.</p>
 
         <div class="upload-zone" id="upload-zone" tabindex="0" role="button" aria-label="Zone de dépôt de fichiers">
           <div class="upload-zone-icon" aria-hidden="true">
@@ -1426,12 +1478,12 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
             <span class="fmt-badge fmt-xlsx">XLSX</span>
             <span class="fmt-badge fmt-pdf">ZIP</span>
           </div>
-          <p style="font-size:12px;color:var(--text-faint);margin-top:10px;" data-i18n="upload_limit">Taille max par fichier : 50 Mo</p>
+          <p class="u22" data-i18n="upload_limit">Taille max par fichier : 50 Mo</p>
           <p id="upload-zip-status" style="font-size:12px;color:var(--text-muted);margin-top:6px;display:none;"></p>
         </div>
         <input type="file" id="file-input-hidden" multiple accept=".pdf,.csv,.xlsx,.xls,.zip">
 
-        <div class="section-h" style="margin-top:28px;">
+        <div class="section-h u23">
           <h2 data-i18n="imported_files_title">Fichiers importés</h2>
           <span class="badge" id="import-count-badge">0</span>
         </div>
@@ -1451,10 +1503,10 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
       <button class="back-dash" data-target="dashboard"><span aria-hidden="true">←</span> <span data-i18n="back_dashboard">Tableau de bord</span></button>
       <div class="eyebrow" data-i18n="recherche_eyebrow">Moteur de recherche plein texte</div>
       <h1 id="h-recherche" class="title" data-i18n="recherche_title">Recherche &amp; entités</h1>
-      <p class="intro" data-i18n="recherche_intro">Recherchez dans le texte intégral des décisions indexées. Chaque résultat affiche les entités automatiquement extraites : sociétés citées, montants, dates et articles de loi.</p>
+      <p class="intro" data-i18n="recherche_intro">Retrouvez une décision à partir de ce que vous savez, et voyez ce que le tribunal a ordonné. Les noms des personnes, les adresses et le plus souvent les sociétés sont masqués.</p>
       <div class="section-notice info" data-i18n="recherche_anonymized_notice"><strong>Données anonymisées, issues de l'open data judiciaire</strong> (data.public.lu). Aucune donnée personnelle non anonymisée n'est affichée ici — pour lever partiellement l'anonymat sur une base légale documentée, utilisez « Identifier la personne concernée » dans le lecteur.</div>
 
-      <div class="controlbar" style="margin-top:20px;">
+      <div class="controlbar u24">
         <div class="searchbar">
           <span class="ic" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -1470,15 +1522,15 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
         <select id="filter-type"><option value="" data-i18n="filter_type_all">Tous les types</option></select>
       </div>
 
-      <p class="status-line" id="results-count" role="status" style="margin-top:14px;"></p>
+      <p class="status-line u25" id="results-count" role="status"></p>
       <div class="recherche-split">
         <div class="recherche-left">
           <table class="results" aria-describedby="results-count">
             <thead>
               <tr>
-                <th style="width:24%" data-i18n="col_date">Date / juridiction</th>
-                <th style="width:42%" data-i18n="col_ref">Référence</th>
-                <th style="width:34%" data-i18n="col_type">Type d'affaire</th>
+                <th class="u26" data-i18n="col_date">Date / juridiction</th>
+                <th class="u27" data-i18n="col_ref">Référence</th>
+                <th class="u28" data-i18n="col_type">Type d'affaire</th>
               </tr>
             </thead>
             <tbody id="results-body"></tbody>
@@ -1506,7 +1558,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
       <!-- Bandeau date extraction audiences -->
       <div id="agenda-data-strip" class="agenda-data-strip" style="display:none;" role="status" aria-live="polite">
         <div id="agenda-data-dot" class="agenda-data-dot" aria-hidden="true"></div>
-        <div style="flex:1;min-width:0;">
+        <div class="u29">
           <div id="agenda-data-label" class="agenda-data-label"></div>
           <div id="agenda-data-meta" class="agenda-data-meta"></div>
           <div class="agenda-data-note">
@@ -1516,14 +1568,14 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
         </div>
       </div>
 
-      <div class="subtabs" style="margin-top:0;">
+      <div class="subtabs u18">
         <button class="subtab subtab-agenda active" id="subtab-agenda-deposit" onclick="switchAgendaTab('deposit')" data-i18n="agenda_tab_deposit">Déposer les convocations</button>
         <button class="subtab subtab-agenda" id="subtab-agenda-cal" onclick="switchAgendaTab('cal')" data-i18n="agenda_tab_cal">Calendrier</button>
         <button class="subtab subtab-agenda" id="subtab-agenda-archives" onclick="switchAgendaTab('archives')" data-i18n="agenda_tab_past">Audiences passées</button>
       </div>
 
       <!-- Déposer les convocations : dépôt volontaire par le journaliste, cœur du workflow de cette page -->
-      <div id="agendapanel-deposit" style="margin-top:20px;">
+      <div class="u24" id="agendapanel-deposit">
         <div class="section-notice info" data-i18n="convoc_upload_notice">Dépôt volontaire : téléchargez vous-même le PDF de convocation depuis les liens ci-dessus (onglet Calendrier), puis déposez-le ici. Vous pouvez déposer plusieurs PDF et/ou des ZIP les contenant en une fois. Les numéros d'affaire, matières et avocats sont extraits automatiquement et partagés avec toute la rédaction (onglet « Affaires en cours »).</div>
         <div class="upload-zone" id="convoc-drop-zone" tabindex="0" role="button" aria-label="Déposer un PDF de convocation">
           <input type="file" id="convoc-file-input" accept="application/pdf,.zip" multiple style="display:none;">
@@ -1531,14 +1583,14 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
         </div>
         <p class="status-line" id="convoc-upload-status" role="status"></p>
         <div id="ww-card" aria-live="polite"></div>
-        <div class="recherche-split" style="height:max(440px, calc(100vh - 500px));">
+        <div class="recherche-split u30">
           <div class="recherche-left" id="convoc-files-list">
-            <div class="empty-state" style="padding:32px 18px;">
-              <p data-i18n="convoc_files_empty" style="font-size:12.5px;">Les fichiers déposés apparaîtront ici.</p>
+            <div class="empty-state u31">
+              <p class="u32" data-i18n="convoc_files_empty">Les fichiers déposés apparaîtront ici.</p>
             </div>
           </div>
           <div class="recherche-right">
-            <div class="detail-text-zone" id="convoc-detail-zone" style="padding:0;">
+            <div class="detail-text-zone u13" id="convoc-detail-zone">
               <div class="detail-placeholder">
                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
                 <p data-i18n="convoc_reader_placeholder">Sélectionnez un fichier déposé pour le consulter.</p>
@@ -1569,24 +1621,24 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
         </div>
         <div class="agenda-chips" id="agenda-chips"></div>
         <div id="agenda-list">
-          <div class="empty-state" style="padding:48px 24px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);">
+          <div class="empty-state u33">
             <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-            <p style="margin-top:12px;" data-i18n="agenda_loading">Chargement des audiences en cours…</p>
+            <p class="u34" data-i18n="agenda_loading">Chargement des audiences en cours…</p>
           </div>
         </div>
       </div>
 
       <!-- Audiences passées : issues des convocations déposées volontairement, classées par date d'audience -->
       <div id="agendapanel-archives" style="display:none;margin-top:20px;">
-        <p class="intro" style="font-size:12.5px;margin-bottom:14px;" data-i18n="audiences_archive_intro">Audiences déjà tenues, reconstituées à partir des convocations déposées par la rédaction. Conservées un an, sauf affaire suivie (« Surveiller »).</p>
+        <p class="intro u35" data-i18n="audiences_archive_intro">Audiences déjà tenues, reconstituées à partir des convocations déposées par la rédaction. Conservées un an, sauf affaire suivie (« Surveiller »).</p>
         <div class="archive-search-bar">
-          <div class="searchbar" style="flex:1;">
+          <div class="searchbar u36">
             <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
             <input class="input" id="audiences-archive-search" type="search" data-i18n-placeholder="audiences_archive_search_ph" placeholder="Numéro d'affaire, matière, avocat…" oninput="renderAudiencesArchive()">
           </div>
         </div>
         <div id="audiences-archive-list">
-          <div class="empty-state" style="padding:48px 24px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);">
+          <div class="empty-state u33">
             <p data-i18n="audiences_archive_empty_html">Les audiences passées apparaîtront ici au fil des convocations déposées, classées par date d'audience.<br>
             Déposez des convocations dans l'onglet <strong>« Déposer les convocations »</strong>.</p>
           </div>
@@ -1614,11 +1666,11 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
       <div id="radar-notif"></div>
 
       <div style="display:flex;align-items:flex-start;gap:10px;background:#FBF1DC;border:1px solid #e6d3b0;border-radius:var(--radius-md);padding:10px 14px;margin-bottom:20px;font-size:12.5px;color:#8A6418;">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        <svg class="u37" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
         <span id="veille-scope-msg" data-i18n="veille_scope">
           <strong>Couverture réelle :</strong> décisions indexées (texte complet, avocats, entités).
           Le calendrier des audiences et les convocations live ne sont pas dans le scope — ils ne contiennent pas les noms de parties.
-          Pour les convocations, consultez directement l'onglet <strong style="color:#8A6418;cursor:pointer;" onclick="showScreen('agenda')">"Audiences"</strong>.
+          Pour les convocations, consultez directement l'onglet <strong class="u38" onclick="showScreen('agenda')">"Audiences"</strong>.
         </span>
       </div>
 
@@ -1736,11 +1788,11 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
           </div>
           <div class="affaires-section-body">
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-              <div class="searchbar" style="flex:1;max-width:320px;">
+              <div class="searchbar u39">
                 <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
-                <input class="input" id="lookup-input" type="text" placeholder="N° d'affaire (ex. 54701C)…" oninput="lookupAffaire()" style="width:100%;padding-left:36px;">
+                <input class="input u40" id="lookup-input" type="text" placeholder="N° d'affaire (ex. 54701C)…" oninput="lookupAffaire()">
               </div>
-              <button class="btn btn-secondary" onclick="lookupAffaire()" style="font-size:13px;">Rechercher</button>
+              <button class="btn btn-secondary u41" onclick="lookupAffaire()">Rechercher</button>
             </div>
             <div id="lookup-result"></div>
           </div>
@@ -1753,11 +1805,11 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
             <p>Surveiller des affaires d'intérêt éditorial. Quand une décision portant leur numéro est ajoutée à la base, elle est signalée dans « Publications récentes » (filtre « Affaires suivies »).</p>
           </div>
           <div class="affaires-section-body">
-            <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 14px;">Utilisez le bouton "Surveiller" dans les tableaux Cour adm. / Tribunal adm. pour ajouter des affaires à votre liste de suivi. Les décisions des juridictions administratives s'ajoutent par collage dans « Publications récentes » (elles ne sont pas dans les données ouvertes).</p>
+            <p class="u42">Utilisez le bouton "Surveiller" dans les tableaux Cour adm. / Tribunal adm. pour ajouter des affaires à votre liste de suivi. Les décisions des juridictions administratives s'ajoutent par collage dans « Publications récentes » (elles ne sont pas dans les données ouvertes).</p>
             <div id="watchlist-container"></div>
             <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center;background:var(--card-bg);border:1px dashed var(--card-border);border-radius:var(--radius-lg);padding:14px 16px;">
-              <input class="input" id="watchlist-add-input" placeholder="Ajouter un numéro manuellement (ex. 54533C)…" style="flex:1;min-width:220px;">
-              <button class="btn btn-primary" onclick="addToWatchlistManual()" style="font-size:13px;">
+              <input class="input u43" id="watchlist-add-input" placeholder="Ajouter un numéro manuellement (ex. 54533C)…">
+              <button class="btn btn-primary u41" onclick="addToWatchlistManual()">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                 Ajouter
               </button>
@@ -1769,17 +1821,17 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
       <!-- ── VUE "COUR ADM." : liste simple ── -->
       <div id="affaires-view-cour" style="display:none;margin-top:20px;">
         <div class="affaires-summary" id="affaires-summary-cour" aria-live="polite"></div>
-        <div style="overflow-x:auto;">
+        <div class="u44">
           <table class="affaires-table" role="grid">
             <thead>
               <tr>
-                <th style="width:100px;">N° d'affaire</th>
-                <th style="width:160px;">Demandeur</th>
+                <th class="u45">N° d'affaire</th>
+                <th class="u46">Demandeur</th>
                 <th>Matière</th>
-                <th style="width:180px;">Défendeur / Ministère</th>
-                <th style="width:160px;">Avocat</th>
-                <th style="width:110px;">Stade</th>
-                <th style="width:90px;"></th>
+                <th class="u47">Défendeur / Ministère</th>
+                <th class="u46">Avocat</th>
+                <th class="u48">Stade</th>
+                <th class="u49"></th>
               </tr>
             </thead>
             <tbody id="affaires-tbody-cour"></tbody>
@@ -1790,17 +1842,17 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
       <!-- ── VUE "TRIBUNAL ADM." : sous-onglets par chambre ── -->
       <div id="affaires-view-tribunal" style="display:none;margin-top:20px;">
         <div class="affaires-subtabs" id="tribunal-chambre-tabs" role="tablist" aria-label="Chambres du Tribunal administratif"></div>
-        <div style="overflow-x:auto;">
+        <div class="u44">
           <table class="affaires-table" role="grid">
             <thead>
               <tr>
-                <th style="width:100px;">N° d'affaire</th>
-                <th style="width:160px;">Demandeur</th>
+                <th class="u45">N° d'affaire</th>
+                <th class="u46">Demandeur</th>
                 <th>Matière</th>
-                <th style="width:180px;">Défendeur / Ministère</th>
-                <th style="width:160px;">Avocat</th>
-                <th style="width:110px;">Stade</th>
-                <th style="width:90px;"></th>
+                <th class="u47">Défendeur / Ministère</th>
+                <th class="u46">Avocat</th>
+                <th class="u48">Stade</th>
+                <th class="u49"></th>
               </tr>
             </thead>
             <tbody id="affaires-tbody-tribunal"></tbody>
@@ -1931,7 +1983,7 @@ const TRANSLATIONS = {
     upload_empty: "Aucun fichier importé pour l'instant.",
     recherche_eyebrow: "Moteur de recherche plein texte",
     recherche_title: "Recherche & entités",
-    recherche_intro: "Recherchez dans le texte intégral des décisions indexées. Chaque résultat affiche les entités automatiquement extraites : sociétés citées, montants, dates et articles de loi.",
+    recherche_intro: "Retrouvez une décision à partir de ce que vous savez, et voyez ce que le tribunal a ordonné. Les noms des personnes, les adresses et le plus souvent les sociétés sont masqués.",
     recherche_anonymized_notice: "<strong>Données anonymisées, issues de l'open data judiciaire</strong> (data.public.lu). Aucune donnée personnelle non anonymisée n'est affichée ici — pour lever partiellement l'anonymat sur une base légale documentée, utilisez « Identifier la personne concernée » dans le lecteur.",
     search_label: "Rechercher dans les décisions",
     search_placeholder: "Rechercher un mot-clé, une société, une référence…",
@@ -2199,7 +2251,7 @@ const TRANSLATIONS = {
     upload_empty: "Noch keine Dateien importiert.",
     recherche_eyebrow: "Volltextsuchmaschine",
     recherche_title: "Suche & Entitäten",
-    recherche_intro: "Durchsuchen Sie den Volltext der indizierten Entscheidungen. Jedes Ergebnis zeigt die automatisch extrahierten Entitäten: zitierte Gesellschaften, Beträge, Daten und Gesetzesartikel.",
+    recherche_intro: "Finden Sie eine Entscheidung anhand dessen, was Sie wissen, und sehen Sie, was das Gericht angeordnet hat. Namen von Personen, Adressen und meist auch Gesellschaften sind unkenntlich gemacht.",
     recherche_anonymized_notice: "<strong>Anonymisierte Daten aus dem offenen Justizdatensatz</strong> (data.public.lu). Es werden hier keine nicht-anonymisierten personenbezogenen Daten angezeigt — um die Anonymität auf einer dokumentierten Rechtsgrundlage teilweise aufzuheben, nutzen Sie im Lesemodus „Beteiligte Person identifizieren“.",
     search_label: "In Entscheidungen suchen",
     search_placeholder: "Stichwort, Gesellschaft, Referenz suchen…",
@@ -3271,13 +3323,13 @@ function openReader(id){
         </button>
       </div>
       ${window.NotesPartagees && NotesPartagees.ready() ? NotesPartagees.readerHtml(id) : ''}
-      <div class="reader-section-title" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin:14px 0 10px;">
+      <div class="reader-section-title" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin:14px 0 10px;">
         ${isDE?'Auszug aus dem Urteil':'Texte extrait du jugement'}
       </div>
       <div class="detail-full-text" id="detail-fulltext-body">${renderFulltextHtml(d.fulltext||d.excerpt, q, false)||hl(reflowFulltext(d.fulltext||d.excerpt)||'— '+(isDE?'Text nicht verfügbar':'Texte non disponible pour cette décision')+' —')}</div>
       ${d.entities&&(d.entities.societes.length||d.entities.montants.length)?`
       <div style="margin-top:22px;">
-        <div class="reader-section-title" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin-bottom:10px;">${isDE?'Automatisch extrahierte Entitäten':'Entités extraites automatiquement'}</div>
+        <div class="reader-section-title" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin-bottom:10px;">${isDE?'Automatisch extrahierte Entitäten':'Entités extraites automatiquement'}</div>
         ${d.entities.societes.length?`<div class="entity-group"><h3>${isDE?'Gesellschaften':'Sociétés'}</h3><div class="entity-chips">${d.entities.societes.map(s=>`<span class="chip soc">${hl(s)}</span>`).join('')}</div></div>`:''}
         ${d.entities.montants.length?`<div class="entity-group"><h3>${isDE?'Beträge':'Montants'}</h3><div class="entity-chips">${d.entities.montants.map(m=>`<span class="chip amt">${m.toLocaleString('fr-LU')} €</span>`).join('')}</div></div>`:''}
       </div>`:''}`;
@@ -3382,7 +3434,7 @@ function _annotFormHtml(id){
       + (ann.updated ? ` · ${new Date(ann.updated).toLocaleString(isDE?'de-LU':'fr-LU')}` : '')
     : '';
   return `
-    <div style="font-size:11.5px;color:var(--text-faint);margin:0 0 14px;">
+    <div style="font-size:12px;color:var(--text-faint);margin:0 0 14px;">
       ${isDE?'Sichtbar für die gesamte Redaktion (@reporter.lu). Für eine anonymisierte, protokollierte Identifizierungsspur: Button „Beteiligte Person identifizieren" oben.'
             :'Visible par toute la rédaction (@reporter.lu). Pour une piste d\'identification anonymisée et journalisée : bouton « Identifier la personne concernée » ci-dessus.'}
     </div>
@@ -3408,8 +3460,8 @@ function _annotFormHtml(id){
         <button class="btn" onclick="commitAnnotation('${id}')"
           style="background:var(--accent-blue);color:#fff;border-color:var(--accent-blue);">${isDE?'Speichern':'Enregistrer'}</button>
         ${hasAnnotation(id)?`<button class="btn btn-secondary" onclick="deleteAnnotation('${id}')">${isDE?'Annotation löschen':'Supprimer'}</button>`:''}
-        ${attribution?`<span style="font-size:11px;color:var(--text-faint);margin-left:4px;">${attribution}</span>`:''}
-        <span id="annot-autosave-msg" style="font-size:11px;color:var(--success-icon-bg);margin-left:4px;opacity:0;transition:opacity .4s;"></span>
+        ${attribution?`<span style="font-size:12px;color:var(--text-faint);margin-left:4px;">${attribution}</span>`:''}
+        <span id="annot-autosave-msg" style="font-size:12px;color:var(--success-icon-bg);margin-left:4px;opacity:0;transition:opacity .4s;"></span>
       </div>
     </div>`;
 }
@@ -3836,18 +3888,18 @@ function renderTimeline(){
 
   wrap.innerHTML = `<div class="timeline-line" aria-hidden="true"></div><div class="tl-items" id="timeline-items"></div>`;
   $('#timeline-items').innerHTML = all.map(m => `
-    <div class="tl-item" style="cursor:pointer;" onclick="${escHtml(m.action)}">
+    <div class="tl-item" role="button" tabindex="0" data-clavier style="cursor:pointer;" onclick="${escHtml(m.action)}">
       <span class="tl-dot" aria-hidden="true"></span>
       <div class="tl-year">${escHtml((m.date||'').slice(0,7)||m.date||'—')}</div>
       <div class="tl-label">
         ${escHtml(m.label)}
         <span class="tl-badge ${badgeClass[m.type]}">${badgeLabel[m.type][lang]}</span>
       </div>
-      <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${escHtml(m.sub)} · <em>${escHtml(m.kw)}</em></div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escHtml(m.sub)} · <em>${escHtml(m.kw)}</em></div>
     </div>`).join('');
 
   $('#timeline-table tbody').innerHTML = all.map(m =>
-    `<tr onclick="${escHtml(m.action)}" style="cursor:pointer;">
+    `<tr tabindex="0" data-clavier onclick="${escHtml(m.action)}" style="cursor:pointer;">
       <td>${escHtml(m.date||'—')}</td>
       <td>${escHtml(m.label)} <span class="tl-badge ${badgeClass[m.type]}">${badgeLabel[m.type][lang]}</span></td>
       <td>${escHtml(m.kw)}</td>
@@ -5063,10 +5115,10 @@ function renderConvocFilesList(){
   }
   const isDE = currentLang==='de';
   const nStored = depositedConvocFiles.filter(e => e.kind === 'feuille' && !e.remote).length;
-  const clearBtn = nStored ? `<div style="padding:8px 14px;border-bottom:1px solid var(--row-sep);"><button class="btn btn-secondary" style="font-size:11.5px;padding:4px 10px;" onclick="clearStoredFeuilles()" title="${isDE?'Für die ganze Redaktion gelöscht; 6 Monate Aufbewahrung':'Retirées pour toute la rédaction ; conservation de 6 mois'}">${isDE?'Meine Sitzungsblätter entfernen':'Retirer mes feuilles'} (${nStored})</button></div>` : '';
+  const clearBtn = nStored ? `<div style="padding:8px 14px;border-bottom:1px solid var(--row-sep);"><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;" onclick="clearStoredFeuilles()" title="${isDE?'Für die ganze Redaktion gelöscht; 6 Monate Aufbewahrung':'Retirées pour toute la rédaction ; conservation de 6 mois'}">${isDE?'Meine Sitzungsblätter entfernen':'Retirer mes feuilles'} (${nStored})</button></div>` : '';
   el.innerHTML = clearBtn + depositedConvocFiles.map((entry, i) => {
     const sel = i === _selectedConvocFileIdx;
-    return `<div class="archive-pdf-row" style="cursor:pointer;${sel?'background:var(--row-sep);':''}" onclick="openConvocFileDetail(${i})">
+    return `<div class="archive-pdf-row" role="button" tabindex="0" data-clavier style="cursor:pointer;${sel?'background:var(--row-sep);':''}" onclick="openConvocFileDetail(${i})">
       <div class="archive-pdf-icon">PDF</div>
       <div class="archive-pdf-main">
         <div class="archive-pdf-name">${escHtml(entry.name)}</div>
@@ -5096,7 +5148,7 @@ function openConvocFileDetail(idx){
       + au.prevenus.map(p => `<div class="watchlist-item"><div>
         <span style="font-weight:700;font-size:13px;">${escHtml(p.nom)}</span> <a href="${escHtml(whoswholuPrevenuLink(p.nom))}" target="_blank" rel="noopener" class="affaire-whoswho-link" title="${isDE?'In whoswho-lu suchen':'Rechercher dans whoswho-lu'}">${WHOSWHO_ICON}</a>${_wwPills(p.nom)}${p.heure?`<span style="font-size:12px;color:var(--text-muted);margin-left:10px;">${escHtml(p.heure)}</span>`:''}
         <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escHtml(p.preventions)}</div>
-        ${p.jugement?`<div style="font-size:11.5px;color:var(--text-faint);margin-top:2px;">${escHtml(p.jugement)}</div>`:''}
+        ${p.jugement?`<div style="font-size:12px;color:var(--text-faint);margin-top:2px;">${escHtml(p.jugement)}</div>`:''}
       </div></div>`).join('');
   }).join('') : '';
   const affaireRows = entry.parsed.map(a => {
@@ -5818,7 +5870,7 @@ async function analysePDF(file, bodyEl){
 function renderBlock(block){
   switch(block.type){
     case 'page-sep':
-      return `<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);
+      return `<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);
         margin:28px 0 14px;padding-bottom:6px;border-bottom:2px solid var(--card-border);">
         ${t('analyse_page')} ${block.num}</div>`;
 
@@ -5917,7 +5969,7 @@ function renderTableBlock(block){
   const rawText = dataLines.map(l => l.text).join('\n');
   return `<div style="margin:20px 0;background:#F0F4F9;border:1.5px solid #C0D0E4;border-radius:10px;padding:16px 18px;">
     <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent-blue);margin-bottom:8px;">${escHtml(tableTitle)}</div>
-    <p style="font-size:11.5px;color:var(--text-muted);margin:0 0 10px;display:flex;gap:6px;align-items:flex-start;">
+    <p style="font-size:12px;color:var(--text-muted);margin:0 0 10px;display:flex;gap:6px;align-items:flex-start;">
       <span style="flex-shrink:0;">⚠</span>
       <span>${t('analyse_table_no_detect')}</span>
     </p>
@@ -6870,7 +6922,7 @@ function _ragLoadHistory(){
             <span>· ${escHtml(r.journaliste_email||'—')}</span>
             <span>· ${new Date(r.created_at).toLocaleDateString(isDE?'de-LU':'fr-LU')}</span>
             ${r.expires_at ? `<span>· ${isDE?'läuft ab am':'expire le'} ${new Date(r.expires_at).toLocaleDateString(isDE?'de-LU':'fr-LU')}</span>` : `<span>· ${isDE?'langfristige Aufbewahrung (redaktionelle Weiterverfolgung)':'conservation longue (suivi éditorial)'}</span>`}
-            ${(r.statut==='confirme' && r.candidat) ? `<button type="button" class="btn btn-secondary" style="font-size:11px;padding:4px 10px;" onclick="${escHtml(`_ragLinkWhoswho(${JSON.stringify(p.id)},${JSON.stringify(r.candidat)})`)}">${isDE?'In whoswho-lu verknüpfen →':'Lier dans whoswho-lu →'}</button>` : ''}
+            ${(r.statut==='confirme' && r.candidat) ? `<button type="button" class="btn btn-secondary" style="font-size:12px;padding:4px 10px;" onclick="${escHtml(`_ragLinkWhoswho(${JSON.stringify(p.id)},${JSON.stringify(r.candidat)})`)}">${isDE?'In whoswho-lu verknüpfen →':'Lier dans whoswho-lu →'}</button>` : ''}
           </div>`).join('');
       });
     });
@@ -6968,7 +7020,7 @@ function renderAffaireRow(a, hideJur){
     : '';
   return `<tr>
     <td class="num-cell">${escHtml(a.num)}</td>
-    ${hideJur ? '' : `<td style="font-size:11.5px;color:var(--text-muted);">${escHtml(jur)}</td>`}
+    ${hideJur ? '' : `<td style="font-size:12px;color:var(--text-muted);">${escHtml(jur)}</td>`}
     <td style="font-size:12.5px;">${escHtml(a.demandeur || '—')}</td>
     <td>${escHtml(a.matiere)}</td>
     <td style="color:var(--text-muted);font-size:12.5px;">${escHtml(a.defendeur)}</td>
@@ -7092,7 +7144,7 @@ function renderWatchlistPanel(){
         <span style="font-family:monospace;font-weight:700;font-size:13px;color:var(--text-main);">${escHtml(num)}</span>
         ${a ? `<span style="font-size:12px;color:var(--text-muted);margin-left:10px;">${escHtml(a.matiere)} — ${escHtml(a.stade)}</span>` : `<span style="font-size:12px;color:var(--text-faint);margin-left:10px;">N° non trouvé dans les données actuelles</span>`}
       </div>
-      <button onclick="${escHtml(`toggleWatchlist(${JSON.stringify(String(num))})`)}" style="font-size:11.5px;padding:3px 9px;border-radius:4px;border:1px solid var(--card-border);background:transparent;color:var(--text-muted);cursor:pointer;">Retirer</button>
+      <button onclick="${escHtml(`toggleWatchlist(${JSON.stringify(String(num))})`)}" style="font-size:12px;padding:3px 9px;border-radius:4px;border:1px solid var(--card-border);background:transparent;color:var(--text-muted);cursor:pointer;">Retirer</button>
     </div>`;
   }).join("");
 }
@@ -7131,7 +7183,7 @@ function lookupAffaire(){
           const hits = typeof decisionsForRole === 'function' ? decisionsForRole(found.num) : [];
           return hits.length
             ? `<button class="btn btn-secondary" style="font-size:12px;margin-left:8px;" onclick="${escHtml(`openSearchFor(${JSON.stringify(String(found.num))})`)}">${hits.length} décision${hits.length>1?'s':''} dans la base — ouvrir dans la recherche</button>`
-            : `<span style="font-size:11.5px;color:var(--text-faint);margin-left:8px;">(aucune décision portant ce numéro dans la base)</span>`;
+            : `<span style="font-size:12px;color:var(--text-faint);margin-left:8px;">(aucune décision portant ce numéro dans la base)</span>`;
         })()}
       </div>
     </div>`;
@@ -7207,7 +7259,7 @@ function renderStats(){
       }).join("");
       return `
       <div class="stat-row" onclick="toggleStatDetail(this)">
-        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+        <div role="button" tabindex="0" data-clavier style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
           <span style="color:var(--text-main);">${escHtml(label)}</span>
           <span style="color:var(--text-faint);font-variant-numeric:tabular-nums;">${items.length}</span>
         </div>
@@ -7345,6 +7397,7 @@ initAuth();
 <script src="radar-themes.js"></script>
 <script src="decision-focus.js"></script>
 <script src="publications.js"></script>
+<script src="recherche-issue.js"></script>
 <script src="recherche-transversale.js"></script>
 <script src="alerte-collecte.js"></script>
 <script src="tableau-de-bord.js"></script>
@@ -7371,5 +7424,18 @@ initAuth();
 })();
 </script>
 
+<script>
+/* Clavier : Entrée ou Espace activent les lignes cliquables, Échap ferme la fenêtre ouverte. */
+document.addEventListener('keydown', e => {
+  if((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-clavier]')){
+    e.preventDefault();
+    e.target.click();
+  }
+  if(e.key === 'Escape'){
+    const ouvertes = [...document.querySelectorAll('.legal-modal-overlay')].filter(o => getComputedStyle(o).display !== 'none' && getComputedStyle(o).visibility !== 'hidden');
+    if(ouvertes.length) ouvertes[ouvertes.length - 1].click();
+  }
+});
+</script>
 </body>
 </html>

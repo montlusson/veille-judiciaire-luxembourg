@@ -75,6 +75,7 @@
     'Fiche Open Data':'Open-Data-Seite', 'Pas encore disponible':'Noch nicht verfügbar',
     'Zone de dépôt de fichiers':'Ablagefeld für Dateien',
     'Déposer un PDF de convocation':'Ladung als PDF ablegen',
+    'Suivre cette recherche':'Dieser Suche folgen', '✓ Ajoutée à mes sujets':'✓ Zu meinen Themen hinzugefügt',
     'Fermer':'Schließen', 'Erreur':'Fehler', 'Info':'Info',
     'Ce module est actuellement indisponible…':'Dieses Modul ist derzeit nicht verfügbar…',
     "Nous travaillons au rétablissement de l'accès.":'Wir arbeiten daran, den Zugang wiederherzustellen.'

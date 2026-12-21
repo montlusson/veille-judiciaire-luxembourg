@@ -30,7 +30,7 @@
     return notes.map(function(n){
       var when = n.updated_at ? new Date(n.updated_at).toLocaleString(de() ? 'de-LU' : 'fr-LU') : '';
       return '<div style="border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:8px 10px;margin-bottom:8px;">'
-        + '<div style="font-size:11px;color:var(--text-faint);">' + escHtml(n.author) + (when ? ' · ' + escHtml(when) : '') + '</div>'
+        + '<div style="font-size:12px;color:var(--text-faint);">' + escHtml(n.author) + (when ? ' · ' + escHtml(when) : '') + '</div>'
         + '<div style="white-space:pre-wrap;text-wrap:pretty;">' + escHtml(n.body) + '</div></div>';
     }).join('');
   }

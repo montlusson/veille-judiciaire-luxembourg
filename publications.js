@@ -178,7 +178,7 @@
       '.pubs-filters{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 18px;}' +
       '.pubs-filters button{background:var(--card-bg,#fff);border:1px solid var(--card-border);border-radius:999px;padding:5px 13px;font:inherit;font-size:13px;cursor:pointer;color:inherit;}' +
       '.pubs-filters button[aria-pressed="true"]{background:var(--accent-blue);border-color:var(--accent-blue);color:#fff;}' +
-      '.pubs-tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;white-space:nowrap;}' +
+      '.pubs-tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap;}' +
       '.pubs-tag-radar{background:#FBF1DC;color:#8A6418;}' +
       '.pubs-tag-watch{background:#E3EEF9;color:#1F4E86;}' +
       '.pubs-tag-known{background:#EAF3EA;color:#2D6A3A;}' +

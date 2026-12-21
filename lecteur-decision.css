@@ -32,13 +32,13 @@
 .jr-head { margin: 0 0 22px; padding: 0 0 14px; border-bottom: 1px solid var(--jr-line); }
 .jr-meta { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; font: 400 14px/1.5 var(--jr-sans); }
 .jr-meta > div { display: flex; gap: 6px; align-items: baseline; }
-.jr-meta dt { font: 700 10.5px var(--jr-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--jr-soft); }
+.jr-meta dt { font: 700 12px var(--jr-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--jr-soft); }
 .jr-meta dd { margin: 0; font-weight: 500; }
 .jr-meta .jr-wide { flex-basis: 100%; }
 .jr-meta .jr-wide dd { font-weight: 400; color: var(--jr-soft); font-size: 13px; }
 .jr-parties { display: grid; grid-template-columns: repeat(auto-fit, minmax(16em, 1fr)); gap: 8px; margin-top: 10px; font-family: var(--jr-sans); }
 .jr-party { background: var(--jr-card); border: 1px solid var(--jr-line); border-left: 3px solid var(--jr-accent); border-radius: 8px; padding: 7px 12px 8px; min-width: 0; }
-.jr-party h2 { margin: 0 0 2px; font: 700 10.5px var(--jr-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--jr-accent); }
+.jr-party h2 { margin: 0 0 2px; font: 700 12px var(--jr-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--jr-accent); }
 .jr-party p { margin: 0; }
 .jr-party-name { font: 600 14px/1.4 var(--jr-sans); color: var(--jr-ink); }
 .jr-party-detail { margin-top: 2px; font: 400 12.5px/1.45 var(--jr-sans); color: var(--jr-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
