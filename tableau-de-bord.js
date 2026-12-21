@@ -1,0 +1,215 @@
+/* ===================== TABLEAU DE BORD =====================
+   Fraîcheur des décisions, recherche unique, puis quatre blocs : derniers éléments publiés,
+   mes sujets (recherches du Radar, propres à ce navigateur), audiences à venir, notes.
+   Les anciens compteurs et tuiles sont seulement masqués : le script principal continue
+   de les mettre à jour sans erreur.
+
+   Dépend des globaux du module : DECISIONS, ALERTS, AUDIENCES, NotesPartagees,
+   radarMatchingIds, saveAlerts, renderAlerts, renderDashboard, showScreen, openReader,
+   currentLang. */
+(function(){
+  'use strict';
+  var ecran = document.querySelector('.screen[data-screen="dashboard"]');
+  if(!ecran) return;
+
+  function de(){ return currentLang === 'de'; }
+  function L(fr, al){ return de() ? al : fr; }
+  function el(tag, attrs, enfants){
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function(k){
+      if(k === 'text') e.textContent = attrs[k];
+      else if(k === 'click') e.addEventListener('click', attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    });
+    (enfants || []).forEach(function(c){ if(c) e.append(c); });
+    return e;
+  }
+  function jour(v){
+    var d = new Date(v);
+    return isNaN(d) ? String(v || '') : d.toLocaleDateString(de() ? 'de-LU' : 'fr-LU', { day: 'numeric', month: 'long' });
+  }
+  function reelles(){ return DECISIONS.filter(function(d){ return !d._demo; }); }
+  /* Arrivées de l'extraction automatique : les collages administratifs ne disent rien de sa fraîcheur. */
+  function derniereArrivee(){
+    return reelles().reduce(function(max, d){ return !d._admin && d.created_at > max ? d.created_at : max; }, '');
+  }
+
+  var style = el('style', { text:
+    '.tb-q{display:flex;gap:10px;margin:18px 0}.tb-q input{flex:1;min-width:0;min-height:52px;font-size:16px}'
+    + '.tb-grille{display:grid;gap:16px;grid-template-columns:1fr}@media(min-width:900px){.tb-grille{grid-template-columns:1fr 1fr}}'
+    + '.tb-bloc{display:flex;flex-direction:column;min-width:0;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:18px}'
+    + '.tb-bloc h2{display:flex;align-items:center;gap:9px;font-size:17px;margin:0 0 6px}.tb-bloc h2 svg{color:var(--accent-blue);flex:none}'
+    + '.tb-ligne{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:66px;padding:8px 0;border-top:1px solid var(--row-sep);overflow-wrap:anywhere}'
+    + 'button.tb-ligne{cursor:pointer}button.tb-ligne:hover strong{text-decoration:underline}button.tb-ligne:focus-visible{outline:2px solid var(--accent-blue)}'
+    + '.tb-ligne small{display:block;color:var(--text-muted)}.tb-n{color:var(--accent-red);font-weight:700;white-space:nowrap}'
+    + '.tb-pied{margin-top:auto;padding-top:12px;border-top:1px solid var(--row-sep)}.tb-vide{margin:6px 0 14px;text-wrap:pretty}'
+    + '.tb-aide{font-size:13px;color:var(--text-muted);margin:8px 0 0;text-wrap:pretty}' });
+  document.head.append(style);
+
+  /* Garde le titre (et la FAQ) puis l'introduction ; masque le reste. */
+  Array.prototype.forEach.call(ecran.children, function(c, i){ if(i > 0 && !c.classList.contains('intro')) c.style.display = 'none'; });
+  var bandeau = el('div', { class: 'index-update-strip', role: 'status', style: 'margin:0 0 22px;' });
+  var corps = el('div');
+  ecran.insertBefore(bandeau, ecran.firstChild);
+  ecran.append(corps);
+
+  var saisie = el('input', { class: 'input', type: 'search', autocomplete: 'off' });
+  var envoyer = el('button', { class: 'btn btn-primary', type: 'submit' });
+  var barre = el('form', { class: 'tb-q', role: 'search' }, [saisie, envoyer]);
+  var grille = el('div', { class: 'tb-grille' });
+  corps.append(barre, grille);
+
+  barre.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var q = saisie.value.trim();
+    var cle = document.getElementById('rt-cle'), nom = document.getElementById('rt-nom');
+    showScreen('recherche');
+    if(!cle) return;
+    nom.value = '';
+    cle.value = q;
+    cle.form.requestSubmit();
+    cle.form.scrollIntoView({ block: 'start' });
+  });
+
+  var ICONES = { publications: 'publications', sujets: 'veille', audiences: 'agenda' };
+  function icone(nom){
+    var menu = document.querySelector('.navbtn[data-target="' + ICONES[nom] + '"] svg');
+    if(!menu) return el('span', { text: '✎', 'aria-hidden': 'true' });
+    var s = menu.cloneNode(true);
+    s.setAttribute('width', '20'); s.setAttribute('height', '20'); s.setAttribute('aria-hidden', 'true');
+    return s;
+  }
+  function bloc(cle, titre, contenu, pied){
+    return el('section', { class: 'tb-bloc' }, [el('h2', {}, [icone(cle), titre])].concat(contenu, [pied ? el('div', { class: 'tb-pied' }, [pied]) : null]));
+  }
+  function bouton(texte, action){ return el('button', { class: 'btn btn-secondary', type: 'button', text: texte, click: action }); }
+  function ligne(titre, detail, droite, action){
+    return el(action ? 'button' : 'div', action ? { class: 'tb-ligne', type: 'button', click: action } : { class: 'tb-ligne' },
+      [el('span', {}, [el('strong', { text: titre }), el('small', { text: detail })]), droite ? el('span', { class: droite.fort ? 'tb-n' : '', text: droite.texte }) : null]);
+  }
+  function vide(texte){ return el('p', { class: 'tb-vide', text: texte }); }
+  function ouvrir(id){ return function(){ showScreen('recherche'); openReader(id); }; }
+
+  function publications(liste){
+    var rows = liste.slice().sort(function(a, b){
+      return String(b.created_at || '').localeCompare(String(a.created_at || '')) || String(b.date || '').localeCompare(String(a.date || ''));
+    }).slice(0, 3).map(function(d){
+      var societe = d.entities && d.entities.societes && d.entities.societes[0];
+      return ligne(societe ? societe + ' · ' + d.ref : d.ref, d.jur + ' · ' + jour(d.date), null, ouvrir(d.id));
+    });
+    return bloc('publications', L('Derniers éléments publiés', 'Zuletzt veröffentlicht'),
+      rows.length ? rows : [vide(L('Chargement des décisions…', 'Entscheidungen werden geladen…'))],
+      bouton(L('Voir toutes les publications', 'Alle Veröffentlichungen'), function(){ showScreen('publications'); }));
+  }
+
+  function suivre(mot){
+    mot = mot.trim();
+    if(mot.length < 3) return;
+    if(!ALERTS.some(function(a){ return a.kw.toLowerCase() === mot.toLowerCase(); })){
+      ALERTS.unshift({ kw: mot, freq: 'instant', on: true, matches: 0, seen: radarMatchingIds(mot), ack: Date.now(), ftsSince: new Date().toISOString() });
+      saveAlerts();
+      renderAlerts();
+    }
+    dessiner();
+  }
+
+  function sujets(liste){
+    var titre = L('Mes sujets', 'Meine Themen');
+    var note = el('p', { class: 'tb-aide', text: L('Vos sujets restent dans ce navigateur. Vos collègues ne les voient pas.', 'Ihre Themen bleiben in diesem Browser. Kollegen sehen sie nicht.') });
+    var champ = el('input', { class: 'input', minlength: '3', required: '', 'aria-label': L('Nom ou sujet à suivre', 'Name oder Thema'), placeholder: L('ex. une société, un sujet', 'z. B. eine Firma, ein Thema') });
+    var form = el('form', { class: 'tb-q', style: 'margin:4px 0;' }, [champ, el('button', { class: 'btn btn-primary', type: 'submit', text: L('Suivre', 'Folgen') })]);
+    form.addEventListener('submit', function(ev){ ev.preventDefault(); suivre(champ.value); });
+    var radar = bouton(L('Gérer mes sujets', 'Themen verwalten'), function(){ showScreen('veille'); });
+    if(!ALERTS.length)
+      return bloc('sujets', titre, [vide(L('Suivez un nom ou un sujet\u00a0: ses décisions s’afficheront ici.', 'Folgen Sie einem Namen oder Thema: Treffer erscheinen hier.')), form, note],
+        bouton(L('Choisir un thème du Radar', 'Radar-Thema wählen'), function(){ showScreen('veille'); }));
+    var depuis = new Date(Date.now() - 7 * 86400000).toISOString();
+    var rows = ALERTS.slice(0, 3).map(function(a){
+      var ids = new Set(radarMatchingIds(a.kw));
+      var neuves = liste.filter(function(d){ return ids.has(String(d.id)) && d.created_at >= depuis; }).length;
+      return ligne(a.kw.split('|')[0], ids.size + L(' décision(s) au total', ' Entscheidung(en) insgesamt'),
+        neuves ? { texte: neuves + L('\u00a0nouvelle(s)', '\u00a0neu'), fort: true } : { texte: L('rien depuis 7\u00a0jours', 'nichts seit 7\u00a0Tagen') },
+        function(){ saisie.value = a.kw.split('|')[0]; barre.requestSubmit(); });
+    });
+    return bloc('sujets', titre, rows.concat([form, note]), radar);
+  }
+
+  function audiences(){
+    var today = new Date().toISOString().slice(0, 10);
+    var rows = (AUDIENCES || []).filter(function(e){ return e.date >= today; })
+      .sort(function(a, b){ return a.date.localeCompare(b.date) || String(a.horaire).localeCompare(String(b.horaire)); })
+      .slice(0, 3).map(function(e){
+        return ligne(e.juridiction, [e.chambre, jour(e.date), e.horaire].filter(Boolean).join(' · '));
+      });
+    return bloc('audiences', L('Audiences à venir', 'Kommende Sitzungen'),
+      rows.length ? rows : [vide(L('Aucune audience annoncée. Vous pouvez déposer une feuille pénale dans l’écran Audiences.', 'Keine Sitzung angekündigt. Strafsitzungslisten können unter Sitzungen hochgeladen werden.'))],
+      bouton(L('Voir le calendrier', 'Zum Kalender'), function(){ showScreen('agenda'); }));
+  }
+
+  function notes(){
+    var np = window.NotesPartagees;
+    var recentes = np && np.ready() ? np.recent(3) : [];
+    var rows = recentes.map(function(n){
+      var d = DECISIONS.find(function(x){ return String(x.id) === n.decision_id; });
+      return ligne(n.body.length > 70 ? n.body.slice(0, 70) + '…' : n.body,
+        [d ? d.ref : '', n.author, jour(n.updated_at)].filter(Boolean).join(' · '), null, d ? ouvrir(d.id) : null);
+    });
+    return bloc('notes', L('Notes de la rédaction', 'Notizen der Redaktion'),
+      rows.length ? rows : [vide(L('Aucune note pour l’instant. Ouvrez une décision, puis cliquez sur «Ajouter une note»\u00a0: elle apparaîtra ici, signée.', 'Noch keine Notiz. Öffnen Sie eine Entscheidung und klicken Sie auf «Notiz hinzufügen».')),
+        el('p', { class: 'tb-vide' }, [el('strong', { text: L('Une note est visible par toute la rédaction.', 'Eine Notiz sieht die ganze Redaktion.') })])],
+      bouton(L('Choisir une décision', 'Entscheidung wählen'), function(){ showScreen('recherche'); }));
+  }
+
+  function fraicheur(){
+    var derniere = derniereArrivee();
+    var n = derniere ? Math.floor((Date.now() - new Date(derniere)) / 86400000) : 0;
+    bandeau.hidden = !derniere;
+    if(!derniere) return;
+    var vieux = n >= 7;
+    bandeau.replaceChildren(el('div', { class: 'index-update-info' }, [
+      el('div', { class: 'index-update-dot', style: 'background:' + (vieux ? 'var(--accent-gold)' : 'var(--success-icon-bg)') }),
+      el('div', {}, [
+        el('div', { class: 'index-update-label', text: L('Dernières décisions collectées le ', 'Letzte Entscheidungen erfasst am ') + jour(derniere)
+          + (vieux ? L(', il y a ' + n + '\u00a0jours', ', vor ' + n + '\u00a0Tagen') : '') }),
+        el('div', { class: 'index-update-sub', text: vieux ? L('Rien de plus récent n’est cherchable.', 'Neueres ist nicht durchsuchbar.') : L('Collecte automatique quotidienne.', 'Tägliche automatische Erfassung.') })
+      ])
+    ]));
+  }
+
+  function dessiner(){
+    /* Ne pas redessiner pendant une saisie dans « Mes sujets ». */
+    var actif = document.activeElement;
+    if(actif && grille.contains(actif) && actif.tagName === 'INPUT' && actif.value) return;
+    var liste = reelles();
+    fraicheur();
+    saisie.placeholder = L('Nom, société, mot-clé, numéro de rôle…', 'Name, Firma, Stichwort, Aktenzeichen…');
+    saisie.setAttribute('aria-label', L('Chercher dans les décisions, notes, affaires et feuilles pénales', 'Entscheidungen, Notizen, Verfahren und Listen durchsuchen'));
+    envoyer.textContent = L('Chercher', 'Suchen');
+    grille.replaceChildren(publications(liste), sujets(liste), audiences(), notes());
+  }
+
+  var attente = null;
+  function plusTard(){ clearTimeout(attente); attente = setTimeout(dessiner, 150); }
+  ['renderDashboard', 'renderResults', 'renderAlerts', 'showScreen'].forEach(function(nom){
+    var origine = window[nom];
+    if(typeof origine !== 'function') return;
+    window[nom] = function(){ var r = origine.apply(this, arguments); plusTard(); return r; };
+  });
+  /* Audiences et session arrivent après le chargement sans toujours appeler ces fonctions. */
+  [1500, 4000, 10000].forEach(function(ms){ setTimeout(dessiner, ms); });
+
+  /* « Suivre cette recherche » sous la recherche croisée. */
+  var cle = document.getElementById('rt-cle');
+  if(cle){
+    var b = bouton(L('Suivre cette recherche', 'Dieser Suche folgen'), function(){
+      var mot = (document.getElementById('rt-nom').value.trim() || cle.value.trim());
+      if(mot.length < 3) return;
+      suivre(mot);
+      b.textContent = L('✓ Ajoutée à mes sujets', '✓ Zu meinen Themen hinzugefügt');
+    });
+    b.style.marginTop = '10px';
+    cle.form.addEventListener('input', function(){ b.textContent = L('Suivre cette recherche', 'Dieser Suche folgen'); });
+    cle.form.append(b);
+  }
+  dessiner();
+})();

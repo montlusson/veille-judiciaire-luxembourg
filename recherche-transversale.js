@@ -92,7 +92,7 @@
 
   function show(box, res, warn){
     var total = res.decisions.length + res.affaires.length + res.prevenus.length;
-    box.innerHTML = '<p style="margin:10px 0 0;text-wrap:pretty;">' + total + '\u00a0' + L('résultats', 'Treffer') + '</p>'
+    box.innerHTML = '<p style="margin:10px 0 0;text-wrap:pretty;">' + total + '\u00a0' + L(total > 1 ? 'résultats' : 'résultat', 'Treffer') + '</p>'
       + (warn ? '<p style="color:var(--accent-red);text-wrap:pretty;">' + warn + '</p>' : '')
       + group(L('Décisions et notes', 'Entscheidungen und Notizen'), res.decisions, function(x){
           return card(x.d.ref + ' · ' + (x.d.date || ''), [x.d.jur + ' · ' + x.d.type,

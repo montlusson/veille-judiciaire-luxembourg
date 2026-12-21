@@ -44,6 +44,7 @@
       el.innerHTML = cards(el.getAttribute('data-notes-scope') === 'others' ? others(id) : list(id));
     });
     if(typeof renderResults === 'function') renderResults();
+    if(typeof renderDashboard === 'function') renderDashboard();
   }
 
   async function load(){
@@ -131,6 +132,11 @@
     load: load, save: save, status: status, formHtml: formHtml, bind: bind,
     ready: function(){ return _ready; },
     count: function(id){ return list(id).length; },
+    recent: function(n){
+      return Object.keys(NOTES).reduce(function(tout, id){
+        return tout.concat(list(id).map(function(x){ return { decision_id: id, author: x.author, body: x.body, updated_at: x.updated_at }; }));
+      }, []).sort(function(a, b){ return String(b.updated_at).localeCompare(String(a.updated_at)); }).slice(0, n);
+    },
     text: function(id){ return list(id).map(function(n){ return n.body; }).join(' '); },
     readerHtml: function(id){ return '<div data-notes-of="' + escHtml(id) + '" style="margin-top:10px;">' + cards(list(id)) + '</div>'; }
   };

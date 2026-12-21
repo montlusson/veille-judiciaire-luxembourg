@@ -3262,7 +3262,7 @@ function openReader(id){
         </button>
         <button class="btn btn-secondary" style="font-size:12.5px;padding:8px 14px;margin-top:10px;" onclick="openAnnotModal('${escHtml(id)}')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          ${isDE?'Persönliche Notiz':'Annotation personnelle'}
+          ${isDE?'Notiz hinzufügen':'Ajouter une note'}
           ${(ann.parties.length+ann.tags.length) ? `<span class="annot-count-badge">${ann.parties.length+ann.tags.length}</span>` : ''}
         </button>
         <button class="rappr-trigger-btn" onclick="openRapprochement('${escHtml(id)}')">
@@ -5130,7 +5130,7 @@ function openConvocFileDetail(idx){
         </button>` : ''}
         <button class="btn btn-secondary" style="font-size:12.5px;padding:7px 13px;" onclick="${escHtml(`openAnnotModal(${JSON.stringify(annotId)})`)}">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          ${isDE?'Persönliche Notiz':'Annotation personnelle'}
+          ${isDE?'Notiz hinzufügen':'Ajouter une note'}
         </button>
       </div>
       ${entry.kind==='feuille' ? `<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">${isDE?'Mit der Redaktion geteilt (6 Monate Aufbewahrung)':'Partagé avec la rédaction (conservé 6 mois)'}${entry.remote?` · ${isDE?'PDF nicht gespeichert, nur der analysierte Inhalt wird geteilt — hochgeladen von':'PDF non conservé, seul le contenu analysé est partagé — déposé par'} ${escHtml(entry.uploadedBy||'—')}`:''}</div>${_wwState==='unavailable'?`<p class="ww-note">${isDE?'whoswho-Abgleich nicht verfügbar (Namensindex nicht geladen).':'Recoupement whoswho indisponible (index de noms non chargé).'}</p>`:_wwState==='loading'?`<p class="ww-note">${isDE?'whoswho-Abgleich wird geladen…':'Recoupement whoswho en cours de chargement…'}</p>`:''}<div style="margin-bottom:12px;">${feuilleRows}</div>` : entry.parsed.length ? `<div style="margin-bottom:12px;">${affaireRows}</div>` : ''}
@@ -7347,6 +7347,7 @@ initAuth();
 <script src="publications.js"></script>
 <script src="recherche-transversale.js"></script>
 <script src="alerte-collecte.js"></script>
+<script src="tableau-de-bord.js"></script>
 <script>
 (function(){
   var overlay = document.getElementById('rpt-offline-overlay');
