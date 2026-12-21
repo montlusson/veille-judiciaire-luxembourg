@@ -8,6 +8,7 @@ from datetime import date, timedelta
 import requests
 from bs4 import BeautifulSoup
 
+from lib import blocage
 from lib.logutil import log
 
 BASE_URL = "https://justice.public.lu"
@@ -47,7 +48,7 @@ WEEKS_AHEAD = 10  # générer les occurrences pour les 10 prochaines semaines
 def fetch_page(slug: str) -> BeautifulSoup | None:
     url = f"{BASE_URL}/fr/audiences/{slug}.html"
     try:
-        r = requests.get(url, timeout=15, headers={"Accept-Language": "fr"})
+        r = blocage.get(url, "html", timeout=15, headers={"Accept-Language": "fr"})
         r.raise_for_status()
         return BeautifulSoup(r.text, "html.parser")
     except Exception as e:

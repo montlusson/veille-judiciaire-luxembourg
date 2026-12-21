@@ -5,6 +5,7 @@ from __future__ import annotations
 import requests
 
 from extract_sources_extra import EXTRA_SOURCES
+from lib import blocage
 from lib.logutil import log
 
 # ── Sources officielles ────────────────────────────────────────────────────────
@@ -166,7 +167,7 @@ def resolve_zip_urls(slug: str) -> dict[int, str]:
 
     api_url = f"https://data.public.lu/api/1/datasets/{slug}/"
     try:
-        r = requests.get(api_url, timeout=15)
+        r = blocage.get(api_url, "json", timeout=15)
         r.raise_for_status()
         data = r.json()
         urls: dict[int, str] = {}

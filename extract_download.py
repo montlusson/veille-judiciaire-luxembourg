@@ -10,6 +10,7 @@ from pathlib import Path
 
 import requests
 
+from lib import blocage
 from lib.logutil import log
 from extract_parsing import process_pdf
 
@@ -29,7 +30,7 @@ def _log(msg: str) -> None:
 def download_zip(url: str) -> bytes | None:
     """Télécharge un ZIP en mémoire avec progression en temps réel."""
     try:
-        r = requests.get(url, timeout=TIMEOUT, stream=True)
+        r = blocage.get(url, "zip", timeout=TIMEOUT, stream=True)
         r.raise_for_status()
         total_expected = int(r.headers.get("content-length", 0))
         chunks, total = [], 0

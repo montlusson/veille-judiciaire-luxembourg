@@ -12,10 +12,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from datetime import date, datetime
 from pathlib import Path
 
 from lib.logutil import log
+from lib import blocage
 from audiences_schedule import (
     JURIDICTIONS, WEEKS_AHEAD,
     fetch_page, parse_table_rows, parse_text_content, parse_ul_schedules,
@@ -79,6 +81,11 @@ def main() -> None:
                     "salle":       entry["salle"],
                     "jours_txt":   entry["jours_txt"],
                 })
+
+    blocage.signaler("audiences")
+    if blocage.bloques():
+        # Ne pas remplacer les audiences en ligne par une collecte incomplète.
+        sys.exit(2)
 
     events.sort(key=lambda e: (e["date"], e["horaire"]))
 

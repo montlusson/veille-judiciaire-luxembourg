@@ -33,6 +33,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 
+from lib import blocage
 from lib.logutil import log
 from extract_sources import SOURCES, YEARS, get_slug, resolve_zip_urls
 from extract_sources_extra import EXTRA_SOURCES
@@ -245,10 +246,14 @@ def main() -> None:
     else:
         log("  Supabase push ignoré (--push-new en CI, --push-supabase en local)")
 
+    if push_requested:
+        blocage.signaler("decisions")
     if push_requested and not push_ok:
         log("  ⚠ Cache NON enregistré (push échoué) — ré-extraction au prochain run")
         sys.exit(1)
     save_zip_cache(zip_cache)
+    if blocage.bloques():
+        sys.exit(1)
 
 
 if __name__ == "__main__":
