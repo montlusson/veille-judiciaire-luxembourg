@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700&family=Roboto:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lecteur-decision.css?v=20261221b">
+<link rel="stylesheet" href="lecteur-decision.css?v=20261221e">
 <style>
 :root{
   --bg:#FFFFFF;
@@ -1877,7 +1877,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
         integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"
         integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
-<script src="notes-partagees.js?v=20261221b"></script>
+<script src="notes-partagees.js?v=20261221e"></script>
 <script>
 'use strict';
 
@@ -3326,7 +3326,7 @@ function openReader(id){
       <div class="reader-section-title" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin:14px 0 10px;">
         ${isDE?'Auszug aus dem Urteil':'Texte extrait du jugement'}
       </div>
-      <div class="detail-full-text" id="detail-fulltext-body">${renderFulltextHtml(d.fulltext||d.excerpt, q, false)||hl(reflowFulltext(d.fulltext||d.excerpt)||'— '+(isDE?'Text nicht verfügbar':'Texte non disponible pour cette décision')+' —')}</div>
+      <div class="detail-full-text" id="detail-fulltext-body">${renderFulltextHtml(d.fulltext||d.excerpt, q, true)||hl(reflowFulltext(d.fulltext||d.excerpt)||'— '+(isDE?'Text nicht verfügbar':'Texte non disponible pour cette décision')+' —')}</div>
       ${d.entities&&(d.entities.societes.length||d.entities.montants.length)?`
       <div style="margin-top:22px;">
         <div class="reader-section-title" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);margin-bottom:10px;">${isDE?'Automatisch extrahierte Entitäten':'Entités extraites automatiquement'}</div>
@@ -7433,19 +7433,19 @@ initAuth();
 <p class="rpt-message">Ce module est actuellement indisponible&hellip;</p>
 <p class="rpt-message-strong">Nous travaillons au r&eacute;tablissement de l'acc&egrave;s.</p>
 </div>
-<script src="sources-extra.js?v=20261221b"></script>
-<script src="admin-parse.js?v=20261221b"></script>
-<script src="decisions-admin.js?v=20261221b"></script>
-<script src="lecteur-decision.js?v=20261221b"></script>
-<script src="plein-texte.js?v=20261221b"></script>
-<script src="radar-themes.js?v=20261221b"></script>
-<script src="decision-focus.js?v=20261221b"></script>
-<script src="publications.js?v=20261221b"></script>
-<script src="recherche-issue.js?v=20261221b"></script>
-<script src="recherche-transversale.js?v=20261221b"></script>
-<script src="alerte-collecte.js?v=20261221b"></script>
-<script src="tableau-de-bord.js?v=20261221b"></script>
-<script src="traduction-de.js?v=20261221b"></script>
+<script src="sources-extra.js?v=20261221e"></script>
+<script src="admin-parse.js?v=20261221e"></script>
+<script src="decisions-admin.js?v=20261221e"></script>
+<script src="lecteur-decision.js?v=20261221e"></script>
+<script src="plein-texte.js?v=20261221e"></script>
+<script src="radar-themes.js?v=20261221e"></script>
+<script src="decision-focus.js?v=20261221e"></script>
+<script src="publications.js?v=20261221e"></script>
+<script src="recherche-issue.js?v=20261221e"></script>
+<script src="recherche-transversale.js?v=20261221e"></script>
+<script src="alerte-collecte.js?v=20261221e"></script>
+<script src="tableau-de-bord.js?v=20261221e"></script>
+<script src="traduction-de.js?v=20261221e"></script>
 <script>
 (function(){
   var overlay = document.getElementById('rpt-offline-overlay');
