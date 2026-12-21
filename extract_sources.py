@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import requests
 
+from extract_sources_extra import EXTRA_SOURCES
 from lib.logutil import log
 
 # ── Sources officielles ────────────────────────────────────────────────────────
@@ -62,7 +63,9 @@ SOURCES = [
      "zip2025": "https://download.data.public.lu/resources/justice-de-paix-diekirch-surendettement/20260608-120046/2025.zip",
      "zip2024": "https://download.data.public.lu/resources/justice-de-paix-diekirch-surendettement/20260608-120045/2024.zip"},
     {"group": "Justice de Paix Diekirch", "name": "JP Diekirch – Travail", "type": "Travail",
-     "zip2026": None, "zip2025": None, "zip2024": None},
+     "zip2026": "https://download.data.public.lu/resources/justice-de-paix-diekirch-travail/20261221-000359/2026.zip",
+     "zip2025": "https://download.data.public.lu/resources/justice-de-paix-diekirch-travail/20260608-120102/2025.zip",
+     "zip2024": "https://download.data.public.lu/resources/justice-de-paix-diekirch-travail/20260608-120101/2024.zip"},
 
     # Justice de Paix – Luxembourg
     {"group": "Justice de Paix Luxembourg", "name": "JP Luxembourg – Bail", "type": "Bail",
@@ -136,6 +139,7 @@ SOURCES = [
      "zip2025": "https://download.data.public.lu/resources/tribunal-darrondissement-luxembourg-penal-chambre-13-criminelle/20260608-121930/2025.zip",
      "zip2024": "https://download.data.public.lu/resources/tribunal-darrondissement-luxembourg-penal-chambre-13-criminelle/20260608-121929/2024.zip"},
 ]
+SOURCES += EXTRA_SOURCES
 
 YEARS = ["zip2026", "zip2025", "zip2024"]
 

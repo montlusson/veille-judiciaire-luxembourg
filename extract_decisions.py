@@ -35,11 +35,16 @@ from pathlib import Path
 
 from lib.logutil import log
 from extract_sources import SOURCES, YEARS, get_slug, resolve_zip_urls
+from extract_sources_extra import EXTRA_SOURCES
 from extract_parsing import _make_id
 from extract_download import MAX_WORKERS, load_zip_cache, save_zip_cache, process_task
 from extract_supabase import push_to_supabase
 
 OUTPUT_FILE = Path(__file__).parent / "decisions.json"
+
+# Archives jamais traitées des jeux ajoutés : au plus tant par passage, pour rester
+# sous le délai de la CI (le reste suit les jours suivants).
+MAX_NEW_EXTRA_ARCHIVES = 12
 
 
 def load_existing_decisions() -> list[dict]:
@@ -117,6 +122,15 @@ def main() -> None:
             stats["skipped"] += 1
         else:
             todo.append((s, yi, url, orig))
+
+    if not backfill_year:
+        extra = {s["name"] for s in EXTRA_SOURCES}
+        first_time = [t for t in todo
+                      if t[0]["name"] in extra and f"{t[0]['name']}::{t[1]}" not in zip_cache]
+        deferred = {(t[0]["name"], t[1]) for t in first_time[MAX_NEW_EXTRA_ARCHIVES:]}
+        todo = [t for t in todo if (t[0]["name"], t[1]) not in deferred]
+        if deferred:
+            log(f"  → {len(deferred)} archives nouvelles reportées aux prochains passages")
 
     n_skip = len(skip)
     n_todo = len(todo)
