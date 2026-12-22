@@ -4286,7 +4286,7 @@ function switchAgendaTab(tab){
    masquage à l'affichage uniquement (aucune suppression en base). ── */
 const AUDIENCES_RETENTION_MONTHS = 12;
 
-/* Ouvre l'écran de collage des décisions administratives, prêt à recevoir le lien du PDF. */
+/* Ouvre la zone de dépôt des décisions administratives. */
 function ouvrirCollageAdmin(){
   showScreen('publications');
   if(typeof renderAdminPaste === 'function') renderAdminPaste();   /* sans effet si déjà en place */
@@ -4294,7 +4294,7 @@ function ouvrirCollageAdmin(){
   if(!bloc) return;
   bloc.open = true;
   bloc.scrollIntoView({ block: 'start' });
-  document.getElementById('admin-paste')?.focus({ preventScroll: true });
+  document.getElementById('admin-pdf')?.focus({ preventScroll: true });
 }
 
 function renderAudiencesArchive(){
@@ -4375,8 +4375,8 @@ function renderAudiencesArchive(){
     /* Une décision antérieure à l'audience n'en est pas l'issue. */
     const hits = decisionsDe(a.num).filter(d => !a.date_audience || !d.date || d.date >= a.date_audience);
     /* Les convocations sont toutes administratives (Cour / Tribunal) : ces décisions ne sont pas
-       collectées automatiquement, elles n'arrivent que par collage (decisions-admin.js). */
-    if(!hits.length) return `<td style="font-size:12px;color:var(--text-muted);">${isDE ? 'Manuell hinzuzufügen' : 'À ajouter à la main'}<br><button type="button" class="watchlist-toggle" onclick="ouvrirCollageAdmin()">${isDE ? 'Link einfügen' : 'Coller le lien'}</button></td>`;
+       collectées automatiquement, elles n’arrivent que par dépôt de PDF (decisions-admin.js). */
+    if(!hits.length) return `<td style="font-size:12px;color:var(--text-muted);">${isDE ? 'Manuell hinzuzufügen' : 'À ajouter à la main'}<br><button type="button" class="watchlist-toggle" onclick="ouvrirCollageAdmin()">${isDE ? 'PDF ablegen' : 'Déposer le PDF'}</button></td>`;
     const d = hits[0];
     const jour = d.date ? new Date(d.date + 'T00:00:00').toLocaleDateString(locale) : '';
     const autres = hits.length > 1 ? ` <span style="color:var(--text-muted);">+${hits.length - 1}</span>` : '';
@@ -7514,8 +7514,8 @@ document.addEventListener('DOMContentLoaded', initAuth);
 </div>
 <script src="sources-extra.js?v=20261221e"></script>
 <script src="admin-parse.js?v=20261222b"></script>
-<script src="decisions-admin.js?v=20261222d"></script>
-<script src="admin-pdf.js?v=20261222d"></script>
+<script src="decisions-admin.js?v=20261222f"></script>
+<script src="admin-pdf.js?v=20261222f"></script>
 <script src="lecteur-admin.js?v=20261222a"></script>
 <script src="lecteur-decision.js?v=20261222e"></script>
 <script src="plein-texte.js?v=20261221e"></script>

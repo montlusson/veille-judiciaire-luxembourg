@@ -181,7 +181,13 @@
       '.pubs-admin{background:var(--card-bg,#fff);border:1px solid var(--card-border);border-radius:var(--radius-lg,12px);padding:10px 16px;margin:14px 0 4px;}' +
       '.pubs-admin summary{cursor:pointer;font-weight:600;font-size:14px;}' +
       '.pubs-admin p{font-size:12.5px;color:var(--text-muted,#6B7399);margin:10px 0;}' +
-      '.pubs-admin textarea{width:100%;min-height:110px;box-sizing:border-box;font:12.5px/1.4 monospace;padding:10px;border:1px solid var(--card-border);border-radius:8px;resize:vertical;}' +
+      '.admin-file{position:absolute;width:1px;height:1px;opacity:0;}' +
+      '.admin-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:150px;margin-top:12px;padding:20px;text-align:center;border:2px dashed #5E71A1;border-radius:12px;background:rgba(94,113,161,.06);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .1s ease-out;}' +
+      '.admin-drop strong{font-size:17px;}.admin-drop span{font-size:13px;color:var(--text-muted,#6B7399);}' +
+      '.admin-drop:hover,.admin-file:focus-visible + .admin-drop{background:rgba(94,113,161,.12);}' +
+      '.admin-file:focus-visible + .admin-drop{outline:2px solid #5E71A1;outline-offset:2px;}' +
+      '.admin-drop:active{transform:scale(.99);}' +
+      '.pubs-admin.survol .admin-drop{background:rgba(251,200,109,.25);border-color:#FBC86D;border-style:solid;}' +
       '.admin-actions{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap;}' +
       '.admin-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px;}' +
       '.admin-table th,.admin-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--row-sep);vertical-align:top;}' +
@@ -201,15 +207,13 @@
     var open = root.querySelector('details') ? root.querySelector('details').open : false;
     root.innerHTML = '<details class="pubs-admin"' + (open ? ' open' : '') + '><summary>' +
       escHtml(tx('Ajouter des décisions administratives', 'Verwaltungsentscheidungen hinzufügen')) + '</summary>' +
-      '<p>' + escHtml(tx(
-        'Sur la page de la justice, sélectionnez la liste des décisions, copiez-la et collez-la ici : les dates suivent. L\'aperçu apparaît tout seul et rien n\'est enregistré avant votre validation.',
-        'Markieren Sie auf der Justiz-Seite die Liste der Entscheidungen, kopieren Sie sie und fügen Sie sie hier ein: Die Daten werden übernommen. Die Vorschau erscheint automatisch, gespeichert wird erst nach Ihrer Bestätigung.')) +
-      ' <a href="https://justice.public.lu/fr/jurisprudence/juridictions-administratives.html" target="_blank" rel="noopener noreferrer">' +
-      escHtml(tx('Ouvrir la liste', 'Liste öffnen')) + '</a></p>' +
-      '<textarea id="admin-paste" maxlength="60000" placeholder="https://ja.public.lu/45001-50000/49856.pdf" aria-label="' + escHtml(tx('Liste copiée ou liens de PDF', 'Kopierte Liste oder PDF-Links')) + '"></textarea>' +
-      '<p><label for="admin-pdf">' + escHtml(tx('Ou déposez ici les PDF que vous avez enregistrés. Le fichier reste chez vous, mais son texte intégral est enregistré dans la base de la rédaction quand vous validez :',
-        'Oder legen Sie hier die gespeicherten PDF ab. Die Datei bleibt bei Ihnen, ihr Volltext wird aber beim Bestätigen in der Datenbank der Redaktion gespeichert:')) + '</label> ' +
-      '<input type="file" id="admin-pdf" accept="application/pdf,.pdf" multiple></p><div id="admin-pdf-msg" class="admin-msg" role="status"></div>' +
+      '<input type="file" id="admin-pdf" class="admin-file" accept="application/pdf,.pdf" multiple>' +
+      '<label class="admin-drop" for="admin-pdf"><strong>' + escHtml(tx('Glissez vos PDF ici', 'PDF hierher ziehen')) + '</strong>' +
+      '<span>' + escHtml(tx('ou cliquez pour les choisir', 'oder klicken, um sie auszuwählen')) + '</span></label>' +
+      '<p>' + escHtml(tx('Rien n’est enregistré avant votre validation. Le fichier reste chez vous ; son texte intégral est enregistré dans la base de la rédaction.',
+        'Gespeichert wird erst nach Ihrer Bestätigung. Die Datei bleibt bei Ihnen; ihr Volltext wird in der Datenbank der Redaktion gespeichert.')) + '</p>' +
+      /* Zone de travail interne : admin-pdf.js y écrit ce qu'il a lu, l'aperçu en découle. */
+      '<textarea id="admin-paste" hidden></textarea><div id="admin-pdf-msg" class="admin-msg" role="status"></div>' +
       '<div id="admin-msg" class="admin-msg" role="status"></div><div id="admin-preview">' + previewHtml() + '</div></details>';
     $('#admin-paste').value = prev;
     root.setAttribute('data-ready', lang);

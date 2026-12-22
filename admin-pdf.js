@@ -114,10 +114,23 @@
   document.addEventListener('change', function(e){
     if(e.target && e.target.id === 'admin-pdf'){ deposer(e.target.files).then(function(){ e.target.value = ''; }); }
   });
-  document.addEventListener('dragover', function(e){ if(zoneDe(e)) e.preventDefault(); });
-  document.addEventListener('drop', function(e){
-    if(!zoneDe(e) || !e.dataTransfer || !e.dataTransfer.files.length) return;
+  /* Un fichier lâché à côté de la zone ne doit pas remplacer l'application par le PDF. */
+  function fichiers(e){ return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') !== -1; }
+  function survol(zone){ document.querySelectorAll('.pubs-admin').forEach(function(z){ z.classList.toggle('survol', z === zone); }); }
+  document.addEventListener('dragover', function(e){
+    if(!fichiers(e)) return;
     e.preventDefault();
+    survol(zoneDe(e));
+    e.dataTransfer.dropEffect = zoneDe(e) ? 'copy' : 'none';
+  });
+  document.addEventListener('dragleave', function(e){ if(!e.relatedTarget) survol(null); });
+  document.addEventListener('drop', function(e){
+    if(!fichiers(e)) return;
+    e.preventDefault();
+    survol(null);
+    var zone = zoneDe(e);
+    if(!zone) return;
+    zone.open = true;
     deposer(e.dataTransfer.files);
   });
 })(typeof window !== 'undefined' ? window : this);
