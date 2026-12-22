@@ -41,4 +41,13 @@ assert.strictEqual(r[0].decisions.length, 0, 'affaire sans décision : liste vid
 r = D.construire({ decisions: decisions, affaires: [{ num: '54533' }] }, [], [{ num: '54533' }]);
 assert.strictEqual(r[0].decisions.length, 2);
 
+/* 5. L'index donne les mêmes décisions que porte(), la plus récente d'abord. */
+var chercher = D.indexer(decisions);
+['54533C', '54533', '77777', '99999', '54533B', 'abc'].forEach(function(num){
+  var n = D.analyser(num);
+  var attendu = decisions.filter(function(d){ return n && !d._demo && D.porte(d, n); })
+    .sort(function(a, b){ return b.date.localeCompare(a.date); });
+  assert.deepStrictEqual(chercher(num), attendu, num);
+});
+
 console.log('dossiers.test.js : OK');

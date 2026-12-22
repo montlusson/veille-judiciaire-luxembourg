@@ -4313,7 +4313,8 @@ function renderAudiencesArchive(){
     matiere:  isDE ? 'Sachgebiet'              : 'Matière',
     defendeur:isDE ? 'Beklagter / Ministerium' : 'Défendeur / Ministère',
     avocat:   isDE ? 'Rechtsanwalt'            : 'Avocat',
-    stade:    isDE ? 'Stand'                   : 'Stade'
+    stade:    isDE ? 'Stand'                   : 'Stade',
+    decision: isDE ? 'Entscheidung'            : 'Décision publiée'
   };
 
   /* Regroupement par semaine ISO (bloc visible en priorité), puis par jour
@@ -4335,11 +4336,24 @@ function renderAudiencesArchive(){
     <th style="width:180px;">${th.defendeur}</th>
     <th style="width:160px;">${th.avocat}</th>
     <th style="width:110px;">${th.stade}</th>
+    <th style="width:150px;">${th.decision}</th>
     <th style="width:90px;"></th>
   </tr></thead>`;
 
+  /* Décision anonymisée portant le même numéro de rôle (dossiers.js). La date est affichée :
+     une décision antérieure à l'audience n'en est pas l'issue. */
+  const decisionsDe = typeof Dossiers === 'undefined' ? () => [] : Dossiers.indexer(DECISIONS);
+  function celluleDecision(a){
+    const hits = decisionsDe(a.num);
+    if(!hits.length) return `<td style="font-size:12px;color:var(--text-muted);">${isDE ? 'Noch keine gefunden' : 'Pas encore trouvée'}</td>`;
+    const d = hits[0];
+    const jour = d.date ? new Date(d.date + 'T00:00:00').toLocaleDateString(locale) : '';
+    const autres = hits.length > 1 ? ` <span style="color:var(--text-muted);">+${hits.length - 1}</span>` : '';
+    return `<td style="font-size:12.5px;"><button type="button" class="watchlist-toggle" onclick="${escHtml(`showScreen('recherche');openReader(${JSON.stringify(String(d.id))})`)}">${isDE ? 'Entscheidung' : 'Décision'} ${escHtml(jour)}</button>${autres}</td>`;
+  }
+
   function renderDayGroup(label, affs){
-    const rows = affs.map(a => renderAffaireRow(a, false)).join('');
+    const rows = affs.map(a => renderAffaireRow(a, false, celluleDecision(a))).join('');
     return `<div class="archive-day">
       <div class="archive-day-header">${escHtml(label)}</div>
       <div style="overflow-x:auto;"><table class="affaires-table" role="grid">
@@ -7061,7 +7075,7 @@ function _currentYearAffaires(data){
   return data.filter(a => (_affaireWeek(a) || '').startsWith(year + '-'));
 }
 
-function renderAffaireRow(a, hideJur){
+function renderAffaireRow(a, hideJur, celluleDecision){
   const sc   = STADE_CONFIG[a.stade] || { cls:"stade-setup", label:a.stade };
   const inWL = _watchlist.includes(a.num);
   const jur  = a.juridiction || (_isCour(a) ? "Cour adm." : "Trib. adm.");
@@ -7076,6 +7090,7 @@ function renderAffaireRow(a, hideJur){
     <td style="color:var(--text-muted);font-size:12.5px;">${escHtml(a.defendeur)}</td>
     <td style="font-size:12.5px;">${avocatCell}</td>
     <td><span class="stade-badge ${sc.cls}">${escHtml(sc.label)}</span></td>
+    ${celluleDecision || ''}
     <td style="text-align:right;">
       <button onclick="${escHtml(`toggleWatchlist(${JSON.stringify(String(a.num))})`)}" class="watchlist-toggle${inWL?' watching':''}" aria-pressed="${inWL}">
         ${inWL ? "✓ Suivi" : "Surveiller"}
@@ -7448,7 +7463,7 @@ initAuth();
 <script src="decision-focus.js?v=20261221e"></script>
 <script src="publications.js?v=20261221e"></script>
 <script src="recherche-issue.js?v=20261221e"></script>
-<script src="dossiers.js?v=20261222a"></script>
+<script src="dossiers.js?v=20261222b"></script>
 <script src="recherche-transversale.js?v=20261222a"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
 <script src="tableau-de-bord.js?v=20261222a"></script>

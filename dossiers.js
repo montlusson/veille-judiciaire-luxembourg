@@ -34,6 +34,30 @@
     return re.test([d.ref, d.excerpt, d.fulltext].join(' ').toUpperCase());
   }
 
+  /* Pour un tableau de nombreuses affaires : lit chaque décision une seule fois, puis
+     répond à chercher(num) avec les mêmes règles que porte(), la plus récente d'abord. */
+  function indexer(decisions){
+    var parChiffres = {};
+    (decisions || []).forEach(function(d){
+      if(!d || d._demo) return;
+      var texte = [d.ref, d.excerpt, d.fulltext].join(' ').toUpperCase(), vus = {}, m;
+      var re = /(^|[^A-Z0-9])(\d{4,6})([A-Z]?)(?![A-Z0-9])/g;
+      while((m = re.exec(texte))){
+        if(vus[m[2] + m[3]]) continue;
+        vus[m[2] + m[3]] = true;
+        (parChiffres[m[2]] = parChiffres[m[2]] || []).push({ lettre: m[3], d: d });
+      }
+    });
+    return function(num){
+      var n = analyser(num), out = [];
+      if(!n) return out;
+      (parChiffres[n.chiffres] || []).forEach(function(x){
+        if((!n.lettre || x.lettre === n.lettre) && out.indexOf(x.d) < 0) out.push(x.d);
+      });
+      return out.sort(function(a, b){ return String(b.date || '').localeCompare(String(a.date || '')); });
+    };
+  }
+
   function construire(data, decisionsTrouvees, affairesTrouvees){
     var parCle = {}, ordre = [];
     function ajouter(a){
@@ -62,6 +86,6 @@
     });
   }
 
-  var API = { analyser: analyser, numerosDe: numerosDe, porte: porte, construire: construire };
+  var API = { analyser: analyser, numerosDe: numerosDe, porte: porte, indexer: indexer, construire: construire };
   if(typeof module === 'object' && module.exports) module.exports = API; else root.Dossiers = API;
 })(this);
