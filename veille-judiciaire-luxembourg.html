@@ -749,12 +749,20 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .stade-controle{background:var(--row-sep);color:var(--text-muted);}
 .stade-decide{background:var(--success-bg);color:var(--success-fg);}
 .watchlist-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-md);margin-bottom:8px;gap:12px;}
-.affaires-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:0 22px;align-items:stretch;}
+.affaires-duo{display:grid;grid-template-columns:minmax(0,1fr);gap:0 22px;align-items:stretch;}
+@media(min-width:900px){.affaires-duo{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.affaires-suivi .affaires-section-head{background:#5E71A1;color:#fff;}
+.affaires-recents .affaires-section-head{background:#FBC86D;color:#222;}
+#affaires-view-all .affaires-section-head h2,#affaires-view-all .affaires-section-head p{color:inherit;}
+.affaires-saisie{display:flex;flex-wrap:wrap;gap:10px;}
+.affaires-saisie .input{flex:1 1 180px;min-width:0;}
+#lookup-result:empty::after{content:"Le résultat s’affiche ici.";display:block;margin-top:14px;font-size:12.5px;color:var(--text-faint);}
+#watchlist-container{margin-top:14px;}
 .affaire-recente{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--row-sep);}
 .affaire-recente:last-child{border-bottom:none;}
 .affaire-recente>div{min-width:0;}
 .affaire-recente .meta{font-size:12px;color:var(--text-muted);}
-.affaire-recente .qui{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.affaire-recente .qui{font-size:12.5px;overflow-wrap:anywhere;}
 .affaires-table{width:100%;border-collapse:collapse;font-size:13px;}
 .affaires-table th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-faint);padding:6px 10px;border-bottom:1px solid var(--card-border);background:var(--row-sep);font-weight:700;}
 .affaires-table td{padding:9px 10px;border-bottom:1px solid var(--row-sep);vertical-align:top;}
@@ -775,11 +783,11 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .affaire-whoswho-link:hover{background:var(--accent-red);color:#fff;}
 /* Pastille de recoupement : un prévenu dont le nom correspond à une fiche whoswho-lu.
    Pleine = prénom(s) identique(s) ; contour = même nom, prénom proche (homonymie possible). */
-.ww-pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;line-height:1;
-  padding:3px 7px;border-radius:10px;margin-left:6px;vertical-align:1px;text-decoration:none;
-  background:var(--accent-red);color:#fff;border:1px solid var(--accent-red);}
-.ww-pill.is-probable{background:transparent;color:var(--accent-red);}
-.ww-pill:hover{filter:brightness(.92);}
+.ww-pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;line-height:1;
+  padding:3px 8px;border-radius:10px;margin-left:6px;vertical-align:1px;text-decoration:none;
+  background:rgba(94,113,161,.08);color:var(--accent-blue);border:1px solid rgba(94,113,161,.35);}
+.ww-pill.is-probable{background:transparent;border-style:dashed;}
+.ww-pill:hover{background:rgba(94,113,161,.18);}
 .ww-note{font-size:12px;color:var(--text-faint);margin:0 0 8px;}
 /* Recoupement whoswho : bloc d'état + synthèse */
 .ww-card{display:flex;gap:16px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;
@@ -1736,46 +1744,37 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
       <!-- ── VUE "TOUTES" : tableau de bord ── -->
       <div id="affaires-view-all">
 
-        <div class="affaires-duo">
-        <!-- Recherche par numéro d'affaire -->
+        <div class="affaires-duo affaires-suivi">
         <div class="affaires-section">
           <div class="affaires-section-head">
             <h2>Recherche de décision par numéro d'affaire</h2>
-            <p>Retrouver une affaire par son numéro de rôle et voir si une décision portant ce numéro figure dans la base.</p>
+            <p>Voir si une décision portant ce numéro figure dans la base.</p>
           </div>
           <div class="affaires-section-body">
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-              <div class="searchbar u39">
-                <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
-                <input class="input u40" id="lookup-input" type="text" placeholder="N° d'affaire (ex. 54701C)…" oninput="lookupAffaire()">
-              </div>
-              <button class="btn btn-secondary u41" onclick="lookupAffaire()">Rechercher</button>
+            <div class="affaires-saisie">
+              <input class="input" id="lookup-input" type="text" aria-label="Numéro d'affaire à rechercher" placeholder="N° d'affaire (ex. 54701C)…" oninput="lookupAffaire()">
+              <button class="btn btn-primary" onclick="lookupAffaire()">Rechercher</button>
             </div>
             <div id="lookup-result"></div>
           </div>
         </div>
 
-        <!-- Alertes par numéro d'affaire -->
         <div class="affaires-section">
           <div class="affaires-section-head">
             <h2>Alertes par numéro d'affaire</h2>
-            <p>Surveiller des affaires d'intérêt éditorial. Quand une décision portant leur numéro est ajoutée à la base, elle est signalée dans « Publications récentes » (filtre « Affaires suivies »).</p>
+            <p>Une décision portant un numéro suivi est signalée dans « Publications récentes ».</p>
           </div>
           <div class="affaires-section-body">
-            <p class="u42">Utilisez le bouton "Surveiller" dans les tableaux Cour adm. / Tribunal adm. pour ajouter des affaires à votre liste de suivi. Les décisions des juridictions administratives s'ajoutent en déposant leur PDF dans « Publications récentes » (elles ne sont pas dans les données ouvertes).</p>
-            <div id="watchlist-container"></div>
-            <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center;background:var(--card-bg);border:1px dashed var(--card-border);border-radius:var(--radius-lg);padding:14px 16px;">
-              <input class="input u43" id="watchlist-add-input" placeholder="Ajouter un numéro manuellement (ex. 54533C)…">
-              <button class="btn btn-primary u41" onclick="addToWatchlistManual()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                Ajouter
-              </button>
+            <div class="affaires-saisie">
+              <input class="input" id="watchlist-add-input" aria-label="Numéro d'affaire à surveiller" placeholder="Numéro à surveiller (ex. 54533C)…">
+              <button class="btn btn-primary" onclick="addToWatchlistManual()">Ajouter</button>
             </div>
+            <div id="watchlist-container"></div>
           </div>
         </div>
         </div>
 
-        <div class="affaires-duo">
+        <div class="affaires-duo affaires-recents">
           <div class="affaires-section">
             <div class="affaires-section-head"><h2>Dernières affaires — Cour administrative</h2><p>Les cinq dernières affaires des convocations déposées.</p></div>
             <div class="affaires-section-body"><div id="affaires-recentes-cour"></div></div>
@@ -7258,9 +7257,10 @@ function renderAffairesRecentes(id, liste){
     .sort((x, y) => y[1].localeCompare(x[1])).slice(0, 5);
   el.innerHTML = tri.length ? tri.map(([a]) => {
     const inWL = _watchlist.includes(a.num);
+    const sc = STADE_CONFIG[a.stade] || { cls: 'stade-setup', label: a.stade };
     const jour = a.date_audience ? new Date(a.date_audience + 'T00:00:00').toLocaleDateString('fr-LU') : 'date non renseignée';
     return `<div class="affaire-recente">
-      <div><span class="num-cell">${escHtml(a.num)}</span> <span class="meta">audience ${escHtml(jour)} · ${escHtml(a.stade)}</span>
+      <div><span class="num-cell">${escHtml(a.num)}</span> <span class="meta">audience ${escHtml(jour)}</span> <span class="stade-badge ${sc.cls}">${escHtml(sc.label)}</span>
         <div class="qui">${escHtml([a.demandeur, a.matiere, a.defendeur].filter(Boolean).join(' · '))}</div></div>
       <button onclick="${escHtml(`toggleWatchlist(${JSON.stringify(String(a.num))})`)}" class="watchlist-toggle${inWL ? ' watching' : ''}" aria-pressed="${inWL}">${inWL ? '✓ Suivi' : 'Surveiller'}</button>
     </div>`;
