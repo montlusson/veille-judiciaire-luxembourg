@@ -84,6 +84,7 @@ from lib.supabase_client import get_supabase_credentials
 import notify_dossiers
 
 META_KEY = "signal_last_notified"
+META_ADMIN = "signal_last_notified_admin"   # décisions administratives collées
 AGE_MAX_JOURS = 90      # une décision plus ancienne n'est pas une nouveauté (comme nouveautes.js : changer les deux)
 MAX_LINES = 8          # juridictions listées ; les suivantes sont regroupées
 PAGE = 1000            # plafond PostgREST par requête
@@ -94,32 +95,32 @@ def _headers(key: str) -> dict:
     return {"apikey": key, "Authorization": f"Bearer {key}"}
 
 
-def read_last(url: str, key: str) -> str | None:
+def read_last(url: str, key: str, meta: str = META_KEY) -> str | None:
     """Date du dernier envoi (ISO 8601), ou None si jamais envoyé."""
     r = requests.get(f"{url}/rest/v1/meta", headers=_headers(key),
-                     params={"select": "value", "key": f"eq.{META_KEY}"}, timeout=TIMEOUT)
+                     params={"select": "value", "key": f"eq.{meta}"}, timeout=TIMEOUT)
     r.raise_for_status()
     rows = r.json()
     return rows[0]["value"] if rows else None
 
 
-def write_last(url: str, key: str, value: str) -> None:
+def write_last(url: str, key: str, value: str, meta: str = META_KEY) -> None:
     r = requests.post(f"{url}/rest/v1/meta", params={"on_conflict": "key"},
                       headers={**_headers(key), "Content-Type": "application/json",
                                "Prefer": "resolution=merge-duplicates"},
-                      json=[{"key": META_KEY, "value": value}], timeout=TIMEOUT)
+                      json=[{"key": meta, "value": value}], timeout=TIMEOUT)
     r.raise_for_status()
 
 
 def fetch_new(url: str, key: str, since: str) -> list[dict]:
-    """Décisions arrivées après `since` : [{created_at, jur, ref}], par ordre d'arrivée."""
+    """Décisions arrivées après `since` : [{created_at, jur, date}], par ordre d'arrivée."""
     out: list[dict] = []
     start = 0
     while True:
         r = requests.get(
             f"{url}/rest/v1/decisions",
             headers={**_headers(key), "Range-Unit": "items", "Range": f"{start}-{start + PAGE - 1}"},
-            params={"select": "created_at,jur,ref,date", "created_at": f"gt.{since}", "order": "created_at.asc,id.asc"},
+            params={"select": "created_at,jur,date", "created_at": f"gt.{since}", "order": "created_at.asc,id.asc"},
             timeout=TIMEOUT)
         r.raise_for_status()
         rows = r.json()
@@ -156,7 +157,7 @@ def _clean(text: str) -> str:
     return re.sub(r"[\x00-\x1f\x7f]+", " ", str(text or "")).strip()[:80] or "Juridiction inconnue"
 
 
-def build_message(rows: list[dict], module_url: str = "", dossiers: list[dict] | None = None) -> str:
+def build_message(rows: list[dict], module_url: str = "") -> str:
     """Texte du message : total, détail par juridiction (les plus fournies d'abord), lien."""
     total = len(rows)
     counts = Counter(_clean(r.get("jur")) for r in rows)
@@ -169,7 +170,6 @@ def build_message(rows: list[dict], module_url: str = "", dossiers: list[dict] |
     if rest:
         n_rest = sum(n for _, n in rest)
         lines.append(f"• {len(rest)} autre{'s' if len(rest) > 1 else ''} juridiction{'s' if len(rest) > 1 else ''} : {n_rest}")
-    lines.extend(notify_dossiers.lignes_message(dossiers or []))
     if module_url:
         lines.append("")
         lines.append(module_url)
@@ -207,7 +207,50 @@ def main(argv: list[str]) -> int:
         log("Supabase non configuré (SUPABASE_URL / SUPABASE_KEY) — ignoré")
         return 0
     url, key = creds
+    cible = (api_url, sender, group, token)
+    # Deux envois indépendants : l'échec ou le silence de l'un ne retient pas l'autre.
+    return max(signaler_dossiers(url, key, cible, module_url, quiet, dry),
+               signaler_decisions(url, key, cible, module_url, quiet, dry))
 
+
+def signaler_dossiers(url, key, cible, module_url, quiet, dry) -> int:
+    """Décision administrative collée pour un dossier dont la convocation est déposée."""
+    api_url, sender, group, token = cible
+    try:
+        last = read_last(url, key, META_ADMIN)
+        if last is None:
+            if not dry:
+                write_last(url, key, datetime.now(timezone.utc).isoformat(), META_ADMIN)
+            log("Décisions administratives : date de référence à poser, rien envoyé")
+            return 0
+        rows = notify_dossiers.fetch_admin(url, key, last)
+        if not rows:
+            return 0
+        newest = max(r["created_at"] for r in rows)
+        if not dry and quiet > timedelta(0) and datetime.now(timezone.utc) - parse_ts(newest) < quiet:
+            return 0
+        # Sans date d'audience (lien seul collé), le dossier déposé suffit à la juger actuelle.
+        actuelles = [r for r in rows if not r.get("date_audience") or est_recente(r["date_audience"])]
+        dossiers = notify_dossiers.dossiers_touches(actuelles, notify_dossiers.fetch_affaires(url, key))
+        if dossiers:
+            lignes = ["Veille judiciaire"] + notify_dossiers.lignes_message(dossiers)
+            message = "\n".join(lignes + (["", module_url] if module_url else []))
+            if dry:
+                print("--- message dossiers (dry-run) ---\n" + message + "\n--- fin ---")
+                return 0
+            send_signal(api_url, sender, group, message, token)
+            log("Message Signal (dossiers) envoyé")
+        if not dry:
+            write_last(url, key, newest, META_ADMIN)
+    except (requests.RequestException, RuntimeError) as e:
+        log(f"Dossiers non signalés ({e.__class__.__name__}) : nouvel essai au prochain run")
+        return 1
+    return 0
+
+
+def signaler_decisions(url, key, cible, module_url, quiet, dry) -> int:
+    """Résumé des décisions collectées automatiquement."""
+    api_url, sender, group, token = cible
     try:
         last = read_last(url, key)
         if last is None:
@@ -249,12 +292,7 @@ def main(argv: list[str]) -> int:
                 return 1
         return 0
 
-    try:
-        dossiers = notify_dossiers.dossiers_touches(rows, notify_dossiers.fetch_affaires(url, key))
-    except requests.RequestException as e:
-        log(f"Convocations illisibles ({e.__class__.__name__}) : message sans le lien dossier → décision")
-        dossiers = []
-    message = build_message(rows, module_url, dossiers)
+    message = build_message(rows, module_url)
     log(f"{len(rows)} nouvelle(s) décision(s) à signaler")
     if dry:
         print("--- message (dry-run) ---\n" + message + "\n--- fin ---")

@@ -323,7 +323,7 @@
         el('strong', { text: L('Décision anonymisée · ', 'Anonymisierte Entscheidung · ') + [d.jur, jourFr(d.date)].filter(Boolean).join(' · ') }),
         el('small', { text: (d.ref || '') + ' — ' + L('ouvrir', 'öffnen') })]);
     });
-    if(!decs.length) kids.push(el('small', { class: 'non', text: L('Aucune décision publiée trouvée pour ce numéro. Elle peut arriver avec un délai.', 'Keine veröffentlichte Entscheidung zu dieser Nummer gefunden. Sie kann verspätet erscheinen.') }));
+    if(!decs.length) kids.push(el('small', { class: 'non', text: L('Aucune décision enregistrée pour ce numéro. Les décisions administratives s’ajoutent à la main (Publications récentes).', 'Keine Entscheidung zu dieser Nummer erfasst. Verwaltungsentscheidungen werden manuell hinzugefügt (Neueste Veröffentlichungen).') }));
     kids.push.apply(kids, decs);
     kids.push(el('button', { type: 'button', class: 'rc-res', 'data-go': 'affaires' }, [el('small', { text: L('Voir dans « Affaires en cours »', 'In „Laufende Verfahren“ ansehen') })]));
     return el('div', { class: 'rc-dos' }, kids);

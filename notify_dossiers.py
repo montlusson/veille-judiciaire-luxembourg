@@ -1,7 +1,7 @@
 """
 notify_dossiers.py
-Lien entre une décision nouvellement publiée et une convocation déposée (table affaires),
-par numéro de rôle uniquement. Utilisé par notify_signal.py pour dire « la décision d'un
+Lien entre une décision administrative nouvellement collée (table decisions_admin) et une
+convocation déposée (table affaires), par numéro de rôle uniquement. Utilisé par notify_signal.py pour dire « la décision d'un
 dossier connu est arrivée ».
 
 Règles du projet : le lien se fait par numéro de dossier, jamais par nom de personne, et
@@ -20,8 +20,6 @@ TIMEOUT = 30
 MAX_LINES = 8
 
 _NUM = re.compile(r"^\s*(?:N[°O]\s*)?(\d{4,6})\s*([A-Z]{0,2})\s*$")
-# Dans une référence de décision : au moins 5 chiffres, pour écarter les années.
-_REF = re.compile(r"(?<![A-Z0-9])(\d{5,6})([A-Z]{0,2})(?![A-Z0-9])")
 
 
 def parse_role(num: str | None) -> tuple[str, str] | None:
@@ -30,23 +28,22 @@ def parse_role(num: str | None) -> tuple[str, str] | None:
     return (m.group(1), m.group(2)) if m else None
 
 
-def numeros_de(ref: str | None) -> list[tuple[str, str]]:
-    return [(m.group(1), m.group(2)) for m in _REF.finditer(str(ref or "").upper())]
-
-
 def _compatibles(a: tuple[str, str], b: tuple[str, str]) -> bool:
-    return a[0] == b[0] and (not a[1] or not b[1] or a[1] == b[1])
+    # Le « C » désigne la Cour : 54533 (Tribunal) et 54533C (Cour) sont deux dossiers.
+    if a[0] != b[0] or ("C" in a[1]) != ("C" in b[1]):
+        return False
+    return not a[1] or not b[1] or a[1] == b[1]
 
 
 def dossiers_touches(decisions: list[dict], affaires: list[dict]) -> list[dict]:
-    """Affaires dont le numéro figure dans la référence d'une des décisions, sans doublon."""
+    """Affaires dont le numéro est celui d'une des décisions (role_num), sans doublon."""
     trouves: dict[str, dict] = {}
     for d in decisions:
-        for n in numeros_de(d.get("ref")):
-            for a in affaires:
-                an = parse_role(a.get("num"))
-                if an and _compatibles(n, an):
-                    trouves.setdefault(str(a["num"]), a)
+        n = parse_role(d.get("role_num"))
+        for a in affaires:
+            an = parse_role(a.get("num"))
+            if n and an and _compatibles(n, an):
+                trouves.setdefault(str(a["num"]), a)
     return list(trouves.values())
 
 
@@ -91,3 +88,14 @@ def fetch_affaires(url: str, key: str) -> list[dict]:
         if len(rows) < PAGE:
             return out
         start += PAGE
+
+
+def fetch_admin(url: str, key: str, since: str) -> list[dict]:
+    """Décisions administratives ajoutées après `since` : [{role_num, date_audience, created_at}]."""
+    r = requests.get(f"{url}/rest/v1/decisions_admin",
+                     headers={"apikey": key, "Authorization": f"Bearer {key}"},
+                     params={"select": "role_num,date_audience,created_at", "created_at": f"gt.{since}",
+                             "order": "created_at.asc", "limit": PAGE},
+                     timeout=TIMEOUT)
+    r.raise_for_status()
+    return r.json()

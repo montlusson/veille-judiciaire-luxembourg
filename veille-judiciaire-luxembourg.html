@@ -4272,6 +4272,17 @@ function switchAgendaTab(tab){
    masquage à l'affichage uniquement (aucune suppression en base). ── */
 const AUDIENCES_RETENTION_MONTHS = 12;
 
+/* Ouvre l'écran de collage des décisions administratives, prêt à recevoir le lien du PDF. */
+function ouvrirCollageAdmin(){
+  showScreen('publications');
+  if(typeof renderAdminPaste === 'function') renderAdminPaste();   /* sans effet si déjà en place */
+  const bloc = document.querySelector('#pubs-admin-root details');
+  if(!bloc) return;
+  bloc.open = true;
+  bloc.scrollIntoView({ block: 'start' });
+  document.getElementById('admin-paste')?.focus({ preventScroll: true });
+}
+
 function renderAudiencesArchive(){
   const el = document.getElementById('audiences-archive-list');
   if(!el) return;
@@ -4348,7 +4359,9 @@ function renderAudiencesArchive(){
   const decisionsDe = typeof Dossiers === 'undefined' ? () => [] : Dossiers.indexer(DECISIONS);
   function celluleDecision(a){
     const hits = decisionsDe(a.num);
-    if(!hits.length) return `<td style="font-size:12px;color:var(--text-muted);">${isDE ? 'Noch keine gefunden' : 'Pas encore trouvée'}</td>`;
+    /* Les convocations sont toutes administratives (Cour / Tribunal) : ces décisions ne sont pas
+       collectées automatiquement, elles n'arrivent que par collage (decisions-admin.js). */
+    if(!hits.length) return `<td style="font-size:12px;color:var(--text-muted);">${isDE ? 'Manuell hinzuzufügen' : 'À ajouter à la main'}<br><button type="button" class="watchlist-toggle" onclick="ouvrirCollageAdmin()">${isDE ? 'Link einfügen' : 'Coller le lien'}</button></td>`;
     const d = hits[0];
     const jour = d.date ? new Date(d.date + 'T00:00:00').toLocaleDateString(locale) : '';
     const autres = hits.length > 1 ? ` <span style="color:var(--text-muted);">+${hits.length - 1}</span>` : '';
@@ -7466,10 +7479,10 @@ initAuth();
 <script src="decision-focus.js?v=20261221e"></script>
 <script src="publications.js?v=20261221e"></script>
 <script src="recherche-issue.js?v=20261221e"></script>
-<script src="dossiers.js?v=20261222b"></script>
-<script src="recherche-transversale.js?v=20261222a"></script>
+<script src="dossiers.js?v=20261222c"></script>
+<script src="recherche-transversale.js?v=20261222c"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
-<script src="tableau-de-bord.js?v=20261222a"></script>
+<script src="tableau-de-bord.js?v=20261222c"></script>
 <script src="traduction-de.js?v=20261221e"></script>
 <script>
 (function(){

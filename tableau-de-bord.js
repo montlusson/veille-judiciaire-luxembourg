@@ -151,12 +151,12 @@
       bouton(L('Voir le calendrier', 'Zum Kalender'), function(){ showScreen('agenda'); }));
   }
 
-  /* Décisions des 14 derniers jours dont le numéro de rôle est celui d'une convocation déposée :
+  /* Décisions administratives ajoutées ces 14 derniers jours dont le numéro de rôle est celui d'une convocation déposée :
      l'audience a eu lieu, la décision est publiée. Lien par numéro de dossier, jamais par nom. */
   function decisionsPourDossiers(liste){
     if(typeof Dossiers === 'undefined' || typeof AFFAIRES_DATA === 'undefined' || !AFFAIRES_DATA.length) return [];
     var depuis = new Date(Date.now() - 14 * 86400000).toISOString();
-    var recentes = liste.filter(function(d){ return !d._admin && d.created_at >= depuis && recente(d); });
+    var recentes = liste.filter(function(d){ return d._admin && d.created_at >= depuis && (!d.date || recente(d)); });
     return Dossiers.construire({ decisions: recentes, affaires: AFFAIRES_DATA }, recentes, [])
       .filter(function(x){ return x.decisions.length; });
   }
@@ -165,7 +165,7 @@
     var rows = trouves.slice(0, 3).map(function(x){
       var d = x.decisions[0], a = x.affaire;
       return ligne(L('Dossier ', 'Akte ') + x.num,
-        [a.juridiction, a.date_audience ? L('audience du ', 'Sitzung vom ') + jour(a.date_audience) : '', L('décision du ', 'Entscheidung vom ') + jour(d.date)].filter(Boolean).join(' · '),
+        [a.juridiction, a.date_audience ? L('audience du ', 'Sitzung vom ') + jour(a.date_audience) : '', d.date ? L('décision du ', 'Entscheidung vom ') + jour(d.date) : ''].filter(Boolean).join(' · '),
         { texte: L('Décision publiée', 'Entscheidung veröffentlicht'), fort: true }, ouvrir(d.id));
     });
     var b = bloc('publications', L('Décisions arrivées pour des audiences passées', 'Entscheidungen zu vergangenen Sitzungen'),

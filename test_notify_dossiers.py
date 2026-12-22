@@ -17,18 +17,19 @@ class LienParNumero(unittest.TestCase):
         self.assertIsNone(nd.parse_role("abc"))
 
     def test_decision_liee_a_une_convocation(self):
-        r = nd.dossiers_touches([{"ref": "Jugement n° 54533C du 3 mars"}], AFFAIRES)
+        r = nd.dossiers_touches([{"role_num": "54533C"}], AFFAIRES)
         self.assertEqual([a["num"] for a in r], ["54533C"])
 
-    def test_pas_de_faux_lien_sur_une_annee_ou_un_autre_numero(self):
-        self.assertEqual(nd.dossiers_touches([{"ref": "Arrêt 99999 de 2025"}], AFFAIRES), [])
+    def test_tribunal_et_cour_sont_deux_dossiers(self):
+        self.assertEqual(nd.dossiers_touches([{"role_num": "54533"}], AFFAIRES), [])
+        self.assertEqual(nd.dossiers_touches([{"role_num": "99999"}], AFFAIRES), [])
 
-    def test_lettre_absente_cote_affaire(self):
-        r = nd.dossiers_touches([{"ref": "N° 77777B"}], AFFAIRES)
+    def test_lettre_de_refere(self):
+        r = nd.dossiers_touches([{"role_num": "77777R"}], AFFAIRES)
         self.assertEqual([a["num"] for a in r], ["77777"])
 
     def test_pas_de_doublon(self):
-        r = nd.dossiers_touches([{"ref": "54533C"}, {"ref": "Rôle 54533C bis"}], AFFAIRES)
+        r = nd.dossiers_touches([{"role_num": "54533C"}, {"role_num": "54533C"}], AFFAIRES)
         self.assertEqual(len(r), 1)
 
     def test_message_sans_nom_et_borne(self):
@@ -50,6 +51,22 @@ class Fraicheur(unittest.TestCase):
         self.assertFalse(ns.est_recente("2024-05-14", now))     # archive : jamais nouvelle
         self.assertFalse(ns.est_recente("", now))
         self.assertFalse(ns.est_recente("2026-02-31", now))     # date impossible
+
+
+class EnvoiDossiers(unittest.TestCase):
+    def test_une_decision_collee_part_une_fois(self):
+        from datetime import timedelta
+        from unittest import mock
+        import notify_signal as ns
+        rows = [{"role_num": "54533C", "date_audience": None, "created_at": "2026-12-22T08:00:00+00:00"}]
+        with mock.patch.object(ns, "read_last", return_value="2026-12-21T00:00:00+00:00"), \
+             mock.patch.object(ns, "write_last") as ecrit, mock.patch.object(ns, "send_signal") as envoi, \
+             mock.patch.object(nd, "fetch_admin", return_value=rows), \
+             mock.patch.object(nd, "fetch_affaires", return_value=AFFAIRES):
+            rc = ns.signaler_dossiers("u", "k", ("a", "s", "g", ""), "", timedelta(0), False)
+        self.assertEqual(rc, 0)
+        self.assertIn("54533C", envoi.call_args[0][3])
+        self.assertEqual(ecrit.call_args[0][2], rows[0]["created_at"])
 
 
 if __name__ == "__main__":
