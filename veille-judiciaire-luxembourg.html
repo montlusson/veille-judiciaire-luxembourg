@@ -7429,7 +7429,8 @@ function renderStats(){
 }
 
 /* ── Démarrage ── */
-initAuth();
+/* Après tous les scripts : renderAll dépend de fonctions définies dans les fichiers chargés plus bas. */
+document.addEventListener('DOMContentLoaded', initAuth);
 
 </script>
 <!-- Reporter — recouvrement "connexion rompue" (glitch 404), partagé par les modules Reporter -->
