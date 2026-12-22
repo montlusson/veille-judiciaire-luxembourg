@@ -24,6 +24,7 @@
 
   var _rows = [];
   var _loaded = false, _loading = false;
+  var _avecTexte = true;
   var _pending = null;                   /* résultat d'analyse en attente de validation */
 
   function de(){ return typeof currentLang !== 'undefined' && currentLang === 'de'; }
@@ -38,8 +39,10 @@
     try {
       var all = [];
       for(var from = 0; ; from += PAGE){
-        var res = await _sb.from('decisions_admin').select(COLS)
+        var res = await _sb.from('decisions_admin').select(_avecTexte ? COLS + ',texte' : COLS)
           .order('role_num', { ascending: true }).range(from, from + PAGE - 1);
+        /* Colonne « texte » pas encore créée : on continue sans (decisions-admin-texte.sql). */
+        if(res.error && _avecTexte && /texte/.test(res.error.message || '')){ _avecTexte = false; from -= PAGE; continue; }
         if(res.error) throw res.error;
         all = all.concat(res.data || []);
         if(!res.data || res.data.length < PAGE) break;
@@ -79,9 +82,9 @@
       date: r.date_audience || '',
       jur: r.juridiction,
       group: 'Juridictions administratives',
-      type: r.instance === 'Référé' ? 'Référé' : r.instance ? 'Jugement' : 'Décision',
+      type: r.instance === 'Référé' ? 'Référé' : r.instance === 'Cour' ? 'Arrêt' : r.instance ? 'Jugement' : 'Décision',
       excerpt: (r.resume || affTxt).slice(0, 200),
-      fulltext: r.resume || ((affTxt ? affTxt + '. ' : '') +
+      fulltext: r.texte || r.resume || ((affTxt ? affTxt + '. ' : '') +
         tx('Décision enregistrée à partir de son lien PDF. Ouvrez le PDF pour la lire.',
            'Entscheidung anhand ihres PDF-Links erfasst. Öffnen Sie das PDF, um sie zu lesen.')),
       entities: { societes: [], lawyers: [], montants: [], dates: [], articles: [] },
@@ -135,7 +138,7 @@
     var cur = targetRow(e);
     if(!cur) return 'new';
     var adds = (e.ecli && !cur.ecli) || (e.resume && !cur.resume) || (e.date && !cur.date_audience)
-            || (e.url && !cur.url) || (e.chambre && !cur.chambre) || (e.instance && !cur.instance);
+            || (e.url && !cur.url) || (e.texte && !cur.texte) || (e.chambre && !cur.chambre) || (e.instance && !cur.instance);
     return adds ? 'complete' : 'same';
   }
 
@@ -149,7 +152,7 @@
     var counts = { new: 0, complete: 0, same: 0 };
     var rows = list.map(function(e){
       var st = statusOf(e); counts[st]++;
-      var bits = [e.juridiction, e.instance, e.chambre ? tx('ch. ', 'Kammer ') + e.chambre : null, e.date].filter(Boolean).join(' · ');
+      var bits = [e.juridiction, e.instance, e.chambre ? tx('ch. ', 'Kammer ') + e.chambre : null, e.date, e.texte ? tx('texte intégral', 'Volltext') : null].filter(Boolean).join(' · ');
       return '<tr><td><strong>' + escHtml(e.role) + '</strong></td><td>' + escHtml(bits || '—') + '</td>' +
         '<td>' + escHtml(e.resume ? e.resume.slice(0, 110) + (e.resume.length > 110 ? '…' : '') : (e.url ? tx('lien PDF seul', 'nur PDF-Link') : '—')) + '</td>' +
         '<td class="admin-st admin-st-' + st + '">' + escHtml(labelOf(st)) + '</td></tr>';
@@ -218,6 +221,7 @@
   function analyze(){
     var text = ($('#admin-paste') || {}).value || '';
     var res = AdminParse.parse(text);
+    res.entries.forEach(function(e){ e.texte = typeof AdminPdf !== 'undefined' ? AdminPdf.texte(e.role) : null; });
     if(res.entries.length > MAX_ENTRIES){ res.ignored += res.entries.length - MAX_ENTRIES; res.entries = res.entries.slice(0, MAX_ENTRIES); }
     _pending = res;
     say('');
@@ -240,6 +244,7 @@
       if(e.date) fields.date_audience = e.date;
       if(e.resume) fields.resume = e.resume;
       if(e.url) fields.url = e.url;
+      if(e.texte && _avecTexte) fields.texte = e.texte;
       try {
         var existing = targetRow(e);
         var res = existing
@@ -251,7 +256,8 @@
         failed++; if(!firstErr) firstErr = String(err && err.message || err).slice(0, 160);
       }
     }
-    say(ok + ' ' + tx('enregistrée(s)', 'gespeichert') + (failed ? ' · ' + failed + ' ' + tx('en échec', 'fehlgeschlagen') + ' (' + firstErr + ')' : ''));
+    var sansTexte = !_avecTexte && _pending.entries.some(function(e){ return e.texte; });
+    say(ok + ' ' + tx('enregistrée(s)', 'gespeichert') + (sansTexte ? ' · ' + tx('SANS le texte intégral : la colonne « texte » manque dans la base.', 'OHNE Volltext: Die Spalte „texte“ fehlt in der Datenbank.') : '') + (failed ? ' · ' + failed + ' ' + tx('en échec', 'fehlgeschlagen') + ' (' + firstErr + ')' : ''));
     if(ok){
       _pending = null; var ta = $('#admin-paste'); if(ta) ta.value = '';
       refreshPreview();

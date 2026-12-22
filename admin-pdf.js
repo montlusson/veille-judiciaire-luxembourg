@@ -1,13 +1,14 @@
 /* ===================== DÉPÔT DE PDF — DÉCISIONS ADMINISTRATIVES =====================
    La rédaction enregistre elle-même les PDF (ja.public.lu interdit les robots) puis les dépose
    dans « Ajouter des décisions administratives ». Le fichier est lu dans le navigateur, avec
-   PDF.js, et n'est envoyé nulle part. On en tire un bloc de texte écrit dans la zone de collage :
+   PDF.js, et n'est envoyé nulle part. On garde le texte entier pour le lecteur, et on en tire un bloc écrit dans la zone de collage :
    AdminParse le lit ensuite comme une liste copiée, avec le même aperçu avant enregistrement. */
 (function(root){
   'use strict';
 
   var MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-  var PAGES = 2;                       /* l'en-tête et l'objet du recours sont au début */
+  var PAGES = 80;
+  var textes = {};                     /* rôle → texte intégral, en attente d'enregistrement */
   var TAILLE_MAX = 10 * 1024 * 1024;
 
   /* Texte du PDF + nom du fichier → bloc à coller, ou null si aucun numéro de rôle. */
@@ -39,8 +40,33 @@
       'N° ' + role + ' du rôle ' + (ecli ? ecli[0] : '') + ' ' + infos + ' Audience publique du ' + +d[1] + ' ' + MOIS[mois - 1] + ' ' + d[3] + '\n' + objet };
   }
 
-  if(typeof module !== 'undefined' && module.exports){ module.exports = { bloc: bloc }; return; }
-  root.AdminPdf = { bloc: bloc };
+  /* Morceaux de PDF.js d'une page → lignes, avec une ligne vide entre les paragraphes, ce
+     qu'attend le lecteur de jugements. Le numéro de page isolé est retiré. */
+  function lignes(items){
+    var out = [], ligne = '', y = null, h = 0, precedent = null;
+    function fin(){
+      var t = ligne.replace(/\s+/g, ' ').trim();
+      if(t && !/^\d{1,3}$/.test(t)){
+        if(precedent !== null && precedent - y > 1.6 * (h || 12)) out.push('');
+        out.push(t); precedent = y;
+      }
+      ligne = ''; y = null; h = 0;
+    }
+    items.forEach(function(it){
+      if(it.str && it.str.trim()){
+        if(y === null) y = it.transform[5];
+        h = Math.max(h, it.height || 0);
+      }
+      ligne += it.str;
+      if(it.hasEOL) fin();
+    });
+    fin();
+    return out.join('\n');
+  }
+
+  var API = { bloc: bloc, lignes: lignes, texte: function(role){ return textes[role] || null; } };
+  if(typeof module !== 'undefined' && module.exports){ module.exports = API; return; }
+  root.AdminPdf = API;
 
   function tx(fr, de){ return typeof currentLang !== 'undefined' && currentLang === 'de' ? de : fr; }
   function dire(msg){ var m = document.querySelector('#admin-pdf-msg'); if(m) m.textContent = msg; }
@@ -51,8 +77,7 @@
     var texte = '';
     for(var p = 1; p <= Math.min(PAGES, pdf.numPages); p++){
       var contenu = await (await pdf.getPage(p)).getTextContent();
-      contenu.items.forEach(function(it){ texte += it.str + (it.hasEOL ? '\n' : ''); });
-      texte += '\n';
+      texte += lignes(contenu.items) + '\n';
     }
     return texte;
   }
@@ -65,9 +90,11 @@
     for(var i = 0; i < fichiers.length; i++){
       var f = fichiers[i];
       try {
-        var b = f.size <= TAILLE_MAX ? bloc(await lire(f), f.name, AdminParse.rangeDir) : null;
+        var complet = f.size <= TAILLE_MAX ? await lire(f) : '';
+        var b = complet ? bloc(complet, f.name, AdminParse.rangeDir) : null;
         if(!b){ illisibles.push(f.name); continue; }
         if(!b.date) sansDate.push(f.name);
+        textes[b.role] = complet.slice(0, 400000);
         blocs.push(b.texte);
       } catch(e){ console.warn('[PDF administratif] lecture impossible', e); illisibles.push(f.name); }
     }
