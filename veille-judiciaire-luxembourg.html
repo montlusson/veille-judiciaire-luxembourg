@@ -5182,7 +5182,7 @@ function openConvocFileDetail(idx){
   const feuilleRows = entry.kind === 'feuille' ? entry.feuille.audiences.map(au => {
     const d = au.dateAudience ? new Date(au.dateAudience+'T00:00:00').toLocaleDateString(isDE?'de-DE':'fr-FR', { weekday:'long', day:'numeric', month:'long' }) : '';
     return `<div style="font-size:12px;font-weight:700;margin:10px 0 4px;">${escHtml([d, au.heure, au.salle?(isDE?'Saal ':'Salle ')+au.salle:'', au.chambre].filter(Boolean).join(' · '))}</div>`
-      + au.prevenus.map(p => `<div class="watchlist-item"><div>
+      + au.prevenus.map(p => `<div class="watchlist-item" data-prevenu="${escHtml(p.nom)}"><div>
         <span style="font-weight:700;font-size:13px;">${escHtml(p.nom)}</span> <a href="${escHtml(whoswholuPrevenuLink(p.nom))}" target="_blank" rel="noopener" class="affaire-whoswho-link" title="${isDE?'In whoswho-lu suchen':'Rechercher dans whoswho-lu'}">${WHOSWHO_ICON}</a>${_wwPills(p.nom)}${p.heure?`<span style="font-size:12px;color:var(--text-muted);margin-left:10px;">${escHtml(p.heure)}</span>`:''}
         <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escHtml(p.preventions)}</div>
         ${p.jugement?`<div style="font-size:12px;color:var(--text-faint);margin-top:2px;">${escHtml(p.jugement)}</div>`:''}
@@ -7021,7 +7021,7 @@ function _ragLinkWhoswho(professionId, candidat){
     reference: `${d.jur} · ${d.date}`,
     url: window.location.origin + window.location.pathname + '#decision=' + encodeURIComponent(d.id)
   };
-  window.open(whoswholuLink(p.whoswho_sub, candidat, addCase), '_blank', 'noopener');
+  ouvrirWhoswho(whoswholuLink(p.whoswho_sub, candidat, addCase));
 }
 
 let _affairesFilter = 'all';
@@ -7479,11 +7479,13 @@ initAuth();
 <script src="radar-themes.js?v=20261221e"></script>
 <script src="decision-focus.js?v=20261221e"></script>
 <script src="publications.js?v=20261221e"></script>
+<script src="onglet-whoswho.js?v=20261222e"></script>
+<script src="arrivee-nom.js?v=20261222e"></script>
 <script src="recherche-issue.js?v=20261221e"></script>
 <script src="dossiers.js?v=20261222c"></script>
-<script src="recherche-transversale.js?v=20261222c"></script>
+<script src="recherche-transversale.js?v=20261222e"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
-<script src="tableau-de-bord.js?v=20261222d"></script>
+<script src="tableau-de-bord.js?v=20261222i"></script>
 <script src="traduction-de.js?v=20261221e"></script>
 <script>
 (function(){

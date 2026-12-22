@@ -1,7 +1,7 @@
 /* ===================== TABLEAU DE BORD =====================
-   Fraîcheur des décisions, recherche unique, puis cinq blocs : derniers éléments publiés,
-   mes sujets (recherches du Radar, propres à ce navigateur), audiences à venir, notes,
-   et décisions arrivées pour un dossier déjà connu par sa convocation (lien par numéro de rôle).
+   Fraîcheur des décisions, recherche unique, puis quatre blocs : audiences (à venir et décisions rendues), derniers éléments publiés,
+   mes sujets (recherches du Radar, propres à ce navigateur) et notes. Les décisions rendues sont
+   celles arrivées pour un dossier déjà connu par sa convocation (lien par numéro de rôle).
    Les anciens compteurs et tuiles sont seulement masqués : le script principal continue
    de les mettre à jour sans erreur.
 
@@ -39,6 +39,12 @@
 
   var style = el('style', { text:
     '.tb-q{display:flex;gap:10px;margin:18px 0}.tb-q input{flex:1;min-width:0;min-height:52px;font-size:16px}'
+    /* Recherche de la Une : un trait éditorial, sans boîte ni bouton (Entrée lance la recherche). */
+    + '.tb-une{margin:22px 0 16px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:18px}.tb-trait{display:flex;align-items:center;gap:14px;border-bottom:1.5px solid var(--text);padding:6px 2px 10px;transition:border-color .15s cubic-bezier(.23,1,.32,1)}'
+    + '.tb-trait:focus-within{border-color:var(--accent-blue)}.tb-trait svg{flex:none}'
+    + '.tb-trait input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);padding:0;min-height:44px;font-family:Georgia,\'Times New Roman\',serif;font-size:clamp(19px,2.6vw,27px)}'
+    + '.tb-trait kbd{font:12px ui-monospace,monospace;color:var(--text-muted);border:1px solid var(--card-border);border-radius:5px;padding:2px 8px}'
+    + '.tb-reperes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.tb-reperes span{font-size:12px;color:var(--text-muted);border:1px solid var(--card-border);border-radius:999px;padding:2px 11px}'
     + '.tb-grille{display:grid;gap:16px;grid-template-columns:1fr}@media(min-width:900px){.tb-grille{grid-template-columns:1fr 1fr}}'
     + '.tb-bloc{display:flex;flex-direction:column;min-width:0;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:18px}'
     + '.tb-bloc h2{display:flex;align-items:center;gap:9px;font-size:17px;margin:0 0 6px}.tb-bloc h2 svg{color:var(--accent-blue);flex:none}'
@@ -46,7 +52,8 @@
     + 'button.tb-ligne{cursor:pointer}button.tb-ligne:hover strong{text-decoration:underline}button.tb-ligne:focus-visible{outline:2px solid var(--accent-blue)}'
     + '.tb-ligne small{display:block;color:var(--text-muted)}.tb-n{color:var(--accent-red);font-weight:700;white-space:nowrap}'
     + '.tb-pied{margin-top:auto;padding-top:12px;border-top:1px solid var(--row-sep)}.tb-vide{margin:6px 0 14px;text-wrap:pretty}'
-    + '.tb-aide{font-size:13px;color:var(--text-muted);margin:8px 0 0;text-wrap:pretty}' });
+    + '.tb-aide{font-size:13px;color:var(--text-muted);margin:8px 0 0;text-wrap:pretty}'
+    + '.tb-volet{font-size:12px;font-weight:700;color:var(--text-muted);margin:12px 0 4px}' });
   document.head.append(style);
 
   /* Garde le titre (et la FAQ) puis l'introduction ; masque le reste. */
@@ -56,11 +63,25 @@
   ecran.insertBefore(bandeau, ecran.firstChild);
   ecran.append(corps);
 
-  var saisie = el('input', { class: 'input', type: 'search', autocomplete: 'off' });
-  var envoyer = el('button', { class: 'btn btn-primary', type: 'submit' });
-  var barre = el('form', { class: 'tb-q', role: 'search' }, [saisie, envoyer]);
+  var saisie = el('input', { type: 'search', autocomplete: 'off' });
+  var loupe = document.createElement('span');
+  var menuLoupe = document.querySelector('.navbtn[data-target="recherche"] svg');
+  if(menuLoupe){ loupe = menuLoupe.cloneNode(true); loupe.setAttribute('width', '22'); loupe.setAttribute('height', '22'); loupe.setAttribute('aria-hidden', 'true'); }
+  var barre = el('form', { class: 'tb-trait', role: 'search' }, [loupe, saisie, el('kbd', { text: '/', 'aria-hidden': 'true' })]);
   var grille = el('div', { class: 'tb-grille' });
-  corps.append(barre, grille);
+  var reperes = el('div', { class: 'tb-reperes' });
+  corps.append(el('div', { class: 'tb-une' }, [barre, reperes]), grille);
+
+  /* La recherche reste à portée depuis tous les écrans avec la touche « / ». */
+  function allerChercher(){ showScreen('dashboard'); window.scrollTo(0, 0); saisie.focus(); }
+  document.addEventListener('keydown', function(ev){
+    if(ev.key !== '/' || ev.metaKey || ev.ctrlKey || ev.altKey || !_currentUser) return;
+    var t = ev.target;
+    if(t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    ev.preventDefault();
+    allerChercher();
+  });
+  var curseurPose = false;
 
   barre.addEventListener('submit', function(ev){
     ev.preventDefault();
@@ -139,16 +160,19 @@
     return bloc('sujets', titre, rows.concat([form, note]), radar);
   }
 
-  function audiences(){
+  function volet(texte){ return el('h3', { class: 'tb-volet', text: texte }); }
+  function audiences(liste){
     var today = new Date().toISOString().slice(0, 10);
     var rows = (AUDIENCES || []).filter(function(e){ return e.date >= today; })
       .sort(function(a, b){ return a.date.localeCompare(b.date) || String(a.horaire).localeCompare(String(b.horaire)); })
       .slice(0, 3).map(function(e){
         return ligne(e.juridiction, [e.chambre, jour(e.date), e.horaire].filter(Boolean).join(' · '));
       });
-    return bloc('audiences', L('Audiences à venir', 'Kommende Sitzungen'),
-      rows.length ? rows : [vide(L('Aucune audience annoncée. Vous pouvez déposer une feuille pénale dans l’écran Audiences.', 'Keine Sitzung angekündigt. Strafsitzungslisten können unter Sitzungen hochgeladen werden.'))],
-      bouton(L('Voir le calendrier', 'Zum Kalender'), function(){ showScreen('agenda'); }));
+    var aVenir = rows.length ? rows : [vide(L('Aucune audience annoncée. Vous pouvez déposer une feuille pénale dans l’écran Audiences.', 'Keine Sitzung angekündigt. Strafsitzungslisten können unter Sitzungen hochgeladen werden.'))];
+    return bloc('audiences', L('Audiences', 'Sitzungen'),
+      [volet(L('À venir', 'Kommende'))].concat(aVenir, [volet(L('Décisions rendues', 'Ergangene Entscheidungen'))], decisionsRendues(liste)),
+      el('div', {}, [bouton(L('Voir le calendrier', 'Zum Kalender'), function(){ showScreen('agenda'); }), ' ',
+        bouton(L('Affaires en cours', 'Laufende Verfahren'), function(){ showScreen('affaires'); })]));
   }
 
   /* Décisions administratives ajoutées ces 14 derniers jours dont le numéro de rôle est celui d'une convocation déposée :
@@ -165,7 +189,7 @@
       })
       .filter(function(x){ return x.decisions.length; });
   }
-  function dossiersDecides(liste){
+  function decisionsRendues(liste){
     var trouves = decisionsPourDossiers(liste);
     var rows = trouves.slice(0, 3).map(function(x){
       var d = x.decisions[0], a = x.affaire;
@@ -173,10 +197,7 @@
         [a.juridiction, a.date_audience ? L('audience du ', 'Sitzung vom ') + jour(a.date_audience) : '', d.date ? L('décision du ', 'Entscheidung vom ') + jour(d.date) : ''].filter(Boolean).join(' · '),
         { texte: L('Décision publiée', 'Entscheidung veröffentlicht'), fort: true }, ouvrir(d.id));
     });
-    var b = bloc('publications', L('Décisions arrivées pour des audiences passées', 'Entscheidungen zu vergangenen Sitzungen'),
-      rows.length ? rows : [vide(L('Aucune décision récente ne correspond à une convocation déposée.', 'Keine neue Entscheidung passt zu einer hinterlegten Ladung.'))],
-      bouton(L('Voir les affaires en cours', 'Laufende Verfahren ansehen'), function(){ showScreen('affaires'); }));
-    return { bloc: b, plein: rows.length > 0 };
+    return rows.length ? rows : [vide(L('Aucune décision récente ne correspond à une convocation déposée.', 'Keine neue Entscheidung passt zu einer hinterlegten Ladung.'))];
   }
 
   function notes(){
@@ -215,13 +236,13 @@
     if(actif && grille.contains(actif) && actif.tagName === 'INPUT' && actif.value) return;
     var liste = reelles();
     fraicheur();
-    saisie.placeholder = L('Nom, société, mot-clé, numéro de rôle…', 'Name, Firma, Stichwort, Aktenzeichen…');
+    saisie.placeholder = L('Un nom, une société, un numéro de dossier…', 'Name, Firma, Aktenzeichen…');
     saisie.setAttribute('aria-label', L('Chercher dans les décisions, notes, affaires et feuilles pénales', 'Entscheidungen, Notizen, Verfahren und Listen durchsuchen'));
-    envoyer.textContent = L('Chercher', 'Suchen');
-    var dd = dossiersDecides(liste);
-    var autres = [publications(liste), sujets(liste), audiences(), notes()];
-    /* Visible en premier quand une décision vient d'arriver pour un dossier connu. */
-    grille.replaceChildren.apply(grille, dd.plein ? [dd.bloc].concat(autres) : autres.concat([dd.bloc]));
+    reperes.replaceChildren.apply(reperes, [L('Décisions', 'Entscheidungen'), L('Dossiers', 'Akten'), L('Audiences', 'Sitzungen'), L('Notes', 'Notizen')]
+      .map(function(t){ return el('span', { text: t }); }));
+    /* Curseur dans la recherche à l'arrivée, une fois connecté (jamais sur l'écran de connexion). */
+    if(!curseurPose && _currentUser && ecran.classList.contains('active') && document.activeElement === document.body){ curseurPose = true; saisie.focus({ preventScroll: true }); }
+    grille.replaceChildren(audiences(liste), publications(liste), sujets(liste), notes());
   }
 
   var attente = null;

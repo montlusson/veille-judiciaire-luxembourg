@@ -151,10 +151,11 @@
 
   var etat = el('p', { class: 'rc-etat', role: 'status' });
   var dossiersZone = el('div');
+  var feuillesZone = el('div');
   var onglets = el('div', { class: 'rc-onglets' });
   var liste = el('div');
   var autres = el('div');
-  gauche.prepend(etat, dossiersZone, onglets, liste, autres);
+  gauche.prepend(etat, dossiersZone, feuillesZone, onglets, liste, autres);
 
   function options(select, valeurs, tous){
     var garde = select.value;
@@ -199,7 +200,7 @@
     if(n.length < 3) n = '';
     if(!bruts.length && !n && !somme && !jur.champ.value && !an.champ.value){
       etatCourant = null; etat.textContent = L('Saisissez au moins un indice.', 'Bitte mindestens einen Hinweis eingeben.');
-      dossiersZone.replaceChildren(); onglets.replaceChildren(); liste.replaceChildren(); autres.replaceChildren(); return;
+      dossiersZone.replaceChildren(); feuillesZone.replaceChildren(); onglets.replaceChildren(); liste.replaceChildren(); autres.replaceChildren(); return;
     }
     etat.textContent = L('Recherche…', 'Suche…');
     var avert = [];
@@ -347,14 +348,19 @@
     liste.replaceChildren.apply(liste, vues.map(function(r){ return carte(r, s); }));
     var note = el('p', { class: 'rc-etat', text: L('L’issue est lue automatiquement dans le dispositif, vérifiez-la dans le texte. Une concordance ne prouve pas qu’il s’agit de la même affaire, et recouper des indices peut réidentifier une personne. Aucun résultat ne prouve rien.',
       'Der Ausgang wird automatisch aus dem Urteilstenor gelesen, bitte im Text prüfen. Eine Übereinstimmung beweist nicht, dass es derselbe Fall ist, und das Zusammenführen von Hinweisen kann eine Person identifizierbar machen. Kein Treffer beweist nichts.') });
-    var c = s.croise, lignes = [];
-    if(c){
-      c.prevenus.slice(0, 10).forEach(function(x){
-        lignes.push(el('button', { type: 'button', class: 'rc-res', 'data-go': 'agenda' }, [el('strong', { text: x.p.nom || '' }),
-          el('small', { text: L('Feuille d’audience, homonyme possible', 'Sitzungsliste, Namensgleichheit möglich') + ' · ' + [x.au.dateAudience || x.f.dateAudience, x.f.jur].filter(Boolean).join(' · ') })]));
-      });
-    }
-    autres.replaceChildren.apply(autres, (lignes.length ? [el('h3', { text: L('Aussi dans les feuilles d’audience', 'Auch in Sitzungslisten') })].concat(lignes) : []).concat([note]));
+    /* Les feuilles d'audience passent avant les décisions : on voit tout sans les ouvrir. */
+    var prevenus = s.croise ? s.croise.prevenus : [];
+    var lignes = prevenus.slice(0, 10).map(function(x, i){
+      var quand = [jourFr(x.au.dateAudience || x.f.dateAudience), x.au.heure, x.au.salle ? L('salle ', 'Saal ') + x.au.salle : '', x.au.chambre || x.f.chambre, x.f.jur].filter(Boolean).join(' · ');
+      return el('button', { type: 'button', class: 'rc-res', 'data-prev': String(i) }, [
+        el('strong', { text: x.p.nom || '' }), el('small', { text: quand }),
+        x.p.preventions ? el('span', { class: 'x', text: x.p.preventions }) : null,
+        x.p.jugement ? el('small', { text: x.p.jugement }) : null,
+        el('small', { text: L('Homonyme possible · ouvrir la feuille sur ce nom', 'Namensgleichheit möglich · Liste bei diesem Namen öffnen') })]);
+    });
+    feuillesZone.replaceChildren.apply(feuillesZone, lignes.length
+      ? [el('h3', { text: L('Feuilles d’audience', 'Sitzungslisten') + ' (' + prevenus.length + ')' })].concat(lignes) : []);
+    autres.replaceChildren(note);
     marquer();
   }
   function marquer(){
@@ -418,7 +424,10 @@
   });
   gauche.addEventListener('click', function(ev){
     var b = ev.target.closest('.rc-res'); if(!b) return;
-    if(b.dataset.dec){
+    if(b.dataset.prev){
+      var x = etatCourant.croise.prevenus[Number(b.dataset.prev)];
+      ouvrirPrevenu(x.f, x.p.nom);
+    } else if(b.dataset.dec){
       openReader(b.dataset.dec); marquer(); ouvrirFenetre(b); surligner();
     } else if(b.dataset.go) showScreen(b.dataset.go);
   });
