@@ -1,6 +1,6 @@
 /* ===================== PUBLICATIONS RÉCENTES =====================
    Rubrique « ce qui vient d'être publié » : décisions arrivées dans la base ces 7 ou 30
-   derniers jours, regroupées par juridiction, sans mot-clé à saisir.
+   derniers jours, en une colonne par matière, sans mot-clé à saisir.
 
    Une décision est une nouveauté si elle est arrivée dans la base (`created_at`) dans la
    fenêtre ET si elle est elle-même récente (date du jugement, voir nouveautes.js) : une
@@ -18,12 +18,24 @@
 
   var SEEN_KEY = 'vj_pubs_seen';
   var WINDOW_KEY = 'vj_pubs_window';
-  var PER_GROUP = 8;
+  /* Ordre fixe (choix de la rédaction) : chaque matière garde sa place, même vide. */
+  var COLONNES = [['penal','Pénal','Strafrecht'], ['admin','Administratif','Verwaltung'], ['civil','Civil','Zivilrecht'],
+    ['commerce','Commerce','Handel'], ['travail','Travail','Arbeit'], ['bail','Bail','Miete'], ['dettes','Dettes','Schulden'], ['autres','Autres','Sonstige']];
+  function colonneDe(d){
+    if(d._admin || d.group === 'Juridictions administratives') return 'admin';
+    var t = String(d.type || '');
+    if(/^(p[ée]nal|police|chambre du conseil|jeunesse)/i.test(t)) return 'penal';
+    if(/^civil/i.test(t)) return 'civil';
+    if(/^commerce/i.test(t)) return 'commerce';
+    if(/^travail/i.test(t)) return 'travail';
+    if(/^bail/i.test(t)) return 'bail';
+    if(/^(saisie|surendettement|ipa)/i.test(t)) return 'dettes';
+    return 'autres';
+  }
   var DAY = 24 * 3600 * 1000;
 
   var _days = 30;
   try { _days = localStorage.getItem(WINDOW_KEY) === '7' ? 7 : 30; } catch(e){}
-  var _expanded = {};
   var FILTER_KEY = 'vj_pubs_filter';
   var _filter = 'all';
   try { var f0 = localStorage.getItem(FILTER_KEY); if(f0 === 'radar' || f0 === 'watch') _filter = f0; } catch(e){}
@@ -36,6 +48,7 @@
        ou dans les affaires qu'il suit. ── */
   var _ftsRecent = {};       /* kw → Set d'ids arrivés ces 30 derniers jours (index plein texte) */
   var _ftsBusy = false;
+  var _repere;               /* « déjà vu » tel qu’il était à l’ouverture de la rubrique */
 
   function activeAlerts(){
     return (typeof ALERTS !== 'undefined' && Array.isArray(ALERTS)) ? ALERTS.filter(function(a){ return a.on; }) : [];
@@ -166,22 +179,30 @@
       '.pubs-win{display:inline-flex;border:1px solid var(--card-border);border-radius:var(--radius-md,8px);overflow:hidden;}' +
       '.pubs-win button{background:var(--card-bg,#fff);border:0;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;color:inherit;}' +
       '.pubs-win button[aria-pressed="true"]{background:var(--accent-blue);color:#fff;}' +
-      '.pubs-group{background:var(--card-bg,#fff);border:1px solid var(--card-border);border-radius:var(--radius-lg,12px);margin-bottom:14px;overflow:hidden;}' +
-      '.pubs-group h2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:12px 16px;font-size:14px;font-weight:600;border-bottom:1px solid var(--row-sep);}' +
-      '.pubs-count{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent-blue);}' +
-      '.pubs-item{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--row-sep);padding:9px 16px;font:inherit;font-size:13px;cursor:pointer;color:inherit;}' +
+      'main:has(.screen[data-screen=publications].active){max-width:1760px;margin-inline:auto;width:100%;}' +
+      /* Écran large : l’en-tête se resserre pour laisser la hauteur aux colonnes. */
+      '@media(min-width:900px){.screen[data-screen=publications] .eyebrow,.screen[data-screen=publications] .intro{display:none}' +
+      '.screen[data-screen=publications] h1.title{font-size:22px;margin:6px 0}.screen[data-screen=publications] .back-dash{margin:0;padding:4px 10px}' +
+      '.screen[data-screen=publications] .pubs-bar{margin:8px 0}.screen[data-screen=publications] .pubs-filters{margin:0 0 10px}' +
+      'main:has(.screen[data-screen=publications].active){padding-top:12px;padding-bottom:12px}}' +
+      '.pubs-cols{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));align-items:start;}' +
+      '.pubs-col{display:flex;flex-direction:column;min-width:0;background:var(--card-bg,#fff);border:1px solid var(--card-border);border-radius:var(--radius-lg,12px);overflow:hidden;}' +
+      '.pubs-col h2{display:flex;justify-content:space-between;gap:8px;margin:0;padding:9px 11px;font-size:14px;background:#5E71A1;color:#fff;}' +
+      '.pubs-col h2 span:last-child{font-variant-numeric:tabular-nums;}' +
+      '.pubs-list{overflow-y:auto;overscroll-behavior:contain;max-height:var(--pubs-h,60vh);}' +
+      '.pubs-item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--row-sep);padding:8px 11px;font:inherit;font-size:13px;line-height:1.35;cursor:pointer;color:inherit;}' +
       '.pubs-item:hover,.pubs-item:focus-visible{background:var(--row-sep);}' +
-      '.pubs-item:last-of-type{border-bottom:0;}' +
-      '.pubs-ref{font-weight:600;overflow-wrap:anywhere;min-width:0;}' +
-      '.pubs-meta{color:var(--text-muted,#6B7399);font-size:12px;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums;}' +
-      '.pubs-new{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent-red);flex-shrink:0;align-self:center;}' +
-      '.pubs-more{display:block;width:100%;padding:9px 16px;background:none;border:0;font:inherit;font-size:13px;color:var(--accent-blue);cursor:pointer;text-align:left;}' +
+      '.pubs-item:last-child{border-bottom:0;}' +
+      '.pubs-ref{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;}' +
+      '.pubs-meta{display:block;color:var(--text-muted,#6B7399);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+      '.pubs-new{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent-red);margin-right:6px;}' +
+      '.pubs-rien{margin:0;padding:12px 11px;font-size:12.5px;color:var(--text-muted,#6B7399);}' +
       '.pubs-empty{padding:32px 20px;text-align:center;color:var(--text-muted,#6B7399);background:var(--card-bg,#fff);border:1px solid var(--card-border);border-radius:var(--radius-lg,12px);}' +
       '.pubs-empty button{margin-top:12px;}' +
       '.pubs-filters{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 18px;}' +
       '.pubs-filters button{background:var(--card-bg,#fff);border:1px solid var(--card-border);border-radius:999px;padding:5px 13px;font:inherit;font-size:13px;cursor:pointer;color:inherit;}' +
       '.pubs-filters button[aria-pressed="true"]{background:var(--accent-blue);border-color:var(--accent-blue);color:#fff;}' +
-      '.pubs-tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap;}' +
+      '.pubs-tag{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-radius:999px;padding:0 7px;margin:3px 4px 0 0;font-size:11.5px;font-weight:600;white-space:nowrap;}' +
       '.pubs-tag-radar{background:#FBF1DC;color:#8A6418;}' +
       '.pubs-tag-watch{background:#E3EEF9;color:#1F4E86;}' +
       '.pubs-tag-known{background:#EAF3EA;color:#2D6A3A;}' +
@@ -237,7 +258,7 @@
     }
 
     var now = Date.now();
-    var seen = readSeen();
+    var seen = _repere !== undefined ? _repere : readSeen();
     var recent = all.filter(function(d){ return ts(d) >= now - _days * DAY; });
     recent.sort(function(a, b){ return String(b.date || '').localeCompare(String(a.date || '')) || ts(b) - ts(a); });
 
@@ -254,18 +275,15 @@
                 : recent;
 
     var groups = {};
-    visible.forEach(function(d){
-      var k = d.jur || tx('Juridiction inconnue', 'Unbekanntes Gericht');
-      (groups[k] = groups[k] || []).push(d);
-    });
-    var names = Object.keys(groups).sort(function(a, b){ return groups[b].length - groups[a].length; });
+    visible.forEach(function(d){ var k = colonneDe(d); (groups[k] = groups[k] || []).push(d); });
 
     var last = latestArrival(all);
     var html = '<div class="pubs-bar"><div class="pubs-sum"><strong>' + recent.length + '</strong> ' +
       escHtml(tx(recent.length > 1 ? 'décisions publiées' : 'décision publiée',
                  recent.length > 1 ? 'veröffentlichte Entscheidungen' : 'veröffentlichte Entscheidung')) +
       ' ' + escHtml(tx('sur les ' + _days + ' derniers jours', 'in den letzten ' + _days + ' Tagen')) +
-      ' · ' + escHtml(tx('dernière arrivée le ', 'zuletzt am ')) + escHtml(fmtDay(last)) + '</div>' +
+      ' · ' + escHtml(tx('dernière arrivée le ', 'zuletzt am ')) + escHtml(fmtDay(last)) +
+      (seen !== null && recent.some(function(d){ return ts(d) > seen; }) ? ' · <span class="pubs-new"></span>' + escHtml(tx('nouveau depuis votre dernière visite', 'neu seit Ihrem letzten Besuch')) : '') + '</div>' +
       '<div class="pubs-win" role="group" aria-label="' + escHtml(tx('Période', 'Zeitraum')) + '">' +
       '<button data-pubs-win="7" aria-pressed="' + (_days === 7) + '">' + escHtml(tx('7 jours', '7 Tage')) + '</button>' +
       '<button data-pubs-win="30" aria-pressed="' + (_days === 30) + '">' + escHtml(tx('30 jours', '30 Tage')) + '</button>' +
@@ -290,36 +308,60 @@
         : tx('Aucune publication ne correspond à ce filtre sur la période.', 'Keine Veröffentlichung entspricht diesem Filter im Zeitraum.'), false);
     }
 
-    names.forEach(function(name){
-      var items = groups[name];
-      var open = !!_expanded[name];
-      var shown = open ? items : items.slice(0, PER_GROUP);
-      html += '<section class="pubs-group"><h2><span>' + escHtml(name) + '</span><span class="pubs-count">' + items.length + '</span></h2>';
-      shown.forEach(function(d){
+    html += '<div class="pubs-cols">';
+    COLONNES.forEach(function(c){
+      var items = groups[c[0]] || [];
+      if(c[0] === 'autres' && !items.length) return;
+      var nom = tx(c[1], c[2]);
+      html += '<section class="pubs-col" aria-label="' + escHtml(nom) + '"><h2><span>' + escHtml(nom) + '</span><span>' + items.length + '</span></h2>' +
+        '<div class="pubs-list" data-col="' + c[0] + '">';
+      if(!items.length) html += '<p class="pubs-rien">' + escHtml(tx('Rien sur la période.', 'Nichts in diesem Zeitraum.')) + '</p>';
+      items.forEach(function(d){
         var isNew = seen !== null && ts(d) > seen;
-        html += '<button class="pubs-item" data-pubs-id="' + escHtml(d.id) + '">' +
-          (isNew ? '<span class="pubs-new" title="' + escHtml(tx('Nouveau depuis votre dernière visite', 'Neu seit Ihrem letzten Besuch')) + '"></span>' : '') +
-          '<span class="pubs-ref">' + escHtml(d.ref || d.id) + '</span>' +
-          '<span>' + escHtml(d.type || '') + '</span>' + tagHtml(tagsOf[d.id]) +
-          '<span class="pubs-meta">' + escHtml(tx('arrivée le ', 'eingegangen ')) + escHtml(fmtDay(ts(d))) +
-          (d.date ? ' · ' + escHtml(d.date) : '') + '</span></button>';
+        var societe = d.entities && d.entities.societes && d.entities.societes[0];
+        var titre = societe || d.ref || d.id;
+        var jugement = Date.parse(d.date);
+        html += '<button class="pubs-item" data-pubs-id="' + escHtml(d.id) + '" title="' +
+          escHtml([societe, d.ref, d.jur, tx('arrivée le ', 'eingegangen ') + fmtDay(ts(d))].filter(Boolean).join(' · ')) + '">' +
+          '<span class="pubs-ref">' + (isNew ? '<span class="pubs-new" title="' + escHtml(tx('Nouveau depuis votre dernière visite', 'Neu seit Ihrem letzten Besuch')) + '"></span>' : '') +
+          escHtml(titre) + '</span>' +
+          '<span class="pubs-meta">' + escHtml([isNaN(jugement) ? '' : fmtDay(jugement), d.jur].filter(Boolean).join(' · ')) + '</span>' +
+          tagHtml(tagsOf[d.id]) + '</button>';
       });
-      if(items.length > PER_GROUP){
-        html += '<button class="pubs-more" data-pubs-more="' + escHtml(name) + '">' +
-          escHtml(open ? tx('Réduire', 'Weniger anzeigen')
-                       : tx('Voir les ' + items.length + ' décisions', 'Alle ' + items.length + ' Entscheidungen anzeigen')) + '</button>';
-      }
-      html += '</section>';
+      html += '</div></section>';
     });
+    html += '</div>';
 
+    /* Le rendu est relancé par la recherche plein texte : on garde le défilement de chaque colonne. */
+    var defile = {};
+    $all('.pubs-list').forEach(function(l){ defile[l.dataset.col] = l.scrollTop; });
     root.innerHTML = html;
+    $all('.pubs-list').forEach(function(l){ l.scrollTop = defile[l.dataset.col] || 0; });
+    hauteur();
     refreshFts();
   }
+
+  /* Les colonnes remplissent la fenêtre : la page ne défile pas, chaque colonne si. */
+  function hauteur(){
+    var cols = document.querySelector('.pubs-cols');
+    if(!cols || !cols.offsetParent) return;
+    var liste = cols.querySelector('.pubs-list');
+    var haut = liste.getBoundingClientRect().top + window.scrollY;
+    cols.style.setProperty('--pubs-h', Math.max(320, window.innerHeight - haut - 24) + 'px');
+  }
+  window.addEventListener('resize', hauteur);
+  var montrer = window.showScreen;
+  if(typeof montrer === 'function') window.showScreen = function(nom){
+    var r = montrer.apply(this, arguments);
+    if(nom === 'publications') requestAnimationFrame(hauteur);
+    return r;
+  };
 
   /* Ouvrir la rubrique = tout marquer comme vu (la pastille s'éteint, les points restent
      affichés pour cette visite grâce à l'ancien repère conservé jusqu'au prochain rendu). */
   function markSeen(){
     var all = dated();
+    _repere = readSeen();
     if(all.length) writeSeen(latestArrival(all));
     ['#pubs-badge', '#pubs-tile-badge'].forEach(function(sel){
       var badge = $(sel);
@@ -328,17 +370,13 @@
   }
 
   document.addEventListener('click', function(e){
-    var el = e.target.closest ? e.target.closest('[data-pubs-id],[data-pubs-win],[data-pubs-more],[data-pubs-refresh],[data-pubs-filter],[data-pubs-goto],.navbtn[data-target="publications"],.action-tile[data-target="publications"]') : null;
+    var el = e.target.closest ? e.target.closest('[data-pubs-id],[data-pubs-win],[data-pubs-refresh],[data-pubs-filter],[data-pubs-goto],.navbtn[data-target="publications"],.action-tile[data-target="publications"]') : null;
     if(!el) return;
     if(el.hasAttribute('data-pubs-id')){
       openDecisionFocus(el.getAttribute('data-pubs-id'), 'publications');
     } else if(el.hasAttribute('data-pubs-win')){
       _days = el.getAttribute('data-pubs-win') === '7' ? 7 : 30;
       try { localStorage.setItem(WINDOW_KEY, String(_days)); } catch(err){}
-      render();
-    } else if(el.hasAttribute('data-pubs-more')){
-      var n = el.getAttribute('data-pubs-more');
-      _expanded[n] = !_expanded[n];
       render();
     } else if(el.hasAttribute('data-pubs-filter')){
       _filter = el.getAttribute('data-pubs-filter');
@@ -352,6 +390,7 @@
       /* navigation vers la rubrique : rendu avec les points « nouveau », puis marquage vu */
       render();
       markSeen();
+      requestAnimationFrame(hauteur);   /* l’écran n’est affiché qu’après ce clic */
     }
   });
 
