@@ -22,6 +22,15 @@
     return now - t <= AGE_MAX_JOURS * DAY;   /* une date future compte comme récente */
   }
 
-  var API = { AGE_MAX_JOURS: AGE_MAX_JOURS, estRecente: estRecente };
+  /* La source écrit parfois AAAA-JJ-MM (« 2026-26-08 ») : on permute, seulement si le « mois »
+     est impossible. Corrige aussi les copies gardées dans le navigateur. */
+  function dateSure(v){
+    return String(v || '').replace(/^(\d{4})-(1[3-9]|2\d|3[01])-(0[1-9]|1[0-2])(?!\d)/, '$1-$3-$2');
+  }
+  function corrigerDates(liste){
+    liste.forEach(function(d){ if(d && d.date) d.date = dateSure(d.date); });
+  }
+
+  var API = { AGE_MAX_JOURS: AGE_MAX_JOURS, estRecente: estRecente, dateSure: dateSure, corrigerDates: corrigerDates };
   if(typeof module === 'object' && module.exports) module.exports = API; else root.Nouveautes = API;
 })(this);

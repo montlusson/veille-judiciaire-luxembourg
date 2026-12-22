@@ -24,8 +24,18 @@
   ];
   const DISPOSITIF = ['par ces motifs', 'dispositif'];
   const isDispo = (t) => DISPOSITIF.includes(fold(t).replace(/[:.,]+$/, ''));
-  const ROLE = /^(parties?\s+(demanderesses?|defenderesses?|requerantes?|requises?|appelantes?|intimees?|intervenantes?|civiles?|poursuivantes?)|(le\s+)?(demandeur|defendeur|requerant|appelant|intime)s?\b)/;
-  const NEVER_MERGE = /^(parties?\s|sub\s\d|comparant|assiste|represente|demeurant|etant\s|e\s?n\s?t\s?r\s?e|e\s?t$|dans la cause|dans l[’']affaire|contre$|-\s|•|\d+[.)]\s)/;
+  const ROLE = /^(parties?\s+(demand|defend|requ|appel|intim|interven|civile|poursuiv|creanc|debit|tierc|saisi|cedant|cession)[\w-]*|(le\s+)?(demandeur|defendeur|requerant|appelant|intime)s?\b)/;
+  /* Ce qui ouvre la liste des parties : tout ce qui précède est l’en-tête de la décision. */
+  const OUVRE = /(^|\s)(e\s?n\s?t\s?r\s?e|dans la cause(\s+entre)?|sur requ[êe]te introduite par|dans la cause du minist[èe]re public( contre)?)\s*:?$/i;
+  /* Lignes d’en-tête rencontrées quand aucune formule d’ouverture n’existe. */
+  const EN_TETE = /^(r[ée]p[.\s]|r[ée]pertoire|num[ée]ros? d[eu] r[ôo]le|audience|tribunal|le tribunal|dans la composition|composition|a rendu|rendue? |statuant|jug(t|ement)\.?\s*n|o ?r ?d ?o ?n ?n)|a rendu [^\n]*qui suit\s*:?$|greffi[eè]re?( assum[ée]e?)?\.?$/i;
+  /* Début de la description d’une partie (nom suivi de son domicile ou de son siège). */
+  const DESCRIPTION = /^(\d+\s?[.)]\s*)?((la soci[ée]t[ée]|l[’']établissement|l[’']association|la (commune|caisse|fondation))(?=\s).*(établi|ayant|avec siège|en abrégé|SOCIETE)|SOCIETE\s?\d+\.\)\s*(S\.?A\.?|s\.?[àa]\.? ?r\.?l\.?|SARL)?\s*,$|(PERSONNE|SOCIETE)\s?\d+\.\)(\s*dite?\s+PERSONNE\s?\d+\.\))?\s*(,\s*(demeurant|né|retrait|employ|salari|établi|sans)|,?\s*(et)?$))|^(et )?en présence de\b|^l[’']\s?[ée]tat\s+(du grand|luxembourgeois)/i;
+  /* La ligne précédente appelle un complément : ce qui suit n’est pas une nouvelle partie. */
+  const SUITE = /(^|\s)(par|de|d[’']|à|pour|la|le|compte|auprès|et)\s*$/i;
+  const COLLEE = /[.,)]\s+(?=(\d+\s?[.)]\s*)?(la soci[ée]t[ée]\s|l[’']établissement\s|l[’']association\s|l[’']administration\s|l[’']\s?[ée]tat\s+du grand|SOCIETE\s?\d+\.\)|PERSONNE\s?\d+\.\)[^,]{0,40},\s*(demeurant|né|retrait|employ|salari|sans)))/i;
+  const NOUVELLE_PARTIE = /^(\d+[.)]\s*)?(la soci[ée]t[ée]|l[’']\s?[ée]tat|l[’']établissement|la (commune|caisse|fondation|association)|PERSONNE|SOCIETE)/i;
+  const NEVER_MERGE = /^(parties?\s|sub\s\d|comparant|assiste|represente|demeurant|etant\s|e\s?n\s?t\s?r\s?e|e\s?t\s*:?$|dans la cause|dans l[’']affaire|contre$|-\s|•|\d+[.)]\s)/;
   const TERMINAL = /[.:;!?»”)]\s*$/;
   const VERBS = /^(recoit|acquitte|reforme|decharge|modifie|reduit|maintient|dit|declare|condamne|ordonne|fixe|rejette|donne acte|resilie|autorise|reserve|constate|prononce|invite|renvoie|laisse|deboute|annule|confirme|infirme|accorde|refuse|met|rappelle|statue|se declare|dit n)/i;
   const MOIS = 'janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre';
@@ -35,6 +45,7 @@
     entre: 'Entre', et: 'Et', faits: 'Faits',
     lejugementquisuit: 'Le jugement qui suit', parcesmotifs: 'Par ces motifs',
     lejugementsuit: 'Le jugement qui suit', lacour: 'La Cour', lordonnancequisuit: "L’ordonnance qui suit",
+    enpresencede: 'En présence de', etenpresencede: 'Et en présence de',
   };
   const unspace = (l) => {
     if (/^e\s?t\s*:$/i.test(l)) return 'Et :';
@@ -74,7 +85,8 @@
       const dateLine = cur.length < 70 && /^(audience publique )?du\s/i.test(cur);
       const nextIsHead = isMajor(l) || isLettered(l) || /^((le )?jugement qui suit|l[’']ordonnance qui suit|l[’']arr[êe]t qui suit)\s*:?$/i.test(l);
       const startsParty = /^(PERSONNE|SOCIETE)\s?\d+\.\)/.test(l) && /(,\s*et|\bcontre|\bentre)$/i.test(cur);
-      const forced = startsParty || (NEVER_MERGE.test(fold(l)) && !hyphen) || isHeading(cur, true) || dateLine || nextIsHead;
+      const autrePartie = (/compara|domicile|demeurant|procuration|mandatée?\b|\b20\d\d,$/i.test(cur) && !SUITE.test(cur) && DESCRIPTION.test(l)) || OUVRE.test(cur) || /^e\s?t\s*:?$/i.test(cur);
+      const forced = startsParty || autrePartie || (NEVER_MERGE.test(fold(l)) && !hyphen) || isHeading(cur, true) || dateLine || nextIsHead;
       if (wrapped && !forced && cur.length > 30) cur += (hyphen ? '' : ' ') + l;
       else { push(); cur = l; }
     }
@@ -99,7 +111,7 @@
   function parse(raw) {
     const { lines, notice } = cleanLines(raw);
     const blocks = toBlocks(lines).filter((b) => b !== '\u0000rule' || true);
-    const doc = { notice, meta: [], parties: [], intro: [], sections: [], title: '' };
+    const doc = { notice, meta: [], entete: [], parties: [], intro: [], sections: [], title: '' };
 
     // zone d'en-tête = jusqu'au premier titre majeur (hors "décision/jugement") ou « Par requête… »
     let firstBody = blocks.findIndex((b, i) => i > 2 && b !== '\u0000rule' && ((isMajor(b) && !['decision', 'jugement', 'ordonnance', 'arret'].includes(fold(b))) || /^(par requete|suivant|vu |lors de l|l[’']affaire)/i.test(b)));
@@ -118,7 +130,7 @@
       doc.meta.push([label, fmt ? fmt(m, head[i]) : m[1]]);
       head.splice(i, 1);
     };
-    take(/^r[ée]pertoire\s*(?:n°|no\.?|numéro)?\s*([\w/.\-]+)/i, 'Répertoire');
+    take(/^r[ée]p(?:ertoire|\.)\s*(?:n°|no\.?|nr\.?|numéro)?\s*:?\s*(\d[\w/.\-]*)/i, 'Répertoire');
     take(/^((?:L-)?[A-Z]{2,6}-?\d*[-/]?\d+\/\d{2,4}|RPL\s*\d+\/\d+|[A-Z]{2,5}\s?\d+\/\d{2})\s*$/, 'Numéro de rôle');
     take(/^(?:audience (?:publique|extraordinaire|correctionnelle)\s+du|du)\s+(.+\d{4}.*|.*mille.*)$/i, 'Date', (m) => m[1].replace(/[.\s]+$/, ''));
     take(/^(justice de paix[^\n]*|tribunal [^\n]*?(?:de|d[’'])\s*[^\n,]+)$/i, 'Juridiction', (m) => cap(m[1]));
@@ -152,8 +164,17 @@
     for (let i = 0; i < head.length; i++) {
       const h = head[i];
       if (/^composition\s*:?$/i.test(h)) { comp = []; continue; }
-      if (comp && !CONN.test(h)) { comp.push(h.replace(/[,.]\s*$/, '')); continue; }
-      if (comp && CONN.test(h)) { doc.meta.push(['Composition', comp.join(' · ')]); comp = null; }
+      /* La composition s’arrête à la première ligne qui n’est pas un nom suivi d’une fonction. */
+      if (comp && h.length < 120 && !/:$|^le tribunal/i.test(h) && !CONN.test(h) && !OUVRE.test(h) && !ROLE.test(fold(h))) { comp.push(h.replace(/[,.]\s*$/, '')); continue; }
+      if (comp) { if (comp.length) doc.meta.push(['Composition', comp.join(' · ')]); comp = null; }
+      if (!doc.parties.length && OUVRE.test(h)) {
+        const poursuite = /minist[èe]re public/i.test(h);
+        const reste = h.replace(OUVRE, '').trim();
+        doc.entete.push(...pend, ...(reste ? [reste] : [])); pend = [];
+        if (poursuite) doc.parties.push({ role: 'Partie poursuivante', text: ['Ministère public'], extra: [] });
+        continue;
+      }
+      if (/^((et )?en pr[ée]sence de\b.*:|ainsi que de)\s*:?$/i.test(h)) { pend.push(h); continue; }
       if (/^dans la cause du minist[èe]re public( contre)?\s*:?$/i.test(h)) { doc.parties.push({ role: 'Partie poursuivante', text: ['Ministère public'], extra: [] }); continue; }
       const entre = h.match(/^dans la cause entre\s+(.+?),\s*partie poursuivante/i);
       if (entre) { doc.parties.push({ role: 'Partie poursuivante', text: [entre[1]], extra: [] }); continue; }
@@ -172,13 +193,40 @@
       if (lastP && lastP.role.startsWith('Ministère public') && /^(appelant|intim[ée])e?s?[,.]?$/i.test(h)) { lastP.role += ', ' + h.replace(/[,.]$/, '').toLowerCase(); continue; }
       const sfx = h.match(/,\s*((?:pr[ée]venu|accus[ée]|condamn[ée]|appelant|intim[ée]|partie civile|civilement responsable|demand(?:eur|eresse)|d[ée]fend(?:eur|eresse))e?s?(?:\s*(?:,|et)\s*(?:pr[ée]venu|accus[ée]|appelant|intim[ée]|partie civile|civilement responsable|demand(?:eur|eresse)|d[ée]fend(?:eur|eresse))e?s?)*)[.,]?$/i);
       if (sfx && !ROLE.test(fold(h))) { doc.parties.push({ role: cap(sfx[1]), text: [h.slice(0, sfx.index)], extra: [] }); continue; }
-      if (ROLE.test(fold(h))) { doc.parties.push({ role: cap(h.replace(/[.,]$/, '')), text: pend, extra: [] }); pend = []; continue; }
+      if (ROLE.test(fold(h))) {
+        /* La qualité seule fait le titre ; ce qui suit (avocat, exploit) reste en détail, casse d’origine. */
+        const cut = h.search(/,|\s+(aux|suivant|comparant|ayant)\s/i);
+        const role = cap((cut < 0 ? h : h.slice(0, cut)).replace(/[.,;:\s]+$/, ''));
+        const reste = cut < 0 ? '' : h.slice(cut).replace(/^[,\s]+/, '').replace(/[,;\s]+$/, '');
+        const prec = doc.parties[doc.parties.length - 1];
+        if (!pend.length && prec && !prec.extra.some((x) => /compara/i.test(x))) { prec.role += ' · ' + role.toLowerCase(); if (reste) prec.extra.push(reste); continue; }
+        if (!doc.parties.length) {
+          let i = pend.length - 1;
+          while (i >= 0 && !EN_TETE.test(pend[i])) i--;
+          doc.entete.push(...pend.splice(0, i + 1));
+        }
+        /* Filet : si la description de cette partie est restée collée à la précédente, on la reprend. */
+        if (!pend.length && prec && prec.extra.length) {
+          const x = prec.extra[prec.extra.length - 1];
+          const m = x.match(COLLEE);
+          if (m) { prec.extra[prec.extra.length - 1] = x.slice(0, m.index + 1); pend = [x.slice(m.index + m[0].length)]; }
+        }
+        doc.parties.push({ role, text: pend, extra: reste ? [reste] : [] }); pend = []; continue;
+      }
       const last = doc.parties[doc.parties.length - 1];
-      if (last && last.extra.length && /^[a-zà-ÿ]/.test(h)) { last.extra[last.extra.length - 1] += ' ' + h; continue; }
+      if (last && last.extra.length && /^[a-zà-ÿ]/.test(h) && !/[.!?]$/.test(last.extra[last.extra.length - 1]) && !NOUVELLE_PARTIE.test(h)) { last.extra[last.extra.length - 1] += ' ' + h; continue; }
       if (last && /^(comparant|assist|repr[ée]sent|sub\s\d|étant|etant|présent)/i.test(h)) { last.extra.push(h); continue; }
       pend.push(h);
     }
+    if (comp && comp.length) doc.meta.push(['Composition', comp.join(' · ')]);
     doc.intro = pend;
+    /* Tiers annoncé sans ligne de qualité (« ainsi que de… ») : il suit les parties, pas le récit. */
+    const last = doc.parties[doc.parties.length - 1];
+    if (last && /^(ainsi que|(et )?en pr[ée]sence de|d[ée]faillante?s?\b|ne compara|n[’'](ayant|était))/i.test(doc.intro[0] || '') && doc.intro.join('').length < 1500) { last.extra.push(doc.intro.join(' ')); doc.intro = []; }
+    if (!doc.parties.length) {
+      const long = doc.intro.findIndex((x) => x.length > 250 || /^le tribunal\s*:?$/i.test(x));
+      doc.entete.push(...doc.intro.splice(0, long < 0 ? doc.intro.length : long));
+    }
     if (!doc.parties.length && /application des peines/i.test((doc.meta.find((m) => m[0] === 'Juridiction') || [])[1] || '')) {
       const re = /(?:^|\bpar\s+)(PERSONNE\s?\d+\.\),\s*n[ée]e?\s[\s\S]*?)(?:,\s*((?:dirig[ée]e?\s+)?contre\s[\s\S]*?))?(?:,\s*Vu\s|;\s*Vu\s|;\s*$|\.\s*$|$)/;
       for (let i = 0; i < Math.min(body.length, 12) && !doc.parties.length; i++) {
@@ -277,9 +325,10 @@
       };
       return `<section class="jr-party"><h2>${esc(q.role)}</h2>` + q.text.map((t, i) => (i > 0 && !/^\d+\)/.test(t) ? `<p class="jr-party-detail">${inline(t)}</p>` : one(t))).join('') + q.extra.map((e) => `<p class="jr-party-extra">${inline(e)}</p>`).join('') + '</section>';
     }).join('') + '</div>';
-    if (meta.length || doc.parties.length || doc.intro.length) {
+    if (meta.length || doc.parties.length || doc.intro.length || doc.entete.length) {
       h.push('<header class="jr-head">');
       if (meta.length) h.push('<dl class="jr-meta">' + meta.map((m) => `<div${/si[eè]ge|composition/i.test(m[0]) ? ' class="jr-wide"' : ''}><dt>${esc(labels[m[0]] || m[0])}</dt><dd>${inline(m[1])}</dd></div>`).join('') + '</dl>');
+      if (doc.entete.length) h.push('<details class="jr-entete"><summary>En-tête de la décision</summary>' + doc.entete.map((i) => `<p>${inline(i)}</p>`).join('') + '</details>');
       if (doc.parties.length) h.push(partyCards('jr-parties'));
       if (doc.intro.length) h.push('<div class="jr-intro">' + doc.intro.map((i) => `<p>${inline(i)}</p>`).join('') + '</div>');
       h.push('</header>');

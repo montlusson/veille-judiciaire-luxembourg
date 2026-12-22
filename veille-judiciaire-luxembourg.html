@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700&family=Roboto:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lecteur-decision.css?v=20261221e">
+<link rel="stylesheet" href="lecteur-decision.css?v=20261222">
 <style>
 :root{
   --bg:#FFFFFF;
@@ -1881,7 +1881,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"
         integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <script src="notes-partagees.js?v=20261221e"></script>
-<script src="nouveautes.js?v=20261222a"></script>
+<script src="nouveautes.js?v=20261222b"></script>
 <script>
 'use strict';
 
@@ -3914,6 +3914,7 @@ function renderTimeline(){
 /* ===================== RENDER ALL ===================== */
 function renderAll(){
   if(typeof adminMerge === 'function') adminMerge();   /* décisions administratives collées → DECISIONS */
+  if(typeof Nouveautes !== 'undefined') Nouveautes.corrigerDates(DECISIONS);
   renderDashboard();
   renderSources();
   renderPipeline();
@@ -7527,7 +7528,7 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="sources-extra.js?v=20261221e"></script>
 <script src="admin-parse.js?v=20261221e"></script>
 <script src="decisions-admin.js?v=20261221e"></script>
-<script src="lecteur-decision.js?v=20261221e"></script>
+<script src="lecteur-decision.js?v=20261222"></script>
 <script src="plein-texte.js?v=20261221e"></script>
 <script src="radar-themes.js?v=20261221e"></script>
 <script src="decision-focus.js?v=20261221e"></script>
@@ -7540,7 +7541,7 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="dossiers.js?v=20261222c"></script>
 <script src="recherche-transversale.js?v=20261222w"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
-<script src="tableau-de-bord.js?v=20261222zb"></script>
+<script src="tableau-de-bord.js?v=20261222zd"></script>
 <script src="traduction-de.js?v=20261221e"></script>
 <script>
 (function(){

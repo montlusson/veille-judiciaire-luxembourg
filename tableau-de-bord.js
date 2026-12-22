@@ -39,14 +39,16 @@
 
   var style = el('style', { text:
     '.tb-q{display:flex;gap:10px;margin:18px 0}.tb-q input{flex:1;min-width:0;min-height:52px;font-size:16px}'
-    /* Recherche de la Une : un trait éditorial, sans boîte ni bouton (Entrée lance la recherche). */
-    + '.tb-une{margin:22px 0 16px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:18px}.tb-trait{display:flex;align-items:center;gap:14px;border-bottom:1.5px solid var(--text);padding:6px 2px 10px;transition:border-color .15s cubic-bezier(.23,1,.32,1)}'
+    /* Recherche de la Une : l'outil principal, seul objet franchement encadré de la page. */
+    + '.tb-une{margin:28px 0 24px}.tb-trait{display:flex;align-items:center;gap:14px;background:var(--card-bg);border:2px solid var(--text);border-radius:var(--radius-lg);padding:8px 8px 8px 18px;transition:border-color .15s cubic-bezier(.23,1,.32,1)}'
     + '.tb-trait:focus-within{border-color:var(--accent-blue)}.tb-trait svg{flex:none}'
-    + '.tb-trait input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);padding:0;min-height:44px;font-family:Georgia,\'Times New Roman\',serif;font-size:clamp(19px,2.6vw,27px)}'
-    + '.tb-trait kbd{font:12px ui-monospace,monospace;color:var(--text-muted);border:1px solid var(--card-border);border-radius:5px;padding:2px 8px}'
+    + '.tb-trait input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);padding:0;min-height:48px;font-family:Georgia,\'Times New Roman\',serif;font-size:clamp(19px,2.6vw,27px)}'
+    + '.tb-chercher{all:unset;box-sizing:border-box;flex:none;cursor:pointer;min-height:48px;padding:0 26px;border-radius:6px;background:var(--text);color:var(--card-bg);font-weight:700;font-size:15px;transition:transform .1s cubic-bezier(.23,1,.32,1)}'
+    + '.tb-chercher:active{transform:scale(0.97)}.tb-chercher:focus-visible{outline:2px solid var(--accent-blue);outline-offset:2px}'
+    + '@media(max-width:520px){.tb-trait{gap:8px;padding:5px 5px 5px 10px}.tb-trait svg{display:none}.tb-trait input{font-size:16px}.tb-chercher{padding:0 12px;font-size:14px}}'
     + '.tb-reperes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.tb-reperes span{font-size:12px;color:var(--text-muted);border:1px solid var(--card-border);border-radius:999px;padding:2px 11px}'
     + '.tb-grille{display:grid;gap:16px;grid-template-columns:1fr}@media(min-width:900px){.tb-grille{grid-template-columns:1fr 1fr}}'
-    + '.tb-bloc{display:flex;flex-direction:column;min-width:0;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:18px}'
+    + '.tb-bloc{display:flex;flex-direction:column;min-width:0;border-top:1px solid var(--card-border);padding:18px 4px}'
     + '.tb-bloc h2{display:flex;align-items:center;gap:9px;font-size:17px;margin:0 0 6px}.tb-bloc h2 svg{color:var(--accent-blue);flex:none}'
     + '.tb-ligne{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:66px;padding:8px 0;border-top:1px solid var(--row-sep);overflow-wrap:anywhere}'
     + 'button.tb-ligne{cursor:pointer}button.tb-ligne:hover strong{text-decoration:underline}button.tb-ligne:focus-visible{outline:2px solid var(--accent-blue)}'
@@ -61,16 +63,16 @@
     /* La Une tient dans la hauteur de la fenêtre : marges réduites, blocs ajustés (ajuster()). */
     + 'main:has(.screen[data-screen=dashboard].active){padding-top:12px;padding-bottom:12px;max-width:1760px;margin-inline:auto;width:100%}'
     /* Grands écrans : texte et marges suivent la largeur. */
-    + '@media(min-width:1700px) and (min-height:900px){.tb-grille{gap:18px}.tb-ajuste .tb-bloc{padding:22px 28px}.tb-ajuste .tb-bloc h2{font-size:20px}.tb-ajuste .tb-ligne{min-height:60px}'
+    + '@media(min-width:1700px) and (min-height:900px){.tb-grille{gap:18px}.tb-ajuste .tb-bloc{padding:22px 6px}.tb-ajuste .tb-bloc h2{font-size:20px}.tb-ajuste .tb-ligne{min-height:60px}'
     + '.tb-ajuste .tb-ligne strong{font-size:16px}.tb-ajuste .tb-ligne small,.tb-ajuste .tb-ligne>span+span{font-size:14px}.tb-ajuste .tb-vide{font-size:15.5px}}'
-    + '@media(min-width:900px){.screen[data-screen=dashboard] .intro{margin:2px 0 0}.screen[data-screen=dashboard] .tb-une{margin:10px 0;padding:10px 16px}.tb-sous{margin-top:8px}'
+    + '@media(min-width:900px){.screen[data-screen=dashboard] .intro{margin:2px 0 0}.screen[data-screen=dashboard] .tb-une{margin:22px 0}.tb-sous{margin-top:8px}'
     + '.screen[data-screen=dashboard].active.tb-ajuste{display:flex;flex-direction:column}.tb-ajuste>*{flex:none}.tb-ajuste>.tb-corps{flex:1;min-height:0;display:flex;flex-direction:column}'
-    + '.tb-ajuste .tb-grille{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);gap:12px}.tb-ajuste .tb-bloc{min-height:0;overflow:hidden;padding:12px 14px}.tb-ajuste .tb-bloc>*{flex:none}'
+    + '.tb-ajuste .tb-grille{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);gap:12px 36px}.tb-ajuste .tb-bloc{min-height:0;overflow:hidden;padding:12px 4px}.tb-ajuste .tb-bloc>*{flex:none}'
     + '.tb-ajuste .tb-ligne{min-height:48px;padding:5px 0;line-height:1.35}.tb-ajuste .tb-pied{padding-top:8px}.tb-ajuste .tb-pied .btn{padding:5px 9px;font-size:12px;min-height:32px}.tb-ajuste .tb-q .input{min-width:0}}'
-    + '@media(min-width:900px) and (max-height:860px){.screen[data-screen=dashboard] .intro{display:none}.screen[data-screen=dashboard] h1.title{font-size:22px}.screen[data-screen=dashboard] .eyebrow{margin-bottom:2px}.tb-ajuste .tb-trait input{min-height:36px;font-size:19px}.tb-ajuste .tb-trait{padding:2px 2px 6px}}'
+    + '@media(min-width:900px) and (max-height:860px){.screen[data-screen=dashboard] .tb-une{margin:16px 0}.screen[data-screen=dashboard] .intro{display:none}.screen[data-screen=dashboard] h1.title{font-size:22px}.screen[data-screen=dashboard] .eyebrow{margin-bottom:2px}.tb-ajuste .tb-trait input,.tb-ajuste .tb-chercher{min-height:40px}.tb-ajuste .tb-trait input{font-size:19px}.tb-ajuste .tb-trait{padding:5px 5px 5px 14px}}'
     /* Deux blocs par rangée. Titre et détail sur deux lignes aérées ; un bloc qui manque de
        place passe en « tb-compact » (une ligne par élément, texte entier au survol). */
-    + '@media(min-width:900px){.tb-ajuste .tb-bloc{padding:16px 20px}.tb-ajuste .tb-bloc h2{margin:0 0 6px;font-size:17px}'
+    + '@media(min-width:900px){.tb-ajuste .tb-bloc{padding:14px 4px}.tb-ajuste .tb-bloc h2{margin:0 0 6px;font-size:17px}'
     + '.tb-ajuste .tb-ligne{min-height:52px;padding:8px 0;line-height:1.4}.tb-ajuste .tb-ligne>span:first-child{min-width:0;flex:1}'
     + '.tb-ajuste .tb-ligne strong,.tb-ajuste .tb-ligne small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb-ajuste .tb-ligne strong{display:block;font-size:14.5px}.tb-ajuste .tb-ligne small{font-size:12.5px;margin-top:2px}'
     + '.tb-ajuste .tb-ligne>span+span{font-size:12.5px;white-space:nowrap}.tb-ajuste .tb-volet{margin:10px 0 4px}.tb-ajuste .tb-vide{margin:6px 0;line-height:1.55}.tb-ajuste .tb-aide{margin:6px 0 0}'
@@ -93,7 +95,8 @@
   var loupe = document.createElement('span');
   var menuLoupe = document.querySelector('.navbtn[data-target="recherche"] svg');
   if(menuLoupe){ loupe = menuLoupe.cloneNode(true); loupe.setAttribute('width', '22'); loupe.setAttribute('height', '22'); loupe.setAttribute('aria-hidden', 'true'); }
-  var barre = el('form', { class: 'tb-trait', role: 'search' }, [loupe, saisie, el('kbd', { text: '/', 'aria-hidden': 'true' })]);
+  var chercher = el('button', { class: 'tb-chercher', type: 'submit' });
+  var barre = el('form', { class: 'tb-trait', role: 'search' }, [loupe, saisie, chercher]);
   var grille = el('div', { class: 'tb-grille' });
   var reperes = el('div', { class: 'tb-reperes' });
   corps.append(el('div', { class: 'tb-une' }, [barre, el('div', { class: 'tb-sous' }, [reperes, bandeau])]), grille);
@@ -270,6 +273,7 @@
     if(actif && grille.contains(actif) && actif.tagName === 'INPUT' && actif.value) return;
     var liste = reelles();
     fraicheur();
+    chercher.textContent = L('Chercher', 'Suchen');
     saisie.placeholder = L('Un nom, une société, un numéro de dossier…', 'Name, Firma, Aktenzeichen…');
     saisie.setAttribute('aria-label', L('Chercher dans les décisions, notes, affaires et feuilles pénales', 'Entscheidungen, Notizen, Verfahren und Listen durchsuchen'));
     reperes.replaceChildren.apply(reperes, [L('Décisions', 'Entscheidungen'), L('Dossiers', 'Akten'), L('Audiences', 'Sitzungen'), L('Notes', 'Notizen')]

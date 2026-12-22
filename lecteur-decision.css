@@ -102,3 +102,8 @@
 .fulltext-modal-body#fulltext-modal-body { padding-top: 0; }
 .fulltext-modal-body#fulltext-modal-body .jr-bar { padding-top: 14px; margin-top: 0; }
 .jr-party-one + .jr-party-one { margin-top: 5px; }
+
+/* En-tête du tribunal : replié, pour que les parties viennent en premier. */
+.jr-entete{margin:0 0 14px;font-size:13px;color:var(--text-muted)}
+.jr-entete summary{cursor:pointer;min-height:32px;line-height:32px}
+.jr-entete p{margin:2px 0;line-height:1.5}
