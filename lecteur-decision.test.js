@@ -58,3 +58,25 @@ même la société, ci- après désignée, pour les frais de soins- und Heilkost
 assert(abime.includes('lui-même') && abime.includes('ci-après') && abime.includes('soins- und'), 'mots composés');
 assert(!/[\uE000-\uF8FF]/.test(abime) && abime.includes('loyer de mars'), 'puces');
 console.log('OK symboles');
+
+/* Un intertitre piégé ne doit pas sortir de l'attribut title du plan. */
+const long = (c) => 'Le tribunal relève ' + c.repeat(300) + ' et statue sur ce point.';
+const piege = html(['Par ces motifs', long('a'), 'A. Premier titre', long('b'), 'B. Titre " onmouseover="alert(1)', long('c'),
+  'C. Troisième titre', long('d'), 'D. Quatrième titre', long('e')].join('\n\n')) || '';
+assert(piege.includes('jr-plan'), 'le plan doit exister');
+assert(piege.includes('onmouseover'), 'le cas doit être couvert');
+assert(!/<[^>]*\son\w+="/.test(piege), 'aucun attribut d’événement');
+console.log('OK attributs');
+
+/* Décision administrative (fictive) : les grandes parties deviennent des raccourcis. */
+const p = (d) => d + ' ' + 'texte '.repeat(60) + 'fin.';
+const adm = html(['COUR ADMINISTRATIVE', 'ECLI:LU:CADM:2026:59999', p('Vu l’acte d’appel inscrit sous le numéro 59999C ;'),
+  p('Sur le rapport du magistrat rapporteur, l’affaire a été prise en délibéré.'), p('Le 1er mai 2024, Monsieur (A) introduisit une demande.'),
+  p('Par requête déposée au greffe du tribunal administratif le 2 juin 2024, il introduisit un recours.'),
+  p('Par requête déposée au greffe de la Cour administrative le 3 juillet 2026, il a relevé appel.'),
+  p('A l’appui de son appel, l’appelant expose les faits.'), p('Le délégué du gouvernement conclut au rejet de l’appel.'),
+  p('La Cour constate que l’appel n’est pas fondé.'), 'Par ces motifs', p('la Cour administrative reçoit l’appel.')].join('\n\n'));
+for (const nom of ['Procédure', 'Faits', '1re instance', 'L’appel', 'Les moyens', 'L’État', 'Appréciation', 'Par ces motifs']) {
+  assert(adm.includes('>' + nom + '<'), 'raccourci manquant : ' + nom);
+}
+console.log('OK administratif');

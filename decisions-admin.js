@@ -207,8 +207,8 @@
       ' <a href="https://justice.public.lu/fr/jurisprudence/juridictions-administratives.html" target="_blank" rel="noopener noreferrer">' +
       escHtml(tx('Ouvrir la liste', 'Liste öffnen')) + '</a></p>' +
       '<textarea id="admin-paste" maxlength="60000" placeholder="https://ja.public.lu/45001-50000/49856.pdf" aria-label="' + escHtml(tx('Liste copiée ou liens de PDF', 'Kopierte Liste oder PDF-Links')) + '"></textarea>' +
-      '<p><label for="admin-pdf">' + escHtml(tx('Ou déposez ici les PDF que vous avez enregistrés (lus dans votre navigateur, jamais envoyés) :',
-        'Oder legen Sie hier die gespeicherten PDF ab (im Browser gelesen, nie hochgeladen):')) + '</label> ' +
+      '<p><label for="admin-pdf">' + escHtml(tx('Ou déposez ici les PDF que vous avez enregistrés. Le fichier reste chez vous, mais son texte intégral est enregistré dans la base de la rédaction quand vous validez :',
+        'Oder legen Sie hier die gespeicherten PDF ab. Die Datei bleibt bei Ihnen, ihr Volltext wird aber beim Bestätigen in der Datenbank der Redaktion gespeichert:')) + '</label> ' +
       '<input type="file" id="admin-pdf" accept="application/pdf,.pdf" multiple></p><div id="admin-pdf-msg" class="admin-msg" role="status"></div>' +
       '<div id="admin-msg" class="admin-msg" role="status"></div><div id="admin-preview">' + previewHtml() + '</div></details>';
     $('#admin-paste').value = prev;

@@ -1,7 +1,8 @@
 /* ===================== DÉPÔT DE PDF — DÉCISIONS ADMINISTRATIVES =====================
    La rédaction enregistre elle-même les PDF (ja.public.lu interdit les robots) puis les dépose
    dans « Ajouter des décisions administratives ». Le fichier est lu dans le navigateur, avec
-   PDF.js, et n'est envoyé nulle part. On garde le texte entier pour le lecteur, et on en tire un bloc écrit dans la zone de collage :
+   PDF.js, et le fichier n'est pas envoyé ; son texte intégral, lui, est enregistré dans la base de la
+   rédaction après validation. On garde le texte entier pour le lecteur, et on en tire un bloc écrit dans la zone de collage :
    AdminParse le lit ensuite comme une liste copiée, avec le même aperçu avant enregistrement. */
 (function(root){
   'use strict';

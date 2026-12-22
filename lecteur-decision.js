@@ -311,6 +311,7 @@
     });
     const rep = doc.meta.find((m) => m[0] === 'Répertoire');
     doc.title = rep ? 'Décision n° ' + rep[1] : 'Décision';
+    (typeof LecteurAdmin !== 'undefined' ? LecteurAdmin : require('./lecteur-admin.js')).decouper(doc, raw);
     return doc;
   }
 
@@ -379,6 +380,7 @@
     if (doc.notice.length) h.push(`<aside class="jr-notice">${doc.notice.map(esc).join(' ')}</aside>`);
     /* Plan : libellés courts et regroupés (Faits · Les moyens · Appréciation · Par ces motifs) */
     const planLabel = (sec) => {
+      if (sec.plan) return sec.plan;
       const t = fold(sec.title);
       if (sec.kind === 'dispositif' || /par ces motifs/.test(t)) return 'Par ces motifs';
       if (/\bfaits?\b/.test(t)) return 'Faits';
@@ -402,7 +404,7 @@
     const addPre = () => { if (pre && !pre.title && pre.blocks.length >= 3 && entries.length >= 2) entries.unshift({ label: 'Exposé', id: pre.id, titles: ['Début du texte'] }); };
     addPre();
     if (entries.length < 3) { fill(doc.sections.filter((x) => x.title && !/^(PERSONNE|SOCIETE|SOCIÉTÉ)\s?\d/i.test(x.title)).slice(0, 8)); addPre(); }
-    const plan = entries.length >= 3 ? '<nav class="jr-plan" aria-label="Plan de la décision"><button type="button" class="jr-top" data-jr-act="top" title="Retour au début">↑</button>' + (doc.parties.length ? '<button type="button" class="jr-tab-parties" data-jr-act="parties" aria-expanded="false">Les parties</button>' : '') + entries.map((e) => `<button type="button" data-jr-goto="${p}${e.id}" title="${esc(e.titles.join(' · '))}">${esc(e.label)}</button>`).join('') + '</nav>' : '';
+    const plan = entries.length >= 3 ? '<nav class="jr-plan" aria-label="Plan de la décision"><button type="button" class="jr-top" data-jr-act="top" title="Retour au début">↑</button>' + (doc.parties.length ? '<button type="button" class="jr-tab-parties" data-jr-act="parties" aria-expanded="false">Les parties</button>' : '') + entries.map((e) => `<button type="button" data-jr-goto="${p}${e.id}" title="${esc(e.titles.join(' · ')).replace(/"/g, '&quot;')}">${esc(e.label)}</button>`).join('') + '</nav>' : '';
     const tools = opts && opts.tools ? '<div class="jr-tools" role="toolbar" aria-label="Réglages de lecture"><button type="button" data-jr-act="smaller" aria-label="Réduire le texte">A−</button><button type="button" data-jr-act="bigger" aria-label="Agrandir le texte">A+</button><button type="button" data-jr-act="font" aria-label="Changer de police">Aa</button></div>' : '';
     const pop = plan && doc.parties.length ? '<div class="jr-pop" hidden>' + partyCards('jr-parties jr-parties-full') + '</div>' : '';
     const bar = (plan || tools) ? `<div class="jr-bar">${plan}${tools}${pop}</div>` : '';
