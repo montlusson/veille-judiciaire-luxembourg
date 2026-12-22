@@ -43,12 +43,20 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://lhtkvogmkebslihuwfyu.supabase.co' }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY || secrets.SUPABASE }}
-        # Code 2 = site bloquant : l'étape échoue et GitHub prévient par e-mail.
-        run: python scrape_audiences.py || [ $? -ne 2 ]
+        # Code 2 = site bloquant : échec (e-mail). Code 3 = pages introuvables : avertissement,
+        # et échec le dimanche seulement, pour ne pas envoyer un e-mail par jour.
+        run: |
+          code=0; python scrape_audiences.py || code=$?
+          if [ "$code" -eq 3 ]; then
+            echo "::warning::Audiences absentes ou incomplètes sur justice.public.lu : collecte à réparer."
+            [ "$(date -u +%u)" != "7" ] || exit 1
+          else
+            exit "$code"
+          fi
 
       # Seul le cache d'URLs est committé (URLs publiques data.public.lu,
       # nécessaire à l'extraction incrémentale entre deux runs CI). Le push est
-      # retenté avec rebase : un simple "|| true" masquait un rejet ponctuel de
+      # retenté avec fusion des caches (scripts/pousser_cache.sh) : un simple "|| true" masquait un rejet ponctuel de
       # GitHub (ex. "fatal error in commit_refs" du 2026-09-13) sans que
       # personne ne s'en aperçoive — le run restait "success" malgré tout.
       - name: Committer le cache d'extraction
@@ -57,17 +65,9 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add zip_cache.json || true
-          git diff --cached --quiet || git commit -m "chore: cache extraction $(date -u +'%Y-%m-%d')"
-          for attempt in 1 2 3; do
-            if git push; then
-              echo "✓ Cache poussé (tentative $attempt)"
-              exit 0
-            fi
-            echo "✗ Push échoué (tentative $attempt/3) — rebase sur origin/main et nouvel essai"
-            sleep $((attempt * 5))
-            git pull --rebase origin main || true
-          done
-          echo "::warning::Le cache d'extraction n'a pas pu être poussé après 3 tentatives — sans impact sur les données (déjà envoyées à Supabase), mais l'extraction incrémentale re-téléchargera davantage d'archives au prochain run."
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: cache extraction $(date -u +'%Y-%m-%d')"
+          bash scripts/pousser_cache.sh
 
   # Alerte de fraîcheur : l'extraction peut réussir sans rien trouver si data.public.lu
   # ne publie plus (cas constaté après le 27/09/2026). Le dernier commit

@@ -4030,6 +4030,9 @@ async function loadAudiencesJSON(){
   try {
     const data = await _vjFetchFile('audiences', 'audiences.json');
     AUDIENCES = data.events || [];
+    if(!AUDIENCES.length){
+      try { AUDIENCES = _creneauxHabituels((await _vjFetchFile('audiences_archive', 'audiences_archive.json')).events || []); } catch(e){}
+    }
     AUDIENCES_META = {
       generated_at:   data.generated_at   || null,
       total_seances:  data.total_seances  || data.total_events || AUDIENCES.length
@@ -4040,8 +4043,8 @@ async function loadAudiencesJSON(){
     const icsBtn = $('#ics-download');
     if(icsBtn){
       try {
-        let icsText = null;
-        if(_sb){
+        let icsText = AUDIENCES.some(e => e.habituel) ? _icsCreneaux(AUDIENCES) : null;
+        if(!icsText && _sb){
           try {
             const { data: fd, error } = await _sb.from('files').select('content').eq('key', 'audiences_ics').single();
             if(!error && fd && fd.content && fd.content.ics) icsText = fd.content.ics;
@@ -4131,8 +4134,14 @@ function renderAgenda(){
   const convocEl = $('#convoc-container');
   if(convocEl) convocEl.innerHTML = week === 0 ? renderConvocations(jur) : '';
 
+  /* Créneaux reconstruits depuis l'archive : le dire au-dessus du calendrier. */
+  const releve = (AUDIENCES.find(e => e.habituel) || {}).releve;
+  const avis = releve ? '<p class="ww-card-sub" style="margin:0 0 12px;"><strong>' + (currentLang==='de'
+      ? 'Übliche Termine, nicht bestätigt.</strong> Aus Sitzungen bis ' + escHtml(releve) + ' abgeleitet; die Quellseite ist nicht erreichbar. Bei der Geschäftsstelle prüfen.'
+      : 'Créneaux habituels, non confirmés.</strong> Déduits des audiences relevées jusqu’au ' + escHtml(new Date(releve + 'T00:00:00').toLocaleDateString('fr-LU', {day:'numeric', month:'long', year:'numeric'})) + ' ; la page source est indisponible. À vérifier auprès du greffe.') + '</p>' : '';
+
   if(!filtered.length){
-    el.innerHTML = '<div class="empty-state" style="padding:40px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);">'+
+    el.innerHTML = avis + '<div class="empty-state" style="padding:40px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);">'+
       '<p>' + t('agenda_empty') + '</p>' + _agendaExplication(tous) + '</div>';
     return;
   }
@@ -4154,7 +4163,7 @@ function renderAgenda(){
     if(a.date_audience) identifiedByDate[a.date_audience] = (identifiedByDate[a.date_audience] || 0) + 1;
   });
 
-  el.innerHTML = '<div class="agenda-day-grid">' + Object.entries(byDate).sort((a,b) => a[0].localeCompare(b[0])).map(([dateStr, evts]) => {
+  el.innerHTML = avis + '<div class="agenda-day-grid">' + Object.entries(byDate).sort((a,b) => a[0].localeCompare(b[0])).map(([dateStr, evts]) => {
     const d       = new Date(dateStr + 'T00:00:00');
     const isToday = dateStr === todayStr;
     const dow     = d.toLocaleDateString(locale, {weekday:'short'});
@@ -4556,9 +4565,12 @@ async function loadDecisionsJSON(forceRefresh = false){
     banner.style.background = color || 'var(--card-border)';
     banner.style.color = textColor || 'var(--text-faint)';
     banner.style.display = 'block';
-    if(color === '#1A7F3C'){
-      setTimeout(() => { banner.style.background='var(--card-border)'; banner.style.color='var(--text-faint)'; }, 10000);
-    }
+    /* Rien à signaler : pas de bandeau (la date de collecte figure sur la Une). Après un clic sur
+       « Actualiser », on confirme quelques secondes. */
+    clearTimeout(banner._fin);
+    const neutre = !color || color === 'var(--card-border)';
+    if(neutre && !forceRefresh) banner.style.display = 'none';
+    else if(neutre || color === '#1A7F3C') banner._fin = setTimeout(() => { banner.style.display = 'none'; }, neutre ? 4000 : 10000);
   }
 
   /* Feedback visuel immédiat lors d'un refresh manuel */
@@ -7502,7 +7514,7 @@ initAuth();
 <script src="radar-themes.js?v=20261221e"></script>
 <script src="decision-focus.js?v=20261221e"></script>
 <script src="publications.js?v=20261221e"></script>
-<script src="agenda-depots.js?v=20261222k"></script>
+<script src="agenda-depots.js?v=20261222u"></script>
 <script src="fiche-popup.js?v=20261222p"></script>
 <script src="onglet-whoswho.js?v=20261222j"></script>
 <script src="arrivee-nom.js?v=20261222k"></script>
@@ -7510,7 +7522,7 @@ initAuth();
 <script src="dossiers.js?v=20261222c"></script>
 <script src="recherche-transversale.js?v=20261222j"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
-<script src="tableau-de-bord.js?v=20261222s"></script>
+<script src="tableau-de-bord.js?v=20261222t"></script>
 <script src="traduction-de.js?v=20261221e"></script>
 <script>
 (function(){

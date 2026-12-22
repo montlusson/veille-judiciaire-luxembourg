@@ -20,7 +20,7 @@ from lib.logutil import log
 from lib import blocage
 from audiences_schedule import (
     JURIDICTIONS, WEEKS_AHEAD,
-    fetch_page, parse_table_rows, parse_text_content, parse_ul_schedules,
+    fetch_sections, parse_section,
     generate_occurrences,
 )
 from audiences_ical import build_ical
@@ -54,17 +54,13 @@ def main() -> None:
         if isinstance(remote, dict) and isinstance(remote.get("events"), list):
             old_events = remote["events"]
 
-    for jur in JURIDICTIONS:
-        log(f"── {jur['nom']} ──")
-        soup = fetch_page(jur["slug"])
-        if not soup:
-            continue
-
-        entries = parse_table_rows(soup, jur["nom"])
+    sections = fetch_sections()
+    manquantes = []
+    for titre, nom in JURIDICTIONS.items():
+        log(f"── {nom} ──")
+        entries = parse_section(sections[titre], nom) if titre in sections else []
         if not entries:
-            entries = parse_text_content(soup, jur["nom"])
-        if not entries:
-            entries = parse_ul_schedules(soup, jur["nom"])
+            manquantes.append(nom)
 
         log(f"  → {len(entries)} séance(s) récurrente(s) trouvée(s)")
         raw.extend(entries)
@@ -73,7 +69,7 @@ def main() -> None:
             occurrences = generate_occurrences(entry["jours"], entry["horaire"], today)
             for occ in occurrences:
                 events.append({
-                    "uid":         hashlib.sha1(f"{entry['juridiction']}::{occ.isoformat()}::{entry['chambre']}::{entry['horaire']}".encode()).hexdigest()[:32] + "@vj-lux",
+                    "uid":         hashlib.sha1(f"{entry['juridiction']}::{occ.isoformat()}::{entry['chambre']}::{entry['horaire']}::{entry['salle']}".encode()).hexdigest()[:32] + "@vj-lux",
                     "date":        occ.isoformat(),
                     "juridiction": entry["juridiction"],
                     "chambre":     entry["chambre"],
@@ -87,11 +83,12 @@ def main() -> None:
         # Ne pas remplacer les audiences en ligne par une collecte incomplète.
         sys.exit(2)
 
-    if not events:
-        # Pages introuvables ou remaniées : garder les dernières audiences en ligne et alerter.
-        log("✗ Aucune audience trouvée : données en ligne conservées, collecte à vérifier.")
-        sys.exit(2)
+    if manquantes:
+        # Page introuvable ou remaniée : garder les dernières audiences en ligne et alerter.
+        log(f"✗ Aucune audience pour : {', '.join(manquantes)}. Données en ligne conservées, collecte à vérifier.")
+        sys.exit(3)
 
+    events = list({e["uid"]: e for e in events}.values())  # lignes en double sur la page
     events.sort(key=lambda e: (e["date"], e["horaire"]))
 
     # ── Détection de nouvelles entrées ──────────────────────

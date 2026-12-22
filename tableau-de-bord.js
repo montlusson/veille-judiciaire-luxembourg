@@ -169,7 +169,7 @@
     var rows = (AUDIENCES || []).concat(_audiencesDeposees()).filter(function(e){ return e.date >= today; })
       .sort(function(a, b){ return a.date.localeCompare(b.date) || String(a.horaire).localeCompare(String(b.horaire)); })
       .slice(0, 3).map(function(e){
-        return ligne(e.juridiction, [e.chambre, jour(e.date), e.horaire].filter(Boolean).join(' · '));
+        return ligne(e.juridiction, [e.chambre, jour(e.date), e.horaire, e.habituel ? L('créneau habituel, à confirmer', 'üblicher Termin, unbestätigt') : ''].filter(Boolean).join(' · '));
       });
     var aVenir = rows.length ? rows : [vide(L('Aucune audience annoncée. Vous pouvez déposer une feuille pénale dans l’écran Audiences.', 'Keine Sitzung angekündigt. Strafsitzungslisten können unter Sitzungen hochgeladen werden.'))];
     return bloc('audiences', L('Audiences', 'Sitzungen'),

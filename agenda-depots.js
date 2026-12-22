@@ -28,3 +28,54 @@
     return Array.from(vues.values());
   };
 })();
+
+/* ===================== CRÉNEAUX HABITUELS (source indisponible) =====================
+   Le collecteur ne publiait déjà que des séances récurrentes (« le jeudi, 1er et 3e ») projetées sur
+   10 semaines. Quand il ne trouve plus rien, on refait cette projection depuis les audiences
+   archivées : même jour de semaine, même rang dans le mois. Ce ne sont pas des audiences confirmées. */
+(function(){
+  'use strict';
+  var SEMAINES = 10;
+  function iso(d){ return d.toISOString().slice(0, 10); }
+  function rang(d){ return Math.ceil(d.getUTCDate() / 7); }
+  function texte(v){ return String(v).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n'); }
+  /* Fichier agenda des créneaux : chaque titre dit qu'ils ne sont pas confirmés. */
+  window._icsCreneaux = function(events){
+    var tampon = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Veille Judiciaire Luxembourg//FR'];
+    events.forEach(function(e, i){
+      var h = /^(\d{1,2}):(\d{2})/.exec(e.horaire) || [0, '9', '00'], jour = e.date.replace(/-/g, '');
+      var debut = ('0' + h[1]).slice(-2) + h[2] + '00', fin = ('0' + Math.min(23, +h[1] + 1)).slice(-2) + h[2] + '00';
+      l.push('BEGIN:VEVENT', 'UID:habituel-' + jour + '-' + i + '@vj-lux', 'DTSTAMP:' + tampon,
+        'DTSTART:' + jour + 'T' + debut, 'DTEND:' + jour + 'T' + fin,
+        'SUMMARY:' + texte('À confirmer — ' + (e.chambre || e.juridiction)),
+        'DESCRIPTION:' + texte('Créneau habituel, non confirmé. ' + e.juridiction),
+        'LOCATION:' + texte([e.salle, e.juridiction].filter(Boolean).join(' — ')), 'END:VEVENT');
+    });
+    l.push('END:VCALENDAR');
+    return l.join('\r\n');
+  };
+  window._creneauxHabituels = function(archive, aujourdhui){
+    var creneaux = new Map(), releve = '';
+    archive.forEach(function(e){
+      var d = new Date(e.date + 'T12:00:00Z');
+      if(isNaN(d)) return;
+      if(e.date > releve) releve = e.date;
+      var cle = [e.juridiction, e.chambre, e.horaire, e.salle, d.getUTCDay()].join('|');
+      var c = creneaux.get(cle);
+      if(!c) creneaux.set(cle, c = { modele: e, jour: d.getUTCDay(), rangs: new Set() });
+      c.rangs.add(rang(d));
+    });
+    var debut = new Date((aujourdhui || iso(new Date())) + 'T12:00:00Z'), sorties = [];
+    for(var i = 0; i < SEMAINES * 7; i++){
+      var jour = new Date(debut.getTime() + i * 86400000), date = iso(jour);
+      creneaux.forEach(function(c){
+        var r = rang(jour), chaqueSemaine = [1, 2, 3, 4].every(function(n){ return c.rangs.has(n); });
+        if(jour.getUTCDay() !== c.jour || !(c.rangs.has(r) || (r === 5 && chaqueSemaine))) return;
+        var m = c.modele;
+        sorties.push({ date: date, juridiction: m.juridiction, chambre: m.chambre || '', horaire: m.horaire || '',
+          salle: m.salle || '', jours_txt: m.jours_txt || '', habituel: true, releve: releve });
+      });
+    }
+    return sorties.sort(function(a, b){ return a.date.localeCompare(b.date) || a.horaire.localeCompare(b.horaire); });
+  };
+})();
