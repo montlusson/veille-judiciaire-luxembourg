@@ -40,13 +40,12 @@
   var style = el('style', { text:
     '.tb-q{display:flex;gap:10px;margin:18px 0}.tb-q input{flex:1;min-width:0;min-height:52px;font-size:16px}'
     /* Recherche de la Une : l'outil principal, seul objet franchement encadré de la page. */
-    + '.tb-une{margin:28px 0 24px}.tb-trait{display:flex;align-items:center;gap:14px;background:var(--card-bg);border:2px solid var(--text);border-radius:var(--radius-lg);padding:8px 8px 8px 18px;transition:border-color .15s cubic-bezier(.23,1,.32,1)}'
-    + '.tb-trait:focus-within{border-color:var(--accent-blue)}.tb-trait svg{flex:none}'
+    + '.tb-une{margin:28px 0 24px}.tb-trait{display:flex;align-items:center;gap:14px;background:var(--card-bg);border:2px solid #222;border-radius:var(--radius-lg);padding:8px 8px 8px 18px;transition:box-shadow .15s cubic-bezier(.23,1,.32,1)}'
+    + '.tb-trait:focus-within{box-shadow:0 0 0 3px rgba(34,34,34,.18)}.tb-trait svg{flex:none}'
     + '.tb-trait input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);padding:0;min-height:48px;font-family:Georgia,\'Times New Roman\',serif;font-size:clamp(19px,2.6vw,27px)}'
     + '.tb-chercher{all:unset;box-sizing:border-box;flex:none;cursor:pointer;min-height:48px;padding:0 26px;border-radius:6px;background:var(--text);color:var(--card-bg);font-weight:700;font-size:15px;transition:transform .1s cubic-bezier(.23,1,.32,1)}'
     + '.tb-chercher:active{transform:scale(0.97)}.tb-chercher:focus-visible{outline:2px solid var(--accent-blue);outline-offset:2px}'
     + '@media(max-width:520px){.tb-trait{gap:8px;padding:5px 5px 5px 10px}.tb-trait svg{display:none}.tb-trait input{font-size:16px}.tb-chercher{padding:0 12px;font-size:14px}}'
-    + '.tb-reperes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.tb-reperes span{font-size:12px;color:var(--text-muted);border:1px solid var(--card-border);border-radius:999px;padding:2px 11px}'
     + '.tb-grille{display:grid;gap:16px;grid-template-columns:1fr}@media(min-width:900px){.tb-grille{grid-template-columns:1fr 1fr}}'
     + '.tb-bloc{display:flex;flex-direction:column;min-width:0;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);overflow:hidden;padding:0 16px 16px}'
     + '.tb-bloc h2{font-size:17px;margin:0;white-space:nowrap}'
@@ -61,7 +60,7 @@
     + '.tb-aide{font-size:13px;color:var(--text-muted);margin:8px 0 0;text-wrap:pretty}'
     + '.tb-volet{font-size:12px;font-weight:700;color:var(--text-muted);margin:12px 0 4px}'
     /* Date de collecte : une mention discrète dans le bloc de recherche, plus de bandeau. */
-    + '.tb-sous{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:12px}.tb-sous .tb-reperes{margin:0}'
+    + '.tb-sous{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:12px}'
     + '.tb-une .index-update-strip{background:none;border:0;padding:0;margin:0}.tb-une .index-update-strip[hidden]{display:none}.tb-une .index-update-info{gap:7px}'
     + '.tb-une .index-update-dot{width:7px;height:7px;flex-basis:7px}.tb-une .index-update-label,.tb-une .index-update-sub{display:inline;font-size:12px;font-weight:400;color:var(--text-muted);margin:0 4px 0 0}'
     /* La Une tient dans la hauteur de la fenêtre : marges réduites, blocs ajustés (ajuster()). */
@@ -102,8 +101,7 @@
   var chercher = el('button', { class: 'tb-chercher', type: 'submit' });
   var barre = el('form', { class: 'tb-trait', role: 'search' }, [loupe, saisie, chercher]);
   var grille = el('div', { class: 'tb-grille' });
-  var reperes = el('div', { class: 'tb-reperes' });
-  corps.append(el('div', { class: 'tb-une' }, [barre, el('div', { class: 'tb-sous' }, [reperes, bandeau])]), grille);
+  corps.append(el('div', { class: 'tb-une' }, [barre, el('div', { class: 'tb-sous' }, [bandeau])]), grille);
 
   /* La recherche reste à portée depuis tous les écrans avec la touche « / ». */
   function allerChercher(){ showScreen('dashboard'); window.scrollTo(0, 0); saisie.focus(); }
@@ -306,8 +304,6 @@
     chercher.textContent = L('Chercher', 'Suchen');
     saisie.placeholder = L('Un nom, une société, un numéro de dossier…', 'Name, Firma, Aktenzeichen…');
     saisie.setAttribute('aria-label', L('Chercher dans les décisions, notes, affaires et feuilles pénales', 'Entscheidungen, Notizen, Verfahren und Listen durchsuchen'));
-    reperes.replaceChildren.apply(reperes, [L('Décisions', 'Entscheidungen'), L('Dossiers', 'Akten'), L('Audiences', 'Sitzungen'), L('Notes', 'Notizen')]
-      .map(function(t){ return el('span', { text: t }); }));
     /* Curseur dans la recherche à l'arrivée, une fois connecté (jamais sur l'écran de connexion). */
     if(!curseurPose && _currentUser && ecran.classList.contains('active') && document.activeElement === document.body){ curseurPose = true; saisie.focus({ preventScroll: true }); }
     grille.replaceChildren(audiences(liste), publications(liste), sujets(liste), notes());
