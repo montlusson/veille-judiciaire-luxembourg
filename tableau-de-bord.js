@@ -158,6 +158,11 @@
     var depuis = new Date(Date.now() - 14 * 86400000).toISOString();
     var recentes = liste.filter(function(d){ return d._admin && d.created_at >= depuis && (!d.date || recente(d)); });
     return Dossiers.construire({ decisions: recentes, affaires: AFFAIRES_DATA }, recentes, [])
+      .map(function(x){
+        /* Seules les décisions qui ne précèdent pas l'audience en sont l'issue. */
+        var depuisAudience = x.affaire.date_audience;
+        return { num: x.num, affaire: x.affaire, decisions: x.decisions.filter(function(d){ return !depuisAudience || !d.date || d.date >= depuisAudience; }) };
+      })
       .filter(function(x){ return x.decisions.length; });
   }
   function dossiersDecides(liste){

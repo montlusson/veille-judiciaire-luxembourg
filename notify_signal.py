@@ -209,8 +209,30 @@ def main(argv: list[str]) -> int:
     url, key = creds
     cible = (api_url, sender, group, token)
     # Deux envois indépendants : l'échec ou le silence de l'un ne retient pas l'autre.
-    return max(signaler_dossiers(url, key, cible, module_url, quiet, dry),
-               signaler_decisions(url, key, cible, module_url, quiet, dry))
+    codes = []
+    for envoi in (signaler_dossiers, signaler_decisions):
+        try:
+            codes.append(envoi(url, key, cible, module_url, quiet, dry))
+        except Exception as e:   # une donnée inattendue d'un canal ne doit pas couper l'autre
+            log(f"{envoi.__name__} en échec ({e.__class__.__name__})")
+            codes.append(1)
+    return max(codes)
+
+
+def _horodatees(rows: list[dict]) -> list[dict]:
+    """Écarte les dates d'ajout illisibles ou futures : la date de référence ne doit jamais
+    avancer au-delà de maintenant, sinon plus rien ne serait signalé."""
+    limite = datetime.now(timezone.utc) + timedelta(minutes=5)   # décalage d'horloge toléré
+    bonnes = []
+    for r in rows:
+        try:
+            if parse_ts(r["created_at"]) <= limite:
+                bonnes.append(r)
+        except (KeyError, ValueError, TypeError):
+            pass
+    if len(bonnes) < len(rows):
+        log(f"{len(rows) - len(bonnes)} ligne(s) à date d'ajout invalide ignorée(s)")
+    return bonnes
 
 
 def signaler_dossiers(url, key, cible, module_url, quiet, dry) -> int:
@@ -224,9 +246,10 @@ def signaler_dossiers(url, key, cible, module_url, quiet, dry) -> int:
             log("Décisions administratives : date de référence à poser, rien envoyé")
             return 0
         rows = notify_dossiers.fetch_admin(url, key, last)
+        rows = _horodatees(rows)
         if not rows:
             return 0
-        newest = max(r["created_at"] for r in rows)
+        newest = max((r["created_at"] for r in rows), key=parse_ts)
         if not dry and quiet > timedelta(0) and datetime.now(timezone.utc) - parse_ts(newest) < quiet:
             return 0
         # Sans date d'audience (lien seul collé), le dossier déposé suffit à la juger actuelle.

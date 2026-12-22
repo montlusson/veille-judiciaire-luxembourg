@@ -58,7 +58,7 @@ class EnvoiDossiers(unittest.TestCase):
         from datetime import timedelta
         from unittest import mock
         import notify_signal as ns
-        rows = [{"role_num": "54533C", "date_audience": None, "created_at": "2026-12-22T08:00:00+00:00"}]
+        rows = [{"role_num": "54533C", "date_audience": None, "created_at": "2026-12-21T08:00:00+00:00"}]
         with mock.patch.object(ns, "read_last", return_value="2026-12-21T00:00:00+00:00"), \
              mock.patch.object(ns, "write_last") as ecrit, mock.patch.object(ns, "send_signal") as envoi, \
              mock.patch.object(nd, "fetch_admin", return_value=rows), \
@@ -67,6 +67,12 @@ class EnvoiDossiers(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertIn("54533C", envoi.call_args[0][3])
         self.assertEqual(ecrit.call_args[0][2], rows[0]["created_at"])
+
+    def test_date_future_ou_illisible_ignoree(self):
+        import notify_signal as ns
+        rows = [{"created_at": "2999-01-01T00:00:00+00:00"}, {"created_at": "n'importe"},
+                {}, {"created_at": "2026-01-01T00:00:00+00:00"}]
+        self.assertEqual(ns._horodatees(rows), [rows[3]])
 
 
 if __name__ == "__main__":

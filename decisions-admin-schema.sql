@@ -87,4 +87,18 @@ CREATE TRIGGER decisions_admin_updated_at
   BEFORE UPDATE ON decisions_admin
   FOR EACH ROW EXECUTE FUNCTION decisions_admin_touch();
 
+-- La date d'ajout est fixée par la base, jamais par le client : elle sert de repère aux
+-- notifications (une date future les ferait taire).
+CREATE OR REPLACE FUNCTION decisions_admin_created()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN NEW.created_at = NOW(); ELSE NEW.created_at = OLD.created_at; END IF;
+  RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS decisions_admin_created_at ON decisions_admin;
+CREATE TRIGGER decisions_admin_created_at
+  BEFORE INSERT OR UPDATE ON decisions_admin
+  FOR EACH ROW EXECUTE FUNCTION decisions_admin_created();
+
 SELECT 'Schéma decisions_admin créé avec succès ✓' AS status;
