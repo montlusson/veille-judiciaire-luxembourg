@@ -48,8 +48,12 @@
     + '@media(max-width:520px){.tb-trait{gap:8px;padding:5px 5px 5px 10px}.tb-trait svg{display:none}.tb-trait input{font-size:16px}.tb-chercher{padding:0 12px;font-size:14px}}'
     + '.tb-reperes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.tb-reperes span{font-size:12px;color:var(--text-muted);border:1px solid var(--card-border);border-radius:999px;padding:2px 11px}'
     + '.tb-grille{display:grid;gap:16px;grid-template-columns:1fr}@media(min-width:900px){.tb-grille{grid-template-columns:1fr 1fr}}'
-    + '.tb-bloc{display:flex;flex-direction:column;min-width:0;border-top:1px solid var(--card-border);padding:18px 4px}'
-    + '.tb-bloc h2{display:flex;align-items:center;gap:9px;font-size:17px;margin:0 0 6px}.tb-bloc h2 svg{color:var(--accent-blue);flex:none}'
+    + '.tb-bloc{display:flex;flex-direction:column;min-width:0;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);overflow:hidden;padding:0 16px 16px}'
+    + '.tb-bloc h2{font-size:17px;margin:0;white-space:nowrap}'
+    /* Bandeaux aux couleurs de Reporter : bleu = les tribunaux, jaune du bouton Abo = mon suivi et l’équipe. */
+    + '.tb-tete{display:flex;align-items:center;gap:10px;margin:0 -16px 6px;padding:9px 16px;background:#5E71A1;color:#fff;min-width:0}.tb-tete svg{flex:none}'
+    + '.tb-tete h2{color:inherit}.tb-tete small{min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.tb-perso .tb-tete{background:#FBC86D;color:#222}.tb-corps .tb-bloc .tb-tete h2{margin:0}'
     + '.tb-ligne{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:66px;padding:8px 0;border-top:1px solid var(--row-sep);overflow-wrap:anywhere}'
     + 'button.tb-ligne{cursor:pointer}button.tb-ligne:hover strong{text-decoration:underline}button.tb-ligne:focus-visible{outline:2px solid var(--accent-blue)}'
     + '.tb-ligne small{display:block;color:var(--text-muted)}.tb-n{color:var(--accent-red);font-weight:700;white-space:nowrap}'
@@ -63,16 +67,16 @@
     /* La Une tient dans la hauteur de la fenêtre : marges réduites, blocs ajustés (ajuster()). */
     + 'main:has(.screen[data-screen=dashboard].active){padding-top:12px;padding-bottom:12px;max-width:1760px;margin-inline:auto;width:100%}'
     /* Grands écrans : texte et marges suivent la largeur. */
-    + '@media(min-width:1700px) and (min-height:900px){.tb-grille{gap:18px}.tb-ajuste .tb-bloc{padding:22px 6px}.tb-ajuste .tb-bloc h2{font-size:20px}.tb-ajuste .tb-ligne{min-height:60px}'
+    + '@media(min-width:1700px) and (min-height:900px){.tb-grille{gap:18px}.tb-ajuste .tb-bloc{padding:0 16px 20px}.tb-ajuste .tb-bloc h2{font-size:20px}.tb-ajuste .tb-ligne{min-height:60px}'
     + '.tb-ajuste .tb-ligne strong{font-size:16px}.tb-ajuste .tb-ligne small,.tb-ajuste .tb-ligne>span+span{font-size:14px}.tb-ajuste .tb-vide{font-size:15.5px}}'
     + '@media(min-width:900px){.screen[data-screen=dashboard] .intro{margin:2px 0 0}.screen[data-screen=dashboard] .tb-une{margin:22px 0}.tb-sous{margin-top:8px}'
     + '.screen[data-screen=dashboard].active.tb-ajuste{display:flex;flex-direction:column}.tb-ajuste>*{flex:none}.tb-ajuste>.tb-corps{flex:1;min-height:0;display:flex;flex-direction:column}'
-    + '.tb-ajuste .tb-grille{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);gap:12px 36px}.tb-ajuste .tb-bloc{min-height:0;overflow:hidden;padding:12px 4px}.tb-ajuste .tb-bloc>*{flex:none}'
+    + '.tb-ajuste .tb-grille{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);gap:14px}.tb-ajuste .tb-bloc{min-height:0;overflow:hidden;padding:0 16px 12px}.tb-ajuste .tb-bloc>*{flex:none}'
     + '.tb-ajuste .tb-ligne{min-height:48px;padding:5px 0;line-height:1.35}.tb-ajuste .tb-pied{padding-top:8px}.tb-ajuste .tb-pied .btn{padding:5px 9px;font-size:12px;min-height:32px}.tb-ajuste .tb-q .input{min-width:0}}'
     + '@media(min-width:900px) and (max-height:860px){.screen[data-screen=dashboard] .tb-une{margin:16px 0}.screen[data-screen=dashboard] .intro{display:none}.screen[data-screen=dashboard] h1.title{font-size:22px}.screen[data-screen=dashboard] .eyebrow{margin-bottom:2px}.tb-ajuste .tb-trait input,.tb-ajuste .tb-chercher{min-height:40px}.tb-ajuste .tb-trait input{font-size:19px}.tb-ajuste .tb-trait{padding:5px 5px 5px 14px}}'
     /* Deux blocs par rangée. Titre et détail sur deux lignes aérées ; un bloc qui manque de
        place passe en « tb-compact » (une ligne par élément, texte entier au survol). */
-    + '@media(min-width:900px){.tb-ajuste .tb-bloc{padding:14px 4px}.tb-ajuste .tb-bloc h2{margin:0 0 6px;font-size:17px}'
+    + '@media(min-width:900px){.tb-ajuste .tb-bloc{padding:0 16px 12px}.tb-ajuste .tb-bloc h2{margin:0 0 6px;font-size:17px}'
     + '.tb-ajuste .tb-ligne{min-height:52px;padding:8px 0;line-height:1.4}.tb-ajuste .tb-ligne>span:first-child{min-width:0;flex:1}'
     + '.tb-ajuste .tb-ligne strong,.tb-ajuste .tb-ligne small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb-ajuste .tb-ligne strong{display:block;font-size:14.5px}.tb-ajuste .tb-ligne small{font-size:12.5px;margin-top:2px}'
     + '.tb-ajuste .tb-ligne>span+span{font-size:12.5px;white-space:nowrap}.tb-ajuste .tb-volet{margin:10px 0 4px}.tb-ajuste .tb-vide{margin:6px 0;line-height:1.55}.tb-ajuste .tb-aide{margin:6px 0 0}'
@@ -135,7 +139,12 @@
     return s;
   }
   function bloc(cle, titre, contenu, pied){
-    return el('section', { class: 'tb-bloc' }, [el('h2', {}, [icone(cle), titre])].concat(contenu, [pied ? el('div', { class: 'tb-pied' }, [pied]) : null]));
+    var sous = { audiences: L('Ce qui passe bientôt au tribunal', 'Was bald verhandelt wird'),
+      publications: L('Les derniers jugements parus', 'Die neuesten Urteile'),
+      sujets: L('Les noms que je surveille', 'Namen, die ich verfolge') }[cle] || L('Ce que les collègues ont noté', 'Was die Kollegen notiert haben');
+    var perso = cle !== 'audiences' && cle !== 'publications';
+    var tete = el('div', { class: 'tb-tete' }, [icone(cle), el('h2', { text: titre }), el('small', { text: sous })]);
+    return el('section', { class: perso ? 'tb-bloc tb-perso' : 'tb-bloc' }, [tete].concat(contenu, [pied ? el('div', { class: 'tb-pied' }, [pied]) : null]));
   }
   function bouton(texte, action){ return el('button', { class: 'btn btn-secondary', type: 'button', text: texte, click: action }); }
   function ligne(titre, detail, droite, action){
