@@ -9,7 +9,7 @@
 -- durcissement-acces.sql, recréé ici pour que ce fichier se suffise à lui-même),
 -- lecture partagée à toute la rédaction.
 --
--- Rétention : 6 mois (expires_at), appliquée à la lecture (une ligne expirée n'est plus
+-- Rétention : 1 an (expires_at), appliquée à la lecture (une ligne expirée n'est plus
 -- visible) ET par purge (workflow keepalive.yml, service_role) — même durée que le module
 -- Rapprochement. À revoir lors de la bascule vers le NAS : ce fichier est la seule
 -- source de vérité du schéma à migrer.
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS feuilles_penales (
   contenu        JSONB NOT NULL,                      -- { audiences: [...], nb } produit par l'analyse
   uploaded_by    TEXT NOT NULL,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  expires_at     TIMESTAMPTZ NOT NULL DEFAULT NOW() + INTERVAL '6 months'
+  expires_at     TIMESTAMPTZ NOT NULL DEFAULT NOW() + INTERVAL '1 year'
 );
 
 CREATE INDEX IF NOT EXISTS feuilles_penales_expires_idx ON feuilles_penales (expires_at);
@@ -57,14 +57,14 @@ DROP POLICY IF EXISTS "Reporter read feuilles_penales" ON feuilles_penales;
 CREATE POLICY "Reporter read feuilles_penales" ON feuilles_penales
   FOR SELECT USING (is_reporter() AND expires_at > NOW());
 
--- Le client ne choisit pas la rétention : une échéance au-delà de 6 mois (+1 jour de marge
+-- Le client ne choisit pas la rétention : une échéance au-delà d'un an (+1 jour de marge
 -- pour l'écart d'horloge) est refusée.
 DROP POLICY IF EXISTS "Reporter write feuilles_penales" ON feuilles_penales;
 CREATE POLICY "Reporter write feuilles_penales" ON feuilles_penales
   FOR INSERT WITH CHECK (
     is_reporter()
     AND lower(uploaded_by) = jwt_email()
-    AND expires_at <= NOW() + INTERVAL '6 months 1 day'
+    AND expires_at <= NOW() + INTERVAL '1 year 1 day'
   );
 
 DROP POLICY IF EXISTS "Reporter delete own feuilles_penales" ON feuilles_penales;

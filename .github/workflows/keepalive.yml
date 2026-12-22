@@ -51,7 +51,7 @@ jobs:
           # Ne fait pas échouer le job : la table peut ne pas encore exister
           # tant que rapprochement-schema.sql n'a pas été exécuté manuellement.
 
-      - name: Purger les feuilles d'audience pénales expirées (rétention 6 mois)
+      - name: Purger les feuilles d'audience pénales expirées (rétention 1 an)
         env:
           SUPABASE_KEY: ${{ secrets.SUPABASE }}
         run: |
@@ -65,7 +65,7 @@ jobs:
           # Ne fait pas échouer le job : la table peut ne pas encore exister
           # tant que feuilles-penales-schema.sql n'a pas été exécuté manuellement.
 
-      - name: Purger les correspondances whoswho expirées (rétention 6 mois)
+      - name: Purger les correspondances whoswho expirées (rétention 1 an)
         env:
           SUPABASE_KEY: ${{ secrets.SUPABASE }}
         run: |

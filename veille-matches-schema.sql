@@ -11,7 +11,7 @@
 -- Une ligne ne prouve pas que la personne est la bonne : même nom + même prénom ≠ même
 -- personne. Rien n'est rattaché à une fiche sans confirmation humaine.
 --
--- Accès : comptes @reporter.lu, lecture partagée. Rétention 6 mois, comme feuilles_penales
+-- Accès : comptes @reporter.lu, lecture partagée. Rétention 1 an, comme feuilles_penales
 -- (lecture filtrée sur expires_at + purge par keepalive.yml). La décision (confirmée /
 -- écartée) vit côté whoswho-lu, dans la fiche elle-même, pas ici.
 -- ═══════════════════════════════════════════════════════
@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS veille_matches (
   jugement       TEXT,
   created_by     TEXT NOT NULL,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  expires_at     TIMESTAMPTZ NOT NULL DEFAULT NOW() + INTERVAL '6 months'
+  expires_at     TIMESTAMPTZ NOT NULL DEFAULT NOW() + INTERVAL '1 year'
 );
 
 CREATE INDEX IF NOT EXISTS veille_matches_fiche_idx   ON veille_matches (fiche_id);
@@ -50,7 +50,7 @@ CREATE POLICY "Reporter write veille_matches" ON veille_matches
   FOR INSERT WITH CHECK (
     is_reporter()
     AND lower(created_by) = jwt_email()
-    AND expires_at <= NOW() + INTERVAL '6 months 1 day'
+    AND expires_at <= NOW() + INTERVAL '1 year 1 day'
   );
 
 DROP POLICY IF EXISTS "Reporter delete own veille_matches" ON veille_matches;

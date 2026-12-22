@@ -935,7 +935,7 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 /* ── Rapprochement d'identité (mode manuel assisté) ── */
 .rappr-trigger-btn{display:inline-flex;align-items:center;gap:7px;background:#E8EDF5;color:var(--accent-blue);border:1px solid #C8D4E3;border-radius:var(--radius-sm);padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;margin-top:10px;min-height:36px;}
 .rappr-trigger-btn:hover{background:#D0E2F5;border-color:var(--accent-blue);}
-.section-notice.info{border-left:3px solid var(--accent-blue);background:#F0F4F9;border-radius:0 5px 5px 0;padding:7px 13px;margin-bottom:16px;font-size:12px;color:var(--accent-blue-hover);line-height:1.45;}
+.section-notice.info{border:0;background:none;padding:0;margin-bottom:12px;font-size:12px;color:var(--text-muted);line-height:1.45;}
 .rappr-gate{border:1.5px solid var(--accent-red);border-radius:var(--radius-md);padding:16px 18px;margin-bottom:18px;background:var(--accent-red-tint);}
 .rappr-gate-title{font-weight:700;font-size:13px;color:#7A2420;margin-bottom:8px;}
 .rappr-gate p{font-size:12.5px;color:#7A2420;line-height:1.6;margin:0 0 12px;}
@@ -943,7 +943,7 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .rappr-gate label.chk input{margin-top:2px;flex-shrink:0;}
 .rappr-gate textarea{width:100%;border:1.5px solid #F5C5BF;border-radius:6px;padding:8px 10px;font-size:12.5px;font-family:inherit;resize:vertical;min-height:60px;margin-top:6px;}
 .rappr-gate .btn{margin-top:10px;}
-.rappr-retention-box{border-left:3px solid #C6861A;background:#FBF1DC;border-radius:0 6px 6px 0;padding:9px 13px;margin-bottom:18px;font-size:12px;color:#8A6418;line-height:1.55;}
+.rappr-retention-box{margin-bottom:12px;font-size:12px;color:var(--text-muted);line-height:1.5;}
 .rappr-professions{display:flex;flex-direction:column;gap:14px;}
 .rappr-card{border:1px solid var(--card-border);border-radius:var(--radius-md);padding:16px 18px;background:var(--card-bg);}
 .rappr-card-name{font-weight:700;font-size:14px;color:var(--text-main);letter-spacing:-.005em;}
@@ -1507,7 +1507,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
       <div class="eyebrow" data-i18n="recherche_eyebrow">Moteur de recherche plein texte</div>
       <h1 id="h-recherche" class="title" data-i18n="recherche_title">Recherche &amp; entités</h1>
       <p class="intro" data-i18n="recherche_intro">Retrouvez une décision à partir de ce que vous savez, et voyez ce que le tribunal a ordonné. Les noms des personnes, les adresses et le plus souvent les sociétés sont masqués.</p>
-      <div class="section-notice info" data-i18n="recherche_anonymized_notice"><strong>Données anonymisées, issues de l'open data judiciaire</strong> (data.public.lu). Aucune donnée personnelle non anonymisée n'est affichée ici — pour lever partiellement l'anonymat sur une base légale documentée, utilisez « Identifier la personne concernée » dans le lecteur.</div>
+      <div class="section-notice info" data-i18n="recherche_anonymized_notice">Décisions anonymisées, issues de l'open data judiciaire (data.public.lu).</div>
 
       <div class="controlbar u24">
         <div class="searchbar">
@@ -1579,7 +1579,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
 
       <!-- Déposer les convocations : dépôt volontaire par le journaliste, cœur du workflow de cette page -->
       <div class="u24" id="agendapanel-deposit">
-        <div class="section-notice info" data-i18n="convoc_upload_notice">Dépôt volontaire : téléchargez vous-même le PDF de convocation depuis les liens ci-dessus (onglet Calendrier), puis déposez-le ici. Vous pouvez déposer plusieurs PDF et/ou des ZIP les contenant en une fois. Les numéros d'affaire, matières et avocats sont extraits automatiquement et partagés avec toute la rédaction (onglet « Affaires en cours »).</div>
+        <div class="section-notice info" data-i18n="convoc_upload_notice">Déposez les PDF ou ZIP téléchargés depuis l'onglet Calendrier. Le contenu extrait est partagé avec la rédaction.</div>
         <div class="upload-zone" id="convoc-drop-zone" tabindex="0" role="button" aria-label="Déposer un PDF de convocation">
           <input type="file" id="convoc-file-input" accept="application/pdf,.zip" multiple style="display:none;">
           <p data-i18n="convoc_drop_cta">Glissez-déposez un ou plusieurs PDF de convocation ici (ou un ZIP les contenant), ou cliquez pour parcourir</p>
@@ -1988,7 +1988,7 @@ const TRANSLATIONS = {
     recherche_eyebrow: "Moteur de recherche plein texte",
     recherche_title: "Recherche & entités",
     recherche_intro: "Retrouvez une décision à partir de ce que vous savez, et voyez ce que le tribunal a ordonné. Les noms des personnes, les adresses et le plus souvent les sociétés sont masqués.",
-    recherche_anonymized_notice: "<strong>Données anonymisées, issues de l'open data judiciaire</strong> (data.public.lu). Aucune donnée personnelle non anonymisée n'est affichée ici — pour lever partiellement l'anonymat sur une base légale documentée, utilisez « Identifier la personne concernée » dans le lecteur.",
+    recherche_anonymized_notice: "Décisions anonymisées, issues de l'open data judiciaire (data.public.lu).",
     search_label: "Rechercher dans les décisions",
     search_placeholder: "Rechercher un mot-clé, une société, une référence…",
     filter_jur_label: "Juridiction",
@@ -2088,7 +2088,7 @@ const TRANSLATIONS = {
     agenda_tab_cal: "Calendrier",
     agenda_tab_deposit: "Déposer les convocations",
     agenda_tab_past: "Audiences passées",
-    convoc_upload_notice: "Dépôt volontaire : téléchargez vous-même le PDF de convocation depuis les liens ci-dessus (onglet Calendrier), puis déposez-le ici. Vous pouvez déposer plusieurs PDF et/ou des ZIP les contenant en une fois. Les numéros d'affaire, matières et avocats sont extraits automatiquement et partagés avec toute la rédaction (onglet « Affaires en cours »).",
+    convoc_upload_notice: "Déposez les PDF ou ZIP téléchargés depuis l'onglet Calendrier. Le contenu extrait est partagé avec la rédaction.",
     convoc_drop_cta: "Glissez-déposez un ou plusieurs PDF de convocation ici (ou un ZIP les contenant), ou cliquez pour parcourir",
     convoc_files_empty: "Les fichiers déposés apparaîtront ici.",
     convoc_reader_placeholder: "Sélectionnez un fichier déposé pour le consulter.",
@@ -2256,7 +2256,7 @@ const TRANSLATIONS = {
     recherche_eyebrow: "Volltextsuchmaschine",
     recherche_title: "Suche & Entitäten",
     recherche_intro: "Finden Sie eine Entscheidung anhand dessen, was Sie wissen, und sehen Sie, was das Gericht angeordnet hat. Namen von Personen, Adressen und meist auch Gesellschaften sind unkenntlich gemacht.",
-    recherche_anonymized_notice: "<strong>Anonymisierte Daten aus dem offenen Justizdatensatz</strong> (data.public.lu). Es werden hier keine nicht-anonymisierten personenbezogenen Daten angezeigt — um die Anonymität auf einer dokumentierten Rechtsgrundlage teilweise aufzuheben, nutzen Sie im Lesemodus „Beteiligte Person identifizieren“.",
+    recherche_anonymized_notice: "Anonymisierte Entscheidungen aus dem offenen Justizdatensatz (data.public.lu).",
     search_label: "In Entscheidungen suchen",
     search_placeholder: "Stichwort, Gesellschaft, Referenz suchen…",
     filter_jur_label: "Gericht",
@@ -2356,7 +2356,7 @@ const TRANSLATIONS = {
     agenda_tab_cal: "Kalender",
     agenda_tab_deposit: "Ladungen hochladen",
     agenda_tab_past: "Vergangene Sitzungen",
-    convoc_upload_notice: "Freiwilliger Upload: Laden Sie die Ladungs-PDF selbst über die obigen Links (Tab Kalender) herunter und legen Sie sie hier ab. Sie können mehrere PDFs und/oder ZIP-Archive damit auf einmal ablegen. Aktenzeichen, Sachgebiete und Anwälte werden automatisch extrahiert und mit der gesamten Redaktion geteilt (Tab „Laufende Verfahren\").",
+    convoc_upload_notice: "Legen Sie die im Tab Kalender heruntergeladenen PDF oder ZIP ab. Der extrahierte Inhalt wird mit der Redaktion geteilt.",
     convoc_drop_cta: "Ein oder mehrere Ladungs-PDFs hier ablegen (oder ein ZIP damit) oder klicken, um zu durchsuchen",
     convoc_files_empty: "Die abgelegten Dateien erscheinen hier.",
     convoc_reader_placeholder: "Wählen Sie eine abgelegte Datei aus, um sie anzusehen.",
@@ -4765,13 +4765,13 @@ let _convocDetailBlobUrl = null;
 
 /* Feuilles d'audience / relevés pénaux (noms de personnes poursuivies) : le contenu ANALYSÉ
    (jamais le PDF) est partagé avec la rédaction dans la table Supabase `feuilles_penales`
-   (feuilles-penales-schema.sql : comptes @reporter.lu, rétention 6 mois, purge par
+   (feuilles-penales-schema.sql : comptes @reporter.lu, rétention 1 an, purge par
    keepalive.yml). Une copie locale (IndexedDB, avec le PDF) sert de cache et garde le PDF de
    ceux qui l'ont déposé. Si la table n'existe pas ou est injoignable, les feuilles restent
    locales et le message de dépôt le dit. Masquées à la déconnexion. À réexaminer lors de la
    bascule du module vers le NAS. */
 const FEUILLES_DB = 'veille-feuilles', FEUILLES_STORE = 'feuilles', WW_STORE = 'ww-index';
-const FEUILLES_RETENTION_MS = 183 * 86400000;
+const FEUILLES_RETENTION_MS = 366 * 86400000;
 function _feuillesDb(){
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(FEUILLES_DB, 2);
@@ -5273,7 +5273,7 @@ function openConvocFileDetail(idx){
           ${isDE?'Notiz hinzufügen':'Ajouter une note'}
         </button>
       </div>
-      ${entry.kind==='feuille' ? `<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">${isDE?'Mit der Redaktion geteilt (6 Monate Aufbewahrung)':'Partagé avec la rédaction (conservé 6 mois)'}${entry.remote?` · ${isDE?'PDF nicht gespeichert, nur der analysierte Inhalt wird geteilt — hochgeladen von':'PDF non conservé, seul le contenu analysé est partagé — déposé par'} ${escHtml(entry.uploadedBy||'—')}`:''}</div>${_wwState==='unavailable'?`<p class="ww-note">${isDE?'whoswho-Abgleich nicht verfügbar (Namensindex nicht geladen).':'Recoupement whoswho indisponible (index de noms non chargé).'}</p>`:_wwState==='loading'?`<p class="ww-note">${isDE?'whoswho-Abgleich wird geladen…':'Recoupement whoswho en cours de chargement…'}</p>`:''}<div style="margin-bottom:12px;">${feuilleRows}</div>` : entry.parsed.length ? `<div style="margin-bottom:12px;">${affaireRows}</div>` : ''}
+      ${entry.kind==='feuille' ? `<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">${isDE?'Mit der Redaktion geteilt (1 Jahr Aufbewahrung)':'Partagé avec la rédaction (conservé 1 an)'}${entry.remote?` · ${isDE?'PDF nicht gespeichert, nur der analysierte Inhalt wird geteilt — hochgeladen von':'PDF non conservé, seul le contenu analysé est partagé — déposé par'} ${escHtml(entry.uploadedBy||'—')}`:''}</div>${_wwState==='unavailable'?`<p class="ww-note">${isDE?'whoswho-Abgleich nicht verfügbar (Namensindex nicht geladen).':'Recoupement whoswho indisponible (index de noms non chargé).'}</p>`:_wwState==='loading'?`<p class="ww-note">${isDE?'whoswho-Abgleich wird geladen…':'Recoupement whoswho en cours de chargement…'}</p>`:''}<div style="margin-bottom:12px;">${feuilleRows}</div>` : entry.parsed.length ? `<div style="margin-bottom:12px;">${affaireRows}</div>` : ''}
     </div>
     ${blobUrl ? `<iframe id="convoc-detail-iframe" class="viewer-iframe" style="height:60vh;" title="${escHtml(entry.name)}" src="${blobUrl}"></iframe>` : ''}`;
 }
@@ -5583,7 +5583,7 @@ async function handleConvocUpload(fileOrFiles){
     ? `${feuilleCount} ${isDE?'Angeklagte aus Sitzungsblättern gelesen':'prévenus lus dans des feuilles d\'audience'}`
       + (shareErr
         ? ` — ⚠ ${isDE?'nicht geteilt, nur auf diesem Gerät':'non partagés, gardés sur cet appareil seulement'} (${shareErr})`
-        : ` — ${isDE?'mit der Redaktion geteilt (6 Monate)':'partagés avec la rédaction (6 mois)'}`)
+        : ` — ${isDE?'mit der Redaktion geteilt (1 Jahr)':'partagés avec la rédaction (1 an)'}`)
     : '';
   if(!allParsed.length && feuilleCount){
     statusEl.textContent = '✓ ' + feuilleMsg;
@@ -6947,8 +6947,8 @@ function _ragRenderBody(){
   }
 
   const expiryTxt = isDE
-    ? `Standardmäßig wird jede unbestätigte Spur nach <strong>${RAPPR_RETENTION_MOIS} Monaten automatisch gelöscht</strong>. Markieren Sie eine Spur als "bestätigt", um sie gemäß Ihren üblichen redaktionellen Archivierungsregeln aufzubewahren.`
-    : `Par défaut, toute piste non confirmée est <strong>supprimée automatiquement au bout de ${RAPPR_RETENTION_MOIS} mois</strong>. Marquez une piste "confirmée" pour la conserver selon vos règles d'archivage rédactionnel habituelles.`;
+    ? `Unbestätigte Spuren werden nach ${RAPPR_RETENTION_MOIS} Monaten gelöscht.`
+    : `Une piste non confirmée est supprimée après ${RAPPR_RETENTION_MOIS} mois.`;
   const introTxt = isDE
     ? `Suchen Sie zuerst in whoswho-lu (internes Redaktionsverzeichnis) — es deckt bereits diese ${RAPPR_PROFESSIONS.length} reglementierten Berufe ab. Kein Treffer? Öffnen Sie das offizielle Register der Kammer. Tragen Sie anschließend das Ergebnis unten ein — der Vorgang wird mit Ihrer Kennung protokolliert und mit der gesamten Redaktion geteilt.`
     : `Recherchez d'abord dans whoswho-lu (répertoire interne de la rédaction) — il couvre déjà ces ${RAPPR_PROFESSIONS.length} professions réglementées. Aucun résultat ? Ouvrez le registre officiel de l'ordre. Consignez ensuite le résultat ci-dessous — l'action est journalisée avec votre identifiant et partagée avec toute la rédaction.`;
