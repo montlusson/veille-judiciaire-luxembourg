@@ -84,6 +84,7 @@ from lib.supabase_client import get_supabase_credentials
 import notify_dossiers
 
 META_KEY = "signal_last_notified"
+AGE_MAX_JOURS = 90      # une décision plus ancienne n'est pas une nouveauté (comme nouveautes.js : changer les deux)
 MAX_LINES = 8          # juridictions listées ; les suivantes sont regroupées
 PAGE = 1000            # plafond PostgREST par requête
 TIMEOUT = 30
@@ -118,7 +119,7 @@ def fetch_new(url: str, key: str, since: str) -> list[dict]:
         r = requests.get(
             f"{url}/rest/v1/decisions",
             headers={**_headers(key), "Range-Unit": "items", "Range": f"{start}-{start + PAGE - 1}"},
-            params={"select": "created_at,jur,ref", "created_at": f"gt.{since}", "order": "created_at.asc,id.asc"},
+            params={"select": "created_at,jur,ref,date", "created_at": f"gt.{since}", "order": "created_at.asc,id.asc"},
             timeout=TIMEOUT)
         r.raise_for_status()
         rows = r.json()
@@ -126,6 +127,19 @@ def fetch_new(url: str, key: str, since: str) -> list[dict]:
         if len(rows) < PAGE:
             return out
         start += PAGE
+
+
+def est_recente(date: str | None, now: datetime | None = None) -> bool:
+    """Décision jugée il y a au plus AGE_MAX_JOURS jours. Sans date AAAA-MM-JJ lisible : non.
+    Un rattrapage d'archives arrive en masse dans la base sans être une nouveauté."""
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", str(date or ""))
+    if not m:
+        return False
+    try:
+        jugee = datetime(int(m[1]), int(m[2]), int(m[3]), tzinfo=timezone.utc)
+    except ValueError:
+        return False
+    return (now or datetime.now(timezone.utc)) - jugee <= timedelta(days=AGE_MAX_JOURS)
 
 
 def parse_ts(value: str) -> datetime:
@@ -219,6 +233,20 @@ def main(argv: list[str]) -> int:
     if waiting and not dry:
         log(f"{len(rows)} décision(s) arrivée(s), la dernière il y a {max(0, int(idle.total_seconds() // 60))} min : "
             "on attend la fin du run avant d'envoyer")
+        return 0
+
+    toutes = rows
+    rows = [r for r in toutes if est_recente(r.get("date"))]
+    if len(rows) < len(toutes):
+        log(f"{len(toutes) - len(rows)} décision(s) ancienne(s) (rattrapage d'archives) ignorée(s) : pas une nouveauté")
+    if not rows:
+        log("Aucune décision récente à signaler")
+        if not dry:
+            try:
+                write_last(url, key, newest)
+            except requests.RequestException as e:
+                log(f"Date de référence non enregistrée ({e.__class__.__name__}) : les archives seront revues au prochain run")
+                return 1
         return 0
 
     try:

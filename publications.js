@@ -2,9 +2,10 @@
    Rubrique « ce qui vient d'être publié » : décisions arrivées dans la base ces 7 ou 30
    derniers jours, regroupées par juridiction, sans mot-clé à saisir.
 
-   Date retenue : `created_at` (date d'arrivée de la décision dans Supabase, donc de sa
-   détection par l'extraction), PAS la date du jugement — une décision de septembre
-   publiée en novembre est une nouveauté de novembre.
+   Une décision est une nouveauté si elle est arrivée dans la base (`created_at`) dans la
+   fenêtre ET si elle est elle-même récente (date du jugement, voir nouveautes.js) : une
+   décision de septembre publiée en novembre reste une nouveauté, un rattrapage d'archives
+   de 2024 n'en est pas une. Tri : date de la décision d'abord, puis date d'arrivée.
 
    Dépend des globaux du module principal : DECISIONS, currentLang, $, $all, escHtml,
    showScreen, openReader, refreshDecisions. Chargé après le script principal.
@@ -117,7 +118,9 @@
   /* Décisions réelles (hors démonstration) ayant une date d'arrivée exploitable. */
   function dated(){
     if(typeof DECISIONS === 'undefined' || !Array.isArray(DECISIONS)) return [];
-    return DECISIONS.filter(function(d){ return d && !d._demo && ts(d) !== null; });
+    return DECISIONS.filter(function(d){
+      return d && !d._demo && ts(d) !== null && (typeof Nouveautes === 'undefined' || Nouveautes.estRecente(d));
+    });
   }
 
   function readSeen(){
@@ -236,7 +239,7 @@
     var now = Date.now();
     var seen = readSeen();
     var recent = all.filter(function(d){ return ts(d) >= now - _days * DAY; });
-    recent.sort(function(a, b){ return ts(b) - ts(a); });
+    recent.sort(function(a, b){ return String(b.date || '').localeCompare(String(a.date || '')) || ts(b) - ts(a); });
 
     /* Étiquettes de connexion de chaque publication récente */
     var known = knownNames();

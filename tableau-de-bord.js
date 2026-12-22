@@ -30,6 +30,8 @@
     return isNaN(d) ? String(v || '') : d.toLocaleDateString(de() ? 'de-LU' : 'fr-LU', { day: 'numeric', month: 'long' });
   }
   function reelles(){ return DECISIONS.filter(function(d){ return !d._demo; }); }
+  /* Une nouveauté est aussi récente par sa propre date (nouveautes.js) : pas de rattrapage d'archives. */
+  function recente(d){ return typeof Nouveautes === 'undefined' || Nouveautes.estRecente(d); }
   /* Arrivées de l'extraction automatique : les collages administratifs ne disent rien de sa fraîcheur. */
   function derniereArrivee(){
     return reelles().reduce(function(max, d){ return !d._admin && d.created_at > max ? d.created_at : max; }, '');
@@ -95,7 +97,7 @@
 
   function publications(liste){
     var rows = liste.slice().sort(function(a, b){
-      return String(b.created_at || '').localeCompare(String(a.created_at || '')) || String(b.date || '').localeCompare(String(a.date || ''));
+      return String(b.date || '').localeCompare(String(a.date || '')) || String(b.created_at || '').localeCompare(String(a.created_at || ''));
     }).slice(0, 3).map(function(d){
       var societe = d.entities && d.entities.societes && d.entities.societes[0];
       return ligne(societe ? societe + ' · ' + d.ref : d.ref, d.jur + ' · ' + jour(d.date), null, ouvrir(d.id));
@@ -129,7 +131,7 @@
     var depuis = new Date(Date.now() - 7 * 86400000).toISOString();
     var rows = ALERTS.slice(0, 3).map(function(a){
       var ids = new Set(radarMatchingIds(a.kw));
-      var neuves = liste.filter(function(d){ return ids.has(String(d.id)) && d.created_at >= depuis; }).length;
+      var neuves = liste.filter(function(d){ return ids.has(String(d.id)) && d.created_at >= depuis && recente(d); }).length;
       return ligne(a.kw.split('|')[0], ids.size + L(' décision(s) au total', ' Entscheidung(en) insgesamt'),
         neuves ? { texte: neuves + L('\u00a0nouvelle(s)', '\u00a0neu'), fort: true } : { texte: L('rien depuis 7\u00a0jours', 'nichts seit 7\u00a0Tagen') },
         function(){ saisie.value = a.kw.split('|')[0]; barre.requestSubmit(); });
@@ -154,7 +156,7 @@
   function decisionsPourDossiers(liste){
     if(typeof Dossiers === 'undefined' || typeof AFFAIRES_DATA === 'undefined' || !AFFAIRES_DATA.length) return [];
     var depuis = new Date(Date.now() - 14 * 86400000).toISOString();
-    var recentes = liste.filter(function(d){ return !d._admin && d.created_at >= depuis; });
+    var recentes = liste.filter(function(d){ return !d._admin && d.created_at >= depuis && recente(d); });
     return Dossiers.construire({ decisions: recentes, affaires: AFFAIRES_DATA }, recentes, [])
       .filter(function(x){ return x.decisions.length; });
   }

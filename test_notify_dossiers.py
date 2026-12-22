@@ -40,5 +40,17 @@ class LienParNumero(unittest.TestCase):
         self.assertIn("• 4 autres", "\n".join(nd.lignes_message(beaucoup)))
 
 
+class Fraicheur(unittest.TestCase):
+    def test_recente_ou_non(self):
+        from datetime import datetime, timezone
+        import notify_signal as ns
+        now = datetime(2026, 12, 22, tzinfo=timezone.utc)
+        self.assertTrue(ns.est_recente("2026-12-20", now))
+        self.assertTrue(ns.est_recente("2026-09-30", now))      # septembre publié en décembre
+        self.assertFalse(ns.est_recente("2024-05-14", now))     # archive : jamais nouvelle
+        self.assertFalse(ns.est_recente("", now))
+        self.assertFalse(ns.est_recente("2026-02-31", now))     # date impossible
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1878,6 +1878,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"
         integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <script src="notes-partagees.js?v=20261221e"></script>
+<script src="nouveautes.js?v=20261222a"></script>
 <script>
 'use strict';
 
@@ -3770,7 +3771,8 @@ function radarCompute(){
     const seen  = new Set(a.seen);
     const ftsSet = _radarFts[a.kw];
     const allIds = ftsSet ? [...new Set([...ids, ...[...ftsSet].filter(id => byId.has(id))])] : ids;
-    const fresh = allIds.filter(id => !seen.has(id));
+    /* Nouvelle = jamais vue ET récente : un rattrapage d'archives ne notifie pas (nouveautes.js). */
+    const fresh = allIds.filter(id => !seen.has(id) && (typeof Nouveautes === 'undefined' || Nouveautes.estRecente(byId.get(id))));
     const due   = Date.now() - (a.ack || 0) >= (RADAR_FREQ_MS[a.freq] ?? 0);
     if(fresh.length && due) fresh.forEach(id => _radarPending.push({ alert:a, dec:byId.get(id) }));
   });
@@ -4614,7 +4616,9 @@ async function loadDecisionsJSON(forceRefresh = false){
       } catch(e) { /* IDB inaccessible → on reste sur "pas de comparaison" */ }
     }
     const newDecisions = data.decisions.filter(d => !existingIds.has(d.id));
-    const newCount = newDecisions.length;
+    /* Seules les décisions récentes comptent comme « nouvelles » ; les archives ajoutées sont comptées à part. */
+    const newCount = typeof Nouveautes === 'undefined' ? newDecisions.length : newDecisions.filter(d => Nouveautes.estRecente(d)).length;
+    const oldAdded = newDecisions.length - newCount;
 
     const newIds = new Set(data.decisions.map(d => d.id));
     DECISIONS.forEach(d => { if(!d._demo && !newIds.has(d.id)) d.archived = true; });
@@ -4634,6 +4638,8 @@ async function loadDecisionsJSON(forceRefresh = false){
     const fmt = fetchedGenerated ? new Date(fetchedGenerated).toLocaleDateString('fr-LU',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
     if(newCount > 0){
       showBanner(`↑ ${newCount} nouvelle${newCount>1?'s':''} décision${newCount>1?'s':''} · Mis à jour ${fmt}`, '#1A7F3C', '#fff');
+    } else if(oldAdded > 0){
+      showBanner(`✓ Synchronisé ${fmt} · ${oldAdded} décision${oldAdded>1?'s':''} plus ancienne${oldAdded>1?'s':''} ajoutée${oldAdded>1?'s':''} (pas de nouveauté)`, 'var(--card-border)', 'var(--text-faint)');
     } else {
       showBanner(`✓ Synchronisé ${fmt} · Index identique`, 'var(--card-border)', 'var(--text-faint)');
     }
