@@ -4072,7 +4072,7 @@ let agendaActiveJur = '';
 function populateAgendaFilters(){
   const container = $('#agenda-chips');
   if(!container) return;
-  const jurs = [...new Set(AUDIENCES.map(e => e.juridiction))].sort();
+  const jurs = [...new Set(AUDIENCES.concat(_audiencesDeposees()).map(e => e.juridiction))].sort();
   const allLabel = t('agenda_filter_all');
   container.innerHTML = `<button class="agenda-chip${agendaActiveJur === '' ? ' active' : ''}" onclick="setAgendaJur('')">${allLabel}</button>`
     + jurs.map(j => `<button class="agenda-chip${agendaActiveJur === j ? ' active' : ''}" onclick="${escHtml(`setAgendaJur(${JSON.stringify(String(j))})`)}">${escHtml(j)}</button>`).join('');
@@ -4121,7 +4121,8 @@ function renderAgenda(){
 
   const todayStr = new Date().toISOString().slice(0,10);
 
-  const filtered = AUDIENCES.filter(e => {
+  const tous = AUDIENCES.concat(_audiencesDeposees());
+  const filtered = tous.filter(e => {
     if(jur && e.juridiction !== jur) return false;
     const d = new Date(e.date);
     return d >= monday && d <= sunday;
@@ -4132,7 +4133,7 @@ function renderAgenda(){
 
   if(!filtered.length){
     el.innerHTML = '<div class="empty-state" style="padding:40px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);">'+
-      '<p>' + t('agenda_empty') + '</p></div>';
+      '<p>' + t('agenda_empty') + '</p>' + _agendaExplication(tous) + '</div>';
     return;
   }
 
@@ -4175,6 +4176,20 @@ function renderAgenda(){
       <div class="agenda-day-card-jurs">${jurs.map(j=>`<span class="agenda-day-card-jur-badge">${escHtml(j)}</span>`).join('')}</div>
     </button>`;
   }).join('') + '</div>';
+}
+
+/* Calendrier vide : dire pourquoi, et où sont les audiences connues les plus proches. */
+function _agendaExplication(tous){
+  if(AUDIENCES.length) return '';
+  const de = currentLang === 'de', today = new Date().toISOString().slice(0,10);
+  const dates = tous.map(e => e.date).sort();
+  const suivante = dates.find(d => d >= today), derniere = dates.filter(d => d < today).pop();
+  const jour = d => new Date(d + 'T00:00:00').toLocaleDateString(de ? 'de-LU' : 'fr-LU', { day:'numeric', month:'long', year:'numeric' });
+  return '<p class="ww-card-sub">' + (de
+      ? 'Der automatische Kalender ist nicht verfügbar: Die Quellseiten auf justice.public.lu antworten nicht mehr. Angezeigt werden nur Sitzungen aus hinterlegten Dokumenten.'
+      : 'Le calendrier automatique est indisponible : les pages sources de justice.public.lu ne répondent plus. Seules les audiences des documents déposés s\'affichent.')
+    + (suivante ? ' ' + (de ? 'Nächste hinterlegte Sitzung: ' : 'Prochaine audience déposée : ') + jour(suivante) + '.'
+      : derniere ? ' ' + (de ? 'Keine kommende. Letzte: ' : 'Aucune à venir. La dernière : ') + jour(derniere) + '.' : '') + '</p>';
 }
 
 function openAgendaDay(dateStr){
@@ -4264,6 +4279,8 @@ function switchAgendaTab(tab){
     if(btn){ btn.classList.toggle('active', t === tab); btn.setAttribute('aria-selected', t === tab ? 'true' : 'false'); }
     if(panel){ panel.style.display = t === tab ? 'block' : 'none'; }
   });
+  /* Les dépôts arrivent après le premier rendu du calendrier. */
+  if(tab === 'cal'){ populateAgendaFilters(); renderAgenda(); }
 }
 
 /* ── Audiences passées : dérivées des convocations déposées volontairement
@@ -4982,7 +4999,7 @@ function _wwPills(nom){
     const label = [f.cat, f.headline].filter(Boolean).join(' — ');
     const title = (exact ? 'Fiche whoswho-lu : ' : 'Fiche whoswho-lu (prénom proche, homonymie possible) : ') + f.first + ' ' + f.last + (label ? ' — ' + label : '');
     const href = `${WHOSWHOLU_URL}/#personne=${encodeURIComponent(f.id)}`;
-    return `<a class="ww-pill${exact ? '' : ' is-probable'}" href="${escHtml(href)}" title="${escHtml(title)}">${WHOSWHO_ICON} ${escHtml(f.cat || 'whoswho')}</a>`;
+    return `<a class="ww-pill${exact ? '' : ' is-probable'}" href="${escHtml(href)}" title="${escHtml(title)}">${WHOSWHO_ICON} ${currentLang === 'de' ? 'Karte' : 'Fiche'}${f.cat ? ' · ' + escHtml(f.cat) : ''}</a>`;
   }).join('');
 }
 function _wwEntryMatchCount(entry){
@@ -5071,7 +5088,8 @@ function renderWhoswhoCard(){
   if(!el) return;
   const isDE = currentLang === 'de';
   const feuilles = depositedConvocFiles.filter(e => e.kind === 'feuille');
-  const title = `<div class="ww-card-title">${isDE ? 'Abgleich mit dem whoswho-Verzeichnis' : 'Recoupement avec l\'annuaire whoswho'}</div>`;
+  const title = `<div class="ww-card-title">${isDE ? 'Abgleich mit dem whoswho-Verzeichnis' : 'Recoupement avec l\'annuaire whoswho'}</div>
+    <div class="ww-card-sub">${isDE ? 'whoswho ist das von der Redaktion geführte Personenverzeichnis. Eine „Karte“ fasst zusammen, wer eine Person ist.' : 'whoswho est l\'annuaire des personnalités tenu par la rédaction. Une « fiche » résume qui est une personne.'}</div>`;
   const card = (cls, body, actions = '') => { el.innerHTML = `<div class="ww-card ${cls}"><div>${title}${body}</div>${actions ? `<div class="ww-card-actions">${actions}</div>` : ''}</div>`; };
   if(!feuilles.length){
     return card('', `<div class="ww-card-sub" style="font-size:13.5px;">${isDE
@@ -5101,7 +5119,7 @@ function renderWhoswhoCard(){
   card('has-hits', `<div class="ww-card-main">${groups.length} ${isDE ? 'whoswho-Profile betroffen' : (groups.length > 1 ? 'fiches de l\'annuaire concernées' : 'fiche de l\'annuaire concernée')}</div>
       <div class="ww-card-sub">${nStrong} ${isDE ? 'mit gleichem Vornamen' : 'avec le même prénom'}${nWeak ? ` · ${nWeak} ${isDE ? 'mit abweichendem Vornamen' : 'avec un prénom différent'}` : ''} — ${isDE ? 'in' : 'dans'} ${nFiles} ${isDE ? 'Blättern' : 'feuille' + (nFiles > 1 ? 's' : '')}.${sync ? `<br>${sync}` : ''}</div>`,
     `<button type="button" class="ww-btn" onclick="openWhoswhoSummary()">${isDE ? 'Übereinstimmungen ansehen' : 'Voir les correspondances'}</button>
-     <a class="ww-btn secondary" href="${escHtml(WHOSWHOLU_URL + '/?cat=Justice&sub=__veille_a_verifier__')}" target="_blank" rel="noopener">${isDE ? 'In whoswho öffnen' : 'Ouvrir dans whoswho'}</a>`);
+     <a class="ww-btn secondary" href="${escHtml(WHOSWHOLU_URL + '/?cat=Justice&sub=__veille_a_verifier__')}" target="_blank" rel="noopener">${isDE ? 'In whoswho bestätigen oder verwerfen' : 'Confirmer ou écarter dans whoswho'} ↗</a>`);
 }
 
 function openWhoswhoSummary(){
@@ -5117,15 +5135,14 @@ function openWhoswhoSummary(){
     const sheetNames = [...new Set(g.occ.map(o => o.nom))];
     const compare = `${isDE ? 'Im Blatt' : 'Dans la feuille'} : <strong>${escHtml(sheetNames.join(' · '))}</strong>${g.exact ? '' : ` — ${isDE ? 'im Verzeichnis' : 'dans l\'annuaire'} : <strong>${escHtml(name)}</strong>`}`;
     const occ = o => `<li>${escHtml([_wwFmtDate(o.date, isDE), o.heure, o.salle, o.chambre].filter(Boolean).join(' · '))}${o.preventions ? ` — ${escHtml(o.preventions.slice(0, 120))}` : ''}${o.jugement ? ` · ${escHtml(o.jugement)}` : ''}
-      <button type="button" class="ww-link" onclick="openConvocFileDetail(${o.idx})">${isDE ? 'Blatt ansehen' : 'Voir la feuille'}</button></li>`;
+      <button type="button" class="ww-link" data-ww-voir="${o.idx}" data-nom="${escHtml(o.nom)}" data-date="${escHtml(o.date || '')}">${isDE ? 'Blatt ansehen' : 'Voir la feuille'}</button></li>`;
     const first = g.occ.slice(0, 3), rest = g.occ.slice(3);
     return `<article class="ww-person">
-      <div class="ww-person-head"><h3>${escHtml(name)}</h3><a class="ww-pill${g.exact ? '' : ' is-probable'}" style="margin-left:0;" href="${escHtml(_wwFicheUrl(f.id))}" target="_blank" rel="noopener">${WHOSWHO_ICON} ${escHtml(f.cat || 'whoswho')}</a>
+      <div class="ww-person-head"><h3>${escHtml(name)}</h3><a class="ww-pill${g.exact ? '' : ' is-probable'}" style="margin-left:0;" href="${escHtml(_wwFicheUrl(f.id))}">${WHOSWHO_ICON} ${isDE ? 'Karte ansehen' : 'Voir la fiche'}${f.cat ? ' · ' + escHtml(f.cat) : ''}</a>
         ${f.headline ? `<span class="ww-headline">${escHtml(f.headline)}</span>` : ''}</div>
       <p class="ww-compare">${compare}</p>
       <ul class="ww-occ">${first.map(occ).join('')}</ul>
       ${rest.length ? `<details><summary>+ ${rest.length} ${isDE ? 'weitere' : 'autre' + (rest.length > 1 ? 's' : '')}</summary><ul class="ww-occ">${rest.map(occ).join('')}</ul></details>` : ''}
-      <a class="ww-btn secondary" href="${escHtml(_wwFicheUrl(f.id))}" target="_blank" rel="noopener">${isDE ? 'Profil in whoswho prüfen' : 'Vérifier la fiche dans whoswho'} ↗</a>
     </article>`;
   };
   const sec = (label, list) => list.length ? `<div class="ww-section">${label} (${list.length})</div>${list.map(person).join('')}` : '';
@@ -5188,7 +5205,7 @@ function openConvocFileDetail(idx){
   const feuilleRows = entry.kind === 'feuille' ? entry.feuille.audiences.map(au => {
     const d = au.dateAudience ? new Date(au.dateAudience+'T00:00:00').toLocaleDateString(isDE?'de-DE':'fr-FR', { weekday:'long', day:'numeric', month:'long' }) : '';
     return `<div style="font-size:12px;font-weight:700;margin:10px 0 4px;">${escHtml([d, au.heure, au.salle?(isDE?'Saal ':'Salle ')+au.salle:'', au.chambre].filter(Boolean).join(' · '))}</div>`
-      + au.prevenus.map(p => `<div class="watchlist-item" data-prevenu="${escHtml(p.nom)}"><div>
+      + au.prevenus.map(p => `<div class="watchlist-item" data-prevenu="${escHtml(p.nom)}" data-date="${escHtml(au.dateAudience || entry.dateAudience || '')}"><div>
         <span style="font-weight:700;font-size:13px;">${escHtml(p.nom)}</span> ${_wwPills(p.nom)}${p.heure?`<span style="font-size:12px;color:var(--text-muted);margin-left:10px;">${escHtml(p.heure)}</span>`:''}
         <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escHtml(p.preventions)}</div>
         ${p.jugement?`<div style="font-size:12px;color:var(--text-faint);margin-top:2px;">${escHtml(p.jugement)}</div>`:''}
@@ -7485,14 +7502,15 @@ initAuth();
 <script src="radar-themes.js?v=20261221e"></script>
 <script src="decision-focus.js?v=20261221e"></script>
 <script src="publications.js?v=20261221e"></script>
-<script src="fiche-popup.js?v=20261222j"></script>
+<script src="agenda-depots.js?v=20261222k"></script>
+<script src="fiche-popup.js?v=20261222p"></script>
 <script src="onglet-whoswho.js?v=20261222j"></script>
-<script src="arrivee-nom.js?v=20261222e"></script>
+<script src="arrivee-nom.js?v=20261222k"></script>
 <script src="recherche-issue.js?v=20261221e"></script>
 <script src="dossiers.js?v=20261222c"></script>
 <script src="recherche-transversale.js?v=20261222j"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
-<script src="tableau-de-bord.js?v=20261222i"></script>
+<script src="tableau-de-bord.js?v=20261222r"></script>
 <script src="traduction-de.js?v=20261221e"></script>
 <script>
 (function(){

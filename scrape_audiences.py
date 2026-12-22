@@ -87,6 +87,11 @@ def main() -> None:
         # Ne pas remplacer les audiences en ligne par une collecte incomplète.
         sys.exit(2)
 
+    if not events:
+        # Pages introuvables ou remaniées : garder les dernières audiences en ligne et alerter.
+        log("✗ Aucune audience trouvée : données en ligne conservées, collecte à vérifier.")
+        sys.exit(2)
+
     events.sort(key=lambda e: (e["date"], e["horaire"]))
 
     # ── Détection de nouvelles entrées ──────────────────────

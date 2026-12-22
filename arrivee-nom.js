@@ -22,7 +22,15 @@
     return b;
   }
 
-  window.ouvrirPrevenu = function(entry, nom){
+  /* Depuis les correspondances whoswho : même arrivée sur le nom, à la bonne date. */
+  document.addEventListener('click', function(ev){
+    var b = ev.target.closest && ev.target.closest('[data-ww-voir]');
+    if(!b) return;
+    window.ouvrirPrevenu(depositedConvocFiles[Number(b.dataset.wwVoir)], b.dataset.nom,
+      { date: b.dataset.date, texte: L('← Retour aux correspondances', '← Zurück zu den Treffern'), action: openWhoswhoSummary });
+  });
+
+  window.ouvrirPrevenu = function(entry, nom, depuis){
     var idx = depositedConvocFiles.indexOf(entry);
     if(idx < 0) return;
     showScreen('agenda');
@@ -47,8 +55,10 @@
     barre.append(titre);
     if(lignes.length > 1) barre.append(bouton(L('‹ Précédent', '‹ Zurück'), function(){ aller(rang - 1); }),
       bouton(L('Suivant ›', 'Weiter ›'), function(){ aller(rang + 1); }));
-    barre.append(bouton(L('← Retour à la recherche', '← Zurück zur Suche'), function(){ showScreen('recherche'); }));
+    barre.append(depuis ? bouton(depuis.texte, depuis.action)
+      : bouton(L('← Retour à la recherche', '← Zurück zur Suche'), function(){ showScreen('recherche'); }));
     zone.prepend(barre);
-    aller(0);
+    var voulu = depuis ? lignes.findIndex(function(l){ return l.dataset.date === depuis.date; }) : 0;
+    aller(Math.max(voulu, 0));
   };
 })();

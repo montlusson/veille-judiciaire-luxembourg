@@ -53,7 +53,19 @@
     + '.tb-ligne small{display:block;color:var(--text-muted)}.tb-n{color:var(--accent-red);font-weight:700;white-space:nowrap}'
     + '.tb-pied{margin-top:auto;padding-top:12px;border-top:1px solid var(--row-sep)}.tb-vide{margin:6px 0 14px;text-wrap:pretty}'
     + '.tb-aide{font-size:13px;color:var(--text-muted);margin:8px 0 0;text-wrap:pretty}'
-    + '.tb-volet{font-size:12px;font-weight:700;color:var(--text-muted);margin:12px 0 4px}' });
+    + '.tb-volet{font-size:12px;font-weight:700;color:var(--text-muted);margin:12px 0 4px}'
+    /* Une compacte : tout doit tenir à l'écran sans défiler (grands écrans seulement). */
+    + '@media(min-width:900px){'
+    + 'main:has(.screen[data-screen="dashboard"].active){padding-top:12px;padding-bottom:12px}'
+    + '[data-screen="dashboard"]>.index-update-strip{padding:5px 14px;margin:0 0 8px!important}[data-screen="dashboard"] .index-update-info>div:last-child{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}[data-screen="dashboard"] .index-update-sub{margin:0}'
+    + '[data-screen="dashboard"] .eyebrow,[data-screen="dashboard"]>.intro{display:none}[data-screen="dashboard"] h1{font-size:22px;margin:0}[data-screen="dashboard"] .page-head,[data-screen="dashboard"] .screen-head{margin:0}'
+    + '.tb-une{display:flex;align-items:center;gap:16px;margin:8px 0 10px;padding:6px 14px}.tb-une .tb-trait{flex:1;padding:0 2px 2px}.tb-une .tb-trait input{min-height:34px;font-size:19px}.tb-une .tb-reperes{margin:0;flex-wrap:nowrap}'
+    + '.tb-grille{gap:10px}.tb-bloc{padding:10px 14px}.tb-bloc h2{font-size:15px;margin:0 0 2px}.tb-bloc h2 svg{width:16px;height:16px}'
+    + '.tb-bloc .tb-ligne{min-height:0;padding:3px 0;font-size:13px;line-height:1.3}.tb-bloc .tb-ligne small{font-size:11.5px}'
+    + '.tb-bloc .tb-volet{margin:4px 0 2px}.tb-bloc .tb-vide{margin:2px 0 6px;font-size:13px;line-height:1.35}.tb-bloc .tb-aide{margin:2px 0 4px;font-size:11.5px}'
+    + '.tb-bloc .tb-q{margin:2px 0}.tb-bloc .tb-q input{min-height:30px;font-size:13px;padding-top:4px;padding-bottom:4px}'
+    + '.tb-bloc .btn{padding:4px 10px;min-height:0;font-size:12.5px}.tb-bloc .tb-pied{padding-top:6px}'
+    + '}' });
   document.head.append(style);
 
   /* Garde le titre (et la FAQ) puis l'introduction ; masque le reste. */
@@ -163,7 +175,7 @@
   function volet(texte){ return el('h3', { class: 'tb-volet', text: texte }); }
   function audiences(liste){
     var today = new Date().toISOString().slice(0, 10);
-    var rows = (AUDIENCES || []).filter(function(e){ return e.date >= today; })
+    var rows = (AUDIENCES || []).concat(_audiencesDeposees()).filter(function(e){ return e.date >= today; })
       .sort(function(a, b){ return a.date.localeCompare(b.date) || String(a.horaire).localeCompare(String(b.horaire)); })
       .slice(0, 3).map(function(e){
         return ligne(e.juridiction, [e.chambre, jour(e.date), e.horaire].filter(Boolean).join(' · '));
