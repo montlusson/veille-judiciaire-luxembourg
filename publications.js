@@ -48,6 +48,7 @@
        ou dans les affaires qu'il suit. ── */
   var _ftsRecent = {};       /* kw → Set d'ids arrivés ces 30 derniers jours (index plein texte) */
   var _ftsBusy = false;
+  var APERCU = 4, _ouvert = {};   /* décisions montrées par matière ; matières dépliées */
   var _repere;               /* « déjà vu » tel qu’il était à l’ouverture de la rubrique */
 
   function activeAlerts(){
@@ -179,30 +180,25 @@
       '.pubs-win{display:inline-flex;border:1px solid var(--card-border);border-radius:var(--radius-md,8px);overflow:hidden;}' +
       '.pubs-win button{background:var(--card-bg,#fff);border:0;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;color:inherit;}' +
       '.pubs-win button[aria-pressed="true"]{background:var(--accent-blue);color:#fff;}' +
-      /* Écran large : l’en-tête se resserre pour laisser la hauteur aux colonnes. */
-      '@media(min-width:900px){.screen[data-screen=publications] .eyebrow,.screen[data-screen=publications] .intro{display:none}' +
-      '.screen[data-screen=publications] h1.title{font-size:22px;margin:6px 0}.screen[data-screen=publications] .back-dash{margin:0;padding:4px 10px}' +
-      '.screen[data-screen=publications] .pubs-bar{margin:8px 0}.screen[data-screen=publications] .pubs-filters{margin:0 0 10px}' +
-      'main:has(.screen[data-screen=publications].active){padding-top:12px;padding-bottom:12px}}' +
-      '.pubs-cols{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));align-items:start;}' +
-      '.pubs-col{display:flex;flex-direction:column;min-width:0;background:var(--card-bg,#fff);border:1px solid var(--card-border);border-radius:var(--radius-lg,12px);overflow:hidden;}' +
-      '.pubs-col h2{display:flex;justify-content:space-between;gap:8px;margin:0;padding:9px 11px;font-size:14px;background:#5E71A1;color:#fff;}' +
-      '.pubs-col h2 span:last-child{font-variant-numeric:tabular-nums;}' +
-      '.pubs-list{overflow-y:auto;overscroll-behavior:contain;max-height:var(--pubs-h,60vh);}' +
-      '.pubs-item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--row-sep);padding:8px 11px;font:inherit;font-size:13px;line-height:1.35;cursor:pointer;color:inherit;}' +
-      '.pubs-item:hover,.pubs-item:focus-visible{background:var(--row-sep);}' +
-      '.pubs-item:last-child{border-bottom:0;}' +
+      '.pubs-cols{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);align-items:start;}' +
+      '@media(min-width:700px){.pubs-cols{grid-template-columns:repeat(2,minmax(0,1fr));}}' +
+      '@media(min-width:1200px){.pubs-cols{grid-template-columns:repeat(3,minmax(0,1fr));}}' +
+      '.pubs-col{min-width:0;background:var(--card-bg,#fff);border:1px solid var(--card-border);border-radius:var(--radius-lg,12px);padding:4px 20px 12px;}' +
+      '.pubs-col h2{display:flex;justify-content:space-between;gap:8px;margin:0;padding:14px 0 10px;font-size:17px;border-bottom:3px solid #5E71A1;}' +
+      '.pubs-col h2 span:last-child{color:var(--text-muted);font-weight:400;font-variant-numeric:tabular-nums;}' +
+      '.pubs-item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--row-sep);padding:14px 0;font:inherit;font-size:15px;line-height:1.45;cursor:pointer;color:inherit;}' +
+      '.pubs-item:hover .pubs-ref,.pubs-item:focus-visible .pubs-ref{color:#5E71A1;text-decoration:underline;}' +
       '.pubs-ref{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;}' +
-      '.pubs-meta{display:block;color:var(--text-muted,#6B7399);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
-      '.pubs-new{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent-red);margin-right:6px;}' +
-      '.pubs-rien{margin:0;padding:12px 11px;font-size:12.5px;color:var(--text-muted,#6B7399);}' +
+      '.pubs-meta{display:block;color:var(--text-muted,#6B7399);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+      '.pubs-new{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent-red);margin-right:8px;}' +
+      '.pubs-plus{background:none;border:0;padding:12px 0 4px;min-height:44px;font:inherit;font-size:14px;font-weight:700;color:#5E71A1;cursor:pointer;}' +
+      '.pubs-rien{margin:0;padding:16px 0;font-size:14px;color:var(--text-muted,#6B7399);}' +
       '.pubs-empty{padding:32px 20px;text-align:center;color:var(--text-muted,#6B7399);background:var(--card-bg,#fff);border:1px solid var(--card-border);border-radius:var(--radius-lg,12px);}' +
       '.pubs-empty button{margin-top:12px;}' +
       '.pubs-filters{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 18px;}' +
       '.pubs-filters button{background:var(--card-bg,#fff);border:1px solid var(--card-border);border-radius:999px;padding:5px 13px;font:inherit;font-size:13px;cursor:pointer;color:inherit;}' +
       '.pubs-filters button[aria-pressed="true"]{background:var(--accent-blue);border-color:var(--accent-blue);color:#fff;}' +
-      '.pubs-tag{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-radius:999px;padding:0 7px;margin:3px 4px 0 0;font-size:11.5px;font-weight:600;white-space:nowrap;}' +
-      '.pubs-tag-radar{background:#FBF1DC;color:#8A6418;}' +
+      '.pubs-tag{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-radius:999px;padding:1px 8px;margin:6px 4px 0 0;font-size:12px;font-weight:600;white-space:nowrap;}' +
       '.pubs-tag-watch{background:#E3EEF9;color:#1F4E86;}' +
       '.pubs-tag-known{background:#EAF3EA;color:#2D6A3A;}' +
       '.pubs-hint{font-size:12.5px;color:var(--text-muted,#6B7399);margin:-8px 0 16px;}' +
@@ -212,10 +208,6 @@
 
   function tagHtml(t){
     var h = '';
-    if(t.radar.length){
-      var first = alertName(t.radar[0]);
-      h += '<span class="pubs-tag pubs-tag-radar">Radar : ' + escHtml(first) + (t.radar.length > 1 ? ' +' + (t.radar.length - 1) : '') + '</span>';
-    }
     if(t.watch.length){
       h += '<span class="pubs-tag pubs-tag-watch" title="N° ' + escHtml(t.watch.join(', ')) + '">' + escHtml(tx('Affaire suivie', 'Verfolgtes Verfahren')) + '</span>';
     }
@@ -312,10 +304,12 @@
       var items = groups[c[0]] || [];
       if(c[0] === 'autres' && !items.length) return;
       var nom = tx(c[1], c[2]);
-      html += '<section class="pubs-col" aria-label="' + escHtml(nom) + '"><h2><span>' + escHtml(nom) + '</span><span>' + items.length + '</span></h2>' +
-        '<div class="pubs-list" data-col="' + c[0] + '">';
-      if(!items.length) html += '<p class="pubs-rien">' + escHtml(tx('Rien sur la période.', 'Nichts in diesem Zeitraum.')) + '</p>';
-      items.forEach(function(d){
+      html += '<section class="pubs-col" aria-label="' + escHtml(nom) + '"><h2><span>' + escHtml(nom) + '</span><span>' + items.length + '</span></h2>';
+      if(!items.length) html += '<p class="pubs-rien">' + (c[0] === 'admin'
+        ? escHtml(tx('Aucun jugement ajouté sur la période. Pour les affaires qui attendent leur jugement, voyez ', 'Kein Urteil in diesem Zeitraum hinzugefügt. Für noch nicht entschiedene Sachen siehe ')) +
+          '<button type="button" class="guide-lien" data-goto="affaires">' + escHtml(tx('Affaires en cours', 'Laufende Verfahren')) + '</button>.'
+        : escHtml(tx('Rien sur la période.', 'Nichts in diesem Zeitraum.'))) + '</p>';
+      (_ouvert[c[0]] ? items : items.slice(0, APERCU)).forEach(function(d){
         var isNew = seen !== null && ts(d) > seen;
         var societe = d.entities && d.entities.societes && d.entities.societes[0];
         var titre = societe || d.ref || d.id;
@@ -327,34 +321,15 @@
           '<span class="pubs-meta">' + escHtml([isNaN(jugement) ? '' : fmtDay(jugement), d.jur].filter(Boolean).join(' · ')) + '</span>' +
           tagHtml(tagsOf[d.id]) + '</button>';
       });
-      html += '</div></section>';
+      if(items.length > APERCU) html += '<button type="button" class="pubs-plus" data-pubs-col="' + c[0] + '" aria-expanded="' + !!_ouvert[c[0]] + '">' +
+        escHtml(_ouvert[c[0]] ? tx('Réduire', 'Weniger anzeigen') : tx('Voir les ' + items.length, 'Alle ' + items.length + ' anzeigen')) + '</button>';
+      html += '</section>';
     });
     html += '</div>';
 
-    /* Le rendu est relancé par la recherche plein texte : on garde le défilement de chaque colonne. */
-    var defile = {};
-    $all('.pubs-list').forEach(function(l){ defile[l.dataset.col] = l.scrollTop; });
     root.innerHTML = html;
-    $all('.pubs-list').forEach(function(l){ l.scrollTop = defile[l.dataset.col] || 0; });
-    hauteur();
     refreshFts();
   }
-
-  /* Les colonnes remplissent la fenêtre : la page ne défile pas, chaque colonne si. */
-  function hauteur(){
-    var cols = document.querySelector('.pubs-cols');
-    if(!cols || !cols.offsetParent) return;
-    var liste = cols.querySelector('.pubs-list');
-    var haut = liste.getBoundingClientRect().top + window.scrollY;
-    cols.style.setProperty('--pubs-h', Math.max(320, window.innerHeight - haut - 24) + 'px');
-  }
-  window.addEventListener('resize', hauteur);
-  var montrer = window.showScreen;
-  if(typeof montrer === 'function') window.showScreen = function(nom){
-    var r = montrer.apply(this, arguments);
-    if(nom === 'publications') requestAnimationFrame(hauteur);
-    return r;
-  };
 
   /* Ouvrir la rubrique = tout marquer comme vu (la pastille s'éteint, les points restent
      affichés pour cette visite grâce à l'ancien repère conservé jusqu'au prochain rendu). */
@@ -369,7 +344,7 @@
   }
 
   document.addEventListener('click', function(e){
-    var el = e.target.closest ? e.target.closest('[data-pubs-id],[data-pubs-win],[data-pubs-refresh],[data-pubs-filter],[data-pubs-goto],.navbtn[data-target="publications"],.action-tile[data-target="publications"]') : null;
+    var el = e.target.closest ? e.target.closest('[data-pubs-id],[data-pubs-win],[data-pubs-refresh],[data-pubs-filter],[data-pubs-goto],[data-pubs-col],.navbtn[data-target="publications"],.action-tile[data-target="publications"]') : null;
     if(!el) return;
     if(el.hasAttribute('data-pubs-id')){
       openDecisionFocus(el.getAttribute('data-pubs-id'), 'publications');
@@ -381,6 +356,12 @@
       _filter = el.getAttribute('data-pubs-filter');
       try { localStorage.setItem(FILTER_KEY, _filter); } catch(err){}
       render();
+    } else if(el.hasAttribute('data-pubs-col')){
+      var col = el.getAttribute('data-pubs-col');
+      _ouvert[col] = !_ouvert[col];
+      render();
+      var bouton = document.querySelector('[data-pubs-col="' + col + '"]');
+      if(bouton) bouton.focus({ preventScroll: true });
     } else if(el.hasAttribute('data-pubs-goto')){
       showScreen(el.getAttribute('data-pubs-goto'));
     } else if(el.hasAttribute('data-pubs-refresh')){
@@ -389,7 +370,6 @@
       /* navigation vers la rubrique : rendu avec les points « nouveau », puis marquage vu */
       render();
       markSeen();
-      requestAnimationFrame(hauteur);   /* l’écran n’est affiché qu’après ce clic */
     }
   });
 

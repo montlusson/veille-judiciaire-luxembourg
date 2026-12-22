@@ -1168,10 +1168,6 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
         <span data-i18n="nav_veille">Radar décisions</span>
         <span class="navbadge" id="radar-badge" hidden></span>
       </button>
-      <button class="navbtn" data-target="collecte">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 19h16"/></svg>
-        <span data-i18n="nav_collecte">Collecte des données</span>
-      </button>
     </nav>
     <div class="lang-toggle">
       <button class="lang-btn active" id="lang-fr" onclick="setLang('fr')">FR</button>
@@ -2080,7 +2076,7 @@ const TRANSLATIONS = {
       + "<li><strong>Audiences</strong> — le calendrier judiciaire hebdomadaire ; dépose une convocation PDF pour l'indexer.</li>"
       + "<li><strong>Recherche &amp; entités</strong> — les décisions anonymisées en open data, avec l'outil « Qui est concerné ? » pour tenter d'identifier une partie.</li>"
       + "<li><strong>Radar décisions</strong> — enregistre un mot-clé à surveiller ; les nouvelles décisions correspondantes y apparaissent automatiquement.</li>"
-      + "<li><strong>Collecte des données</strong> — suit les sources open data et permet d'importer tes propres documents dans ta base personnelle.</li></ul>",
+      + "</ul>",
     intro_tutorial_close: "Fermer",
     intro_tutorial_cta: "Voir la FAQ complète",
     agenda_eyebrow: "Calendrier judiciaire",
@@ -2348,7 +2344,7 @@ const TRANSLATIONS = {
       + "<li><strong>Anhörungen</strong> — der wöchentliche Gerichtskalender; lade eine PDF-Vorladung hoch, um sie zu indexieren.</li>"
       + "<li><strong>Recherche &amp; Entitäten</strong> — die anonymisierten Open-Data-Entscheidungen, mit dem Werkzeug „Wer ist betroffen?“, um eine Partei trotzdem zu identifizieren.</li>"
       + "<li><strong>Radar Entscheidungen</strong> — speichere ein zu überwachendes Stichwort; passende neue Entscheidungen erscheinen dort automatisch.</li>"
-      + "<li><strong>Datenerfassung</strong> — verfolgt die Open-Data-Quellen und ermöglicht den Import eigener Dokumente in deine persönliche Suchbasis.</li></ul>",
+      + "</ul>",
     intro_tutorial_close: "Schließen",
     intro_tutorial_cta: "Vollständige FAQ ansehen",
     agenda_eyebrow: "Gerichtskalender",
@@ -2894,10 +2890,8 @@ function renderDashboard(){
       recentEl.innerHTML = `<div class="empty-state" style="padding:28px 20px;">
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
         <p style="margin-top:10px;">${currentLang==='de'
-          ? 'Noch keine Aktivität. Laden Sie ZIP-Archive herunter oder importieren Sie Dateien, um zu beginnen.'
-          : 'Aucune activité. Téléchargez des archives ZIP ou importez des fichiers pour démarrer.'}</p>
-        <button class="btn btn-secondary" style="margin-top:14px;" onclick="showScreen('collecte');switchSubtab('sources')">${
-          currentLang==='de' ? 'Quellen anzeigen' : 'Voir les sources'}</button>
+          ? 'Noch keine Aktivität.'
+          : 'Aucune activité.'}</p>
       </div>`;
     } else {
       recentEl.innerHTML = uploadedFiles.slice(0,5).map(f => `
@@ -3252,12 +3246,8 @@ function renderResults(){
     $('#detail-panel').innerHTML = `<div class="empty-state" style="padding:48px 24px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);margin-top:20px;">
       <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <p style="margin-top:12px;font-size:14px;">${currentLang==='de'
-        ? 'Keine Entscheidungen indexiert. Laden Sie ZIP-Archive herunter und importieren Sie die PDFs über den Tab „Datei-Import".'
-        : 'Aucune décision indexée. Téléchargez des archives ZIP depuis l\'onglet Sources, puis importez les PDF via l\'onglet Import de fichiers.'}</p>
-      <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="showScreen('collecte');switchSubtab('sources')">${currentLang==='de'?'Quellen':'Sources'}</button>
-        <button class="btn btn-secondary" onclick="showScreen('collecte');switchSubtab('import')">${currentLang==='de'?'Dateien importieren':'Importer des fichiers'}</button>
-      </div>
+        ? 'Keine Entscheidungen indexiert.'
+        : 'Aucune décision indexée.'}</p>
     </div>`;
     return;
   }
@@ -3544,7 +3534,7 @@ const FAQ_CONTENT = {
         ["Comment se connecter ?", "Bouton \"Se connecter\" ou lien magique envoyé par e-mail (@reporter.lu). Une fois connecté, tu le restes sur cet appareil."]
       ]],
       ["Décisions &amp; Radar — données anonymisées, open source", [
-        ["D'où viennent les décisions affichées dans \"Recherche &amp; entités\" ?", "<p>De <strong>data.public.lu</strong>, la plateforme officielle d'open data du Grand-Duché. Chaque juridiction (Cour administrative, Tribunal administratif, Cour de cassation, etc. — 8 sources officielles au total) y publie chaque semaine une archive de ses décisions.</p><p>Une extraction automatisée (une tâche planifiée, sans intervention humaine) télécharge ces archives, les dézippe et indexe leur contenu ici. Tu peux voir la date de la dernière mise à jour dans l'onglet \"Collecte des données\".</p>"],
+        ["D'où viennent les décisions affichées dans \"Recherche &amp; entités\" ?", "<p>De <strong>data.public.lu</strong>, la plateforme officielle d'open data du Grand-Duché. Chaque juridiction (Cour administrative, Tribunal administratif, Cour de cassation, etc. — 8 sources officielles au total) y publie chaque semaine une archive de ses décisions.</p><p>Une extraction automatisée (une tâche planifiée, sans intervention humaine) télécharge ces archives, les dézippe et indexe leur contenu ici. La date de la dernière collecte figure sur le tableau de bord.</p>"],
         ["Que veut dire \"anonymisé\" concrètement ?", "<p>Les juridictions retirent elles-mêmes les noms des parties <em>avant</em> de publier leurs décisions en open data — ce travail d'anonymisation est fait en amont, par la justice, pas par nous. Le texte que tu lis ici ne contient donc jamais le nom réel d'un particulier ou d'une société identifiable directement (remplacés par des initiales ou des rôles génériques).</p><p>C'est ce qui rend ces données publiables librement (licence CC BY-ND 4.0), mais ça veut aussi dire qu'une simple recherche par nom ne fonctionnera jamais ici — voir l'outil \"Qui est concerné ?\" pour tenter d'identifier une partie malgré tout.</p>"],
         ["Comment fonctionne le Radar décisions ?", "<p>Tu enregistres un mot-clé à surveiller (nom de société, référence, thème...). Dès qu'une nouvelle décision indexée correspond, elle apparaît automatiquement dans ton radar — plus besoin de repasser une recherche manuelle chaque semaine.</p><p>À chaque ouverture de l'outil, une pastille rouge sur « Radar décisions » et un bandeau t'indiquent les décisions arrivées depuis ta dernière validation (« Marquer comme vues »). Tu peux aussi activer les notifications du navigateur. Tes mots-clés restent dans ton navigateur : personne d'autre ne voit ce que tu surveilles. Les notifications ne s'affichent que quand l'outil est ouvert dans un onglet.</p>"],
         ["Pourquoi je ne trouve pas le nom d'une personne que je cherche dans une décision ?", "C'est normal et attendu : les décisions sont anonymisées à la source (voir ci-dessus). Si tu penses savoir qui se cache derrière une décision, utilise l'outil \"Qui est concerné ?\" plutôt que la recherche simple."]
@@ -3560,9 +3550,6 @@ const FAQ_CONTENT = {
         ["Pourquoi un formulaire de justification apparaît-il parfois avant de pouvoir chercher ?", "<p>Pour les décisions pénales, le RGPD (article 10) encadre strictement le traitement de données relatives à des infractions. Avant de lancer une identification, tu dois cocher que la situation remplit certaines conditions (fonction publique/profession, faits déjà rendus publics, implication volontaire) et confirmer qu'il ne s'agit ni d'une victime, ni d'un témoin, ni d'un proche, ni d'un mineur — puis rédiger une courte justification. Cette validation est enregistrée, comme un garde-fou légal intégré à l'outil plutôt qu'une simple recommandation orale."],
         ["Que devient un résultat confirmé ?", "Un bouton \"Lier dans whoswho-lu\" apparaît : un clic crée automatiquement le lien entre la décision et la fiche de la personne dans whoswho-lu (avec protection anti-doublon), visible immédiatement pour toute la rédaction dans les deux modules."],
         ["Que se passe-t-il si je ne confirme jamais une piste ?", "Les pistes non confirmées sont automatiquement supprimées après quelques mois, pour ne pas accumuler indéfiniment des suppositions non vérifiées."]
-      ]],
-      ["Collecte des données", [
-        ["Que fait l'onglet \"Collecte des données\" ?", "<p>Deux choses bien séparées : l'onglet \"Sources &amp; planification\" montre les 8 sources officielles open data et permet de forcer une mise à jour de l'index des décisions (le même processus automatisé décrit plus haut, déclenché manuellement si besoin).</p><p>L'onglet \"Import de fichiers\" est différent : c'est un espace personnel pour importer tes propres documents (PDF, CSV, XLSX, ZIP) dans ta base de recherche individuelle — indépendant des décisions open data et des convocations partagées avec la rédaction.</p>"]
       ]],
       ["Confidentialité &amp; cadre légal", [
         ["Sur quelle base légale reposent les décisions affichées ici ?", "Les décisions elles-mêmes sont publiées par les juridictions sous licence CC BY-ND 4.0, en conformité avec les articles 6 et 85 du RGPD (traitement journalistique de données déjà rendues publiques). Un rappel de ce cadre s'affiche à la première visite."],
@@ -3580,7 +3567,7 @@ const FAQ_CONTENT = {
         ["Wie melde ich mich an?", "Button \"Anmelden\" oder Magic Link per E-Mail (@reporter.lu). Einmal angemeldet, bleibst du es auf diesem Gerät."]
       ]],
       ["Entscheidungen &amp; Radar — anonymisierte Open-Data-Quelle", [
-        ["Woher stammen die Entscheidungen unter \"Recherche &amp; Entitäten\"?", "<p>Von <strong>data.public.lu</strong>, der offiziellen Open-Data-Plattform des Großherzogtums. Jedes Gericht (Verwaltungsgerichtshof, Verwaltungsgericht, Kassationsgerichtshof usw. — insgesamt 8 offizielle Quellen) veröffentlicht dort wöchentlich ein Archiv seiner Entscheidungen.</p><p>Ein automatisierter Abruf (eine geplante Aufgabe, ohne menschliches Zutun) lädt diese Archive herunter, entpackt sie und indexiert den Inhalt hier. Das Datum der letzten Aktualisierung siehst du im Tab \"Datenerfassung\".</p>"],
+        ["Woher stammen die Entscheidungen unter \"Recherche &amp; Entitäten\"?", "<p>Von <strong>data.public.lu</strong>, der offiziellen Open-Data-Plattform des Großherzogtums. Jedes Gericht (Verwaltungsgerichtshof, Verwaltungsgericht, Kassationsgerichtshof usw. — insgesamt 8 offizielle Quellen) veröffentlicht dort wöchentlich ein Archiv seiner Entscheidungen.</p><p>Ein automatisierter Abruf (eine geplante Aufgabe, ohne menschliches Zutun) lädt diese Archive herunter, entpackt sie und indexiert den Inhalt hier. Das Datum der letzten Erfassung steht auf der Übersicht.</p>"],
         ["Was bedeutet \"anonymisiert\" konkret?", "<p>Die Gerichte entfernen die Namen der Parteien selbst, <em>bevor</em> sie ihre Entscheidungen als Open Data veröffentlichen — diese Anonymisierung erfolgt vorgelagert durch die Justiz, nicht durch uns. Der Text, den du hier liest, enthält also nie den echten Namen einer direkt identifizierbaren Privatperson oder Firma (ersetzt durch Initialen oder generische Rollenbezeichnungen).</p><p>Das macht diese Daten frei veröffentlichbar (Lizenz CC BY-ND 4.0), bedeutet aber auch, dass eine einfache Namenssuche hier nie funktionieren wird — siehe das Werkzeug \"Wer ist betroffen?\", um eine Partei trotzdem zu identifizieren.</p>"],
         ["Wie funktioniert der Entscheidungs-Radar?", "<p>Du speicherst ein zu überwachendes Stichwort (Firmenname, Aktenzeichen, Thema...). Sobald eine neu indexierte Entscheidung passt, erscheint sie automatisch in deinem Radar — keine manuelle Suche mehr jede Woche nötig.</p><p>Bei jedem Öffnen des Tools zeigen ein roter Zähler an « Entscheidungsradar » und ein Banner die Entscheidungen, die seit deiner letzten Bestätigung (« Als gesehen markieren ») eingegangen sind. Du kannst auch die Browser-Benachrichtigungen aktivieren. Deine Stichwörter bleiben in deinem Browser : niemand sonst sieht, was du beobachtest. Benachrichtigungen erscheinen nur, solange das Tool in einem Tab geöffnet ist.</p>"],
         ["Warum finde ich den Namen einer gesuchten Person nicht in einer Entscheidung?", "Das ist normal und erwartet: Entscheidungen werden an der Quelle anonymisiert (siehe oben). Wenn du vermutest, wer sich hinter einer Entscheidung verbirgt, nutze das Werkzeug \"Wer ist betroffen?\" statt der einfachen Suche."]
@@ -3596,9 +3583,6 @@ const FAQ_CONTENT = {
         ["Warum erscheint manchmal ein Rechtfertigungsformular, bevor ich suchen kann?", "<p>Bei Strafentscheidungen regelt die DSGVO (Artikel 10) die Verarbeitung von Daten zu Straftaten streng. Vor einer Identifizierung musst du bestätigen, dass bestimmte Bedingungen erfüllt sind (öffentliches Amt/Beruf, bereits öffentlich gemachte Tatsachen, freiwillige Beteiligung), und ausschließen, dass es sich um ein Opfer, eine Zeugin/einen Zeugen, Angehörige oder Minderjährige handelt — anschließend eine kurze Begründung verfassen. Diese Bestätigung wird protokolliert, als in das Werkzeug integrierte rechtliche Schutzmaßnahme statt einer bloßen mündlichen Empfehlung."],
         ["Was passiert mit einem bestätigten Ergebnis?", "Ein Button \"In whoswho-lu verknüpfen\" erscheint: ein Klick verknüpft die Entscheidung automatisch mit dem Profil der Person in whoswho-lu (mit Duplikatschutz), sofort sichtbar für die gesamte Redaktion in beiden Modulen."],
         ["Was passiert, wenn ich eine Spur nie bestätige?", "Unbestätigte Spuren werden nach einigen Monaten automatisch gelöscht, damit sich nicht endlos ungeprüfte Vermutungen ansammeln."]
-      ]],
-      ["Datenerfassung", [
-        ["Was macht der Tab \"Datenerfassung\"?", "<p>Zwei klar getrennte Dinge: Der Tab \"Quellen &amp; Planung\" zeigt die 8 offiziellen Open-Data-Quellen und ermöglicht es, die Aktualisierung des Entscheidungsindex manuell anzustoßen (derselbe oben beschriebene automatisierte Prozess, bei Bedarf manuell ausgelöst).</p><p>Der Tab \"Dateien importieren\" ist anders: ein persönlicher Bereich, um eigene Dokumente (PDF, CSV, XLSX, ZIP) in deine individuelle Suchbasis zu importieren — unabhängig von den Open-Data-Entscheidungen und den mit der Redaktion geteilten Vorladungen.</p>"]
       ]],
       ["Datenschutz &amp; rechtlicher Rahmen", [
         ["Auf welcher Rechtsgrundlage beruhen die hier angezeigten Entscheidungen?", "Die Entscheidungen selbst werden von den Gerichten unter der Lizenz CC BY-ND 4.0 veröffentlicht, im Einklang mit Artikel 6 und 85 der DSGVO (journalistische Verarbeitung bereits veröffentlichter Daten). Ein Hinweis auf diesen Rahmen erscheint beim ersten Besuch."],
@@ -7535,7 +7519,7 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="plein-texte.js?v=20261221e"></script>
 <script src="radar-themes.js?v=20261221e"></script>
 <script src="decision-focus.js?v=20261221e"></script>
-<script src="publications.js?v=20261222b2"></script>
+<script src="publications.js?v=20261222e"></script>
 <script src="agenda-depots.js?v=20261222u"></script>
 <script src="fiche-popup.js?v=20261222p"></script>
 <script src="onglet-whoswho.js?v=20261222j"></script>
@@ -7545,6 +7529,7 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="recherche-transversale.js?v=20261222w"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
 <script src="tableau-de-bord.js?v=20261222zf"></script>
+<script src="guide-pages.js?v=20261222d"></script>
 <script src="traduction-de.js?v=20261221e"></script>
 <script>
 (function(){
