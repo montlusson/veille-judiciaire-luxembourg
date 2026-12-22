@@ -199,9 +199,11 @@
     root.innerHTML = '<details class="pubs-admin"' + (open ? ' open' : '') + '><summary>' +
       escHtml(tx('Ajouter des décisions administratives', 'Verwaltungsentscheidungen hinzufügen')) + '</summary>' +
       '<p>' + escHtml(tx(
-        'Collez un ou plusieurs liens de PDF des juridictions administratives (ja.public.lu). L\'aperçu apparaît tout seul et rien n\'est enregistré avant votre validation.',
-        'Fügen Sie einen oder mehrere PDF-Links der Verwaltungsgerichte ein (ja.public.lu). Die Vorschau erscheint automatisch, gespeichert wird erst nach Ihrer Bestätigung.')) + '</p>' +
-      '<textarea id="admin-paste" maxlength="60000" placeholder="https://ja.public.lu/45001-50000/49856.pdf" aria-label="' + escHtml(tx('Liens de PDF', 'PDF-Links')) + '"></textarea>' +
+        'Sur la page de la justice, sélectionnez la liste des décisions, copiez-la et collez-la ici : les dates suivent. L\'aperçu apparaît tout seul et rien n\'est enregistré avant votre validation.',
+        'Markieren Sie auf der Justiz-Seite die Liste der Entscheidungen, kopieren Sie sie und fügen Sie sie hier ein: Die Daten werden übernommen. Die Vorschau erscheint automatisch, gespeichert wird erst nach Ihrer Bestätigung.')) +
+      ' <a href="https://justice.public.lu/fr/jurisprudence/juridictions-administratives.html" target="_blank" rel="noopener noreferrer">' +
+      escHtml(tx('Ouvrir la liste', 'Liste öffnen')) + '</a></p>' +
+      '<textarea id="admin-paste" maxlength="60000" placeholder="https://ja.public.lu/45001-50000/49856.pdf" aria-label="' + escHtml(tx('Liste copiée ou liens de PDF', 'Kopierte Liste oder PDF-Links')) + '"></textarea>' +
       '<div id="admin-msg" class="admin-msg" role="status"></div><div id="admin-preview">' + previewHtml() + '</div></details>';
     $('#admin-paste').value = prev;
     root.setAttribute('data-ready', lang);

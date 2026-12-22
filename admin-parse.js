@@ -105,14 +105,22 @@
       byRole[role].url = url;
     }
     text = text.replace(reUrl, ' ');
+    /* Code source de la page collé tel quel : on ne garde que le texte (les adresses sont déjà lues). */
+    if(/<(a|article|time)\b/i.test(text)) text = text.replace(/<svg[\s\S]*?<\/svg>/gi, ' ').replace(/<[^<>]*>/g, ' ');
 
-    /* 2. Liste copiée : un bloc commence à « 49856.pdf 30/10/2026 » */
-    var reHead = /([0-9]{4,6})([A-Z]{0,2})\.pdf\s+([0-9]{2}\/[0-9]{2}\/[0-9]{4})/g;
+    /* 2. Liste copiée : « 49856.pdf 30/10/2026 », ou depuis fin 2026
+       « 55948C.pdf (PDF, nouvelle fenêtre) Date de la décision : 17/12/2026 Juridiction Cour ». */
+    var reHead = /([0-9]{4,6})([A-Z]{0,2})\.pdf\s+(?:\(PDF[^)]{0,40}\)\s*)?(?:Date de la d[ée]cision\s*:\s*)?([0-9]{2}\/[0-9]{2}\/[0-9]{4})/g;
     var heads = [], hm;
-    while((hm = reHead.exec(text)) !== null) heads.push({ idx: hm.index, end: reHead.lastIndex, num: hm[1], suf: hm[2], date: hm[3] });
+    while((hm = reHead.exec(text)) !== null) heads.push({ tete: hm[0], idx: hm.index, end: reHead.lastIndex, num: hm[1], suf: hm[2], date: hm[3] });
     heads.forEach(function(h, i){
       var block = text.slice(h.end, i + 1 < heads.length ? heads[i + 1].idx : text.length);
-      var e = parseBlock(block, h.num, h.suf, fromSlash(h.date));
+      /* « Juridiction Cour » ou « Juridiction 4 » (chambre du tribunal) : une étiquette, pas un résumé. */
+      var j = /Juridiction\s+(Cour|Tribunal|[0-9]{1,2})\b/.exec(block);
+      var e = parseBlock(j ? block.replace(j[0], ' ') : block, h.num, h.suf, fromSlash(h.date));
+      if(j && /^[0-9]/.test(j[1])) e.chambre = e.chambre || j[1];
+      /* Présentation actuelle : le nom du fichier donne l'adresse du PDF. */
+      if(/Date de la d/.test(h.tete)) e.url = 'https://ja.public.lu/' + rangeDir(+h.num) + '/' + h.num + h.suf + '.pdf';
       if(!RE_ROLE.test(e.role)){ ignored++; return; }
       var prev = byRole[e.role];
       if(prev && prev.url) e.url = prev.url;
