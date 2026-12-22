@@ -133,7 +133,8 @@
   function dated(){
     if(typeof DECISIONS === 'undefined' || !Array.isArray(DECISIONS)) return [];
     return DECISIONS.filter(function(d){
-      return d && !d._demo && ts(d) !== null && (typeof Nouveautes === 'undefined' || Nouveautes.estRecente(d));
+      /* Lien PDF collé à la main : pas de date connue, mais ajouté exprès, donc montré. */
+      return d && !d._demo && ts(d) !== null && ((d._admin && !d.date) || typeof Nouveautes === 'undefined' || Nouveautes.estRecente(d));
     });
   }
 
@@ -318,7 +319,7 @@
           escHtml([societe, d.ref, d.jur, tx('arrivée le ', 'eingegangen ') + fmtDay(ts(d))].filter(Boolean).join(' · ')) + '">' +
           '<span class="pubs-ref">' + (isNew ? '<span class="pubs-new" title="' + escHtml(tx('Nouveau depuis votre dernière visite', 'Neu seit Ihrem letzten Besuch')) + '"></span>' : '') +
           escHtml(titre) + '</span>' +
-          '<span class="pubs-meta">' + escHtml([isNaN(jugement) ? '' : fmtDay(jugement), d.jur].filter(Boolean).join(' · ')) + '</span>' +
+          '<span class="pubs-meta">' + escHtml([isNaN(jugement) ? (d._admin ? tx('date non renseignée', 'Datum fehlt') : '') : fmtDay(jugement), d.jur].filter(Boolean).join(' · ')) + '</span>' +
           tagHtml(tagsOf[d.id]) + '</button>';
       });
       if(items.length > APERCU) html += '<button type="button" class="pubs-plus" data-pubs-col="' + c[0] + '" aria-expanded="' + !!_ouvert[c[0]] + '">' +
