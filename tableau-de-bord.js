@@ -65,7 +65,7 @@
     + '.tb-une .index-update-strip{background:none;border:0;padding:0;margin:0}.tb-une .index-update-strip[hidden]{display:none}.tb-une .index-update-info{gap:7px}'
     + '.tb-une .index-update-dot{width:7px;height:7px;flex-basis:7px}.tb-une .index-update-label,.tb-une .index-update-sub{display:inline;font-size:12px;font-weight:400;color:var(--text-muted);margin:0 4px 0 0}'
     /* La Une tient dans la hauteur de la fenêtre : marges réduites, blocs ajustés (ajuster()). */
-    + 'main:has(.screen[data-screen=dashboard].active){padding-top:12px;padding-bottom:12px;max-width:1760px;margin-inline:auto;width:100%}'
+    + 'main:has(.screen[data-screen=dashboard].active){padding-top:12px;padding-bottom:12px}'
     /* Grands écrans : texte et marges suivent la largeur. */
     + '@media(min-width:1700px) and (min-height:900px){.tb-grille{gap:18px}.tb-ajuste .tb-bloc{padding:0 16px 20px}.tb-ajuste .tb-bloc h2{font-size:20px}.tb-ajuste .tb-ligne{min-height:60px}'
     + '.tb-ajuste .tb-ligne strong{font-size:16px}.tb-ajuste .tb-ligne small,.tb-ajuste .tb-ligne>span+span{font-size:14px}.tb-ajuste .tb-vide{font-size:15.5px}}'

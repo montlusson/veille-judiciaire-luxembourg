@@ -93,10 +93,9 @@ nav.navlist{display:flex;flex-direction:column;gap:2px;margin-top:6px;}
 
 .sidebar-footer{margin-top:auto;padding:14px 10px 0;color:var(--sidebar-text-faint);font-size:12px;line-height:1.5;}
 
-main{flex:1;min-width:0;padding:36px 40px 56px;max-width:1180px;}
+main{flex:1;min-width:0;padding:36px 40px 56px;max-width:1760px;width:100%;margin-inline:auto;}
 /* Le calendrier des audiences (grille de jours + bandeaux de convocations) profite d'une
    largeur libre — c'est la seule vue de l'app qui a besoin de toute la largeur disponible. */
-main:has(.screen[data-screen="agenda"].active){max-width:none;}
 .screen{display:none;}
 .screen.active{display:block;}
 .eyebrow{font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);font-weight:400;margin-bottom:8px;}
@@ -324,6 +323,10 @@ details.alt-table th,details.alt-table td{border:1px solid var(--card-border);pa
 
 .alert-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:16px 18px;margin-top:12px;display:flex;align-items:center;gap:14px;}
 .alert-card .alert-main{flex:1;min-width:0;}
+/* Grands écrans : les longues listes passent sur plusieurs colonnes. */
+#alerts-list,#sources-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));}
+#alerts-list{column-gap:12px;}
+#alerts-list>:not(.alert-card),#sources-list>.source-group-header{grid-column:1/-1;}
 .alert-kw{font-weight:700;font-size:14px;}
 .alert-meta{color:var(--text-muted);font-size:12.5px;margin-top:3px;}
 .switch{position:relative;width:42px;height:24px;border-radius:999px;background:var(--card-border);border:none;cursor:pointer;flex:0 0 42px;}
@@ -7532,7 +7535,7 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="plein-texte.js?v=20261221e"></script>
 <script src="radar-themes.js?v=20261221e"></script>
 <script src="decision-focus.js?v=20261221e"></script>
-<script src="publications.js?v=20261222a2"></script>
+<script src="publications.js?v=20261222b2"></script>
 <script src="agenda-depots.js?v=20261222u"></script>
 <script src="fiche-popup.js?v=20261222p"></script>
 <script src="onglet-whoswho.js?v=20261222j"></script>
@@ -7541,7 +7544,7 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="dossiers.js?v=20261222c"></script>
 <script src="recherche-transversale.js?v=20261222w"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
-<script src="tableau-de-bord.js?v=20261222ze"></script>
+<script src="tableau-de-bord.js?v=20261222zf"></script>
 <script src="traduction-de.js?v=20261221e"></script>
 <script>
 (function(){

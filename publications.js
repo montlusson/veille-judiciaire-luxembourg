@@ -179,7 +179,6 @@
       '.pubs-win{display:inline-flex;border:1px solid var(--card-border);border-radius:var(--radius-md,8px);overflow:hidden;}' +
       '.pubs-win button{background:var(--card-bg,#fff);border:0;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;color:inherit;}' +
       '.pubs-win button[aria-pressed="true"]{background:var(--accent-blue);color:#fff;}' +
-      'main:has(.screen[data-screen=publications].active){max-width:1760px;margin-inline:auto;width:100%;}' +
       /* Écran large : l’en-tête se resserre pour laisser la hauteur aux colonnes. */
       '@media(min-width:900px){.screen[data-screen=publications] .eyebrow,.screen[data-screen=publications] .intro{display:none}' +
       '.screen[data-screen=publications] h1.title{font-size:22px;margin:6px 0}.screen[data-screen=publications] .back-dash{margin:0;padding:4px 10px}' +
