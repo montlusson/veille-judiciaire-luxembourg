@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://lhtkvogmkebslihuwfyu.supabase.co wss://lhtkvogmkebslihuwfyu.supabase.co https://whoswho-lu.pages.dev https://data.public.lu https://download.data.public.lu https://cdn.jsdelivr.net; frame-src 'self' blob:; worker-src blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://whoswho-lu.pages.dev; connect-src 'self' https://lhtkvogmkebslihuwfyu.supabase.co wss://lhtkvogmkebslihuwfyu.supabase.co https://whoswho-lu.pages.dev https://data.public.lu https://download.data.public.lu https://cdn.jsdelivr.net; frame-src 'self' blob:; worker-src blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <title>Veille judiciaire — Outil de collecte, recherche et radar décisions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4206,7 +4206,7 @@ function openAgendaDay(dateStr){
     <div class="agenda-day-identified-title">${isDE ? 'Identifizierte Verfahren' : 'Affaires identifiées'} (${identified.length})</div>
     ${identified.map(a => {
       const avocatHtml = a.avocat
-        ? `${escHtml(a.avocat)} <a href="${whoswholuLink('Avocats', _lawyerSearchName(a.avocat))}" target="_blank" rel="noopener" class="affaire-whoswho-link" title="Rechercher dans whoswho-lu">${WHOSWHO_ICON}</a>`
+        ? `${escHtml(a.avocat)}${_wwAvocat(a.avocat)}`
         : '';
       return `<div class="agenda-day-identified-row">
         <span class="agenda-day-identified-num">${escHtml(a.num)}</span>
@@ -4971,12 +4971,18 @@ function whoswhoMatches(nom){
   _wwCache.set(nom, res);
   return res;
 }
+/* Champ « avocat » : "CABINET (Me NOM Prénom)" ou "NOM Prénom, …" ; le premier nom cité. */
+function _wwAvocat(champ){
+  const first = (champ || '').split(',')[0].trim();
+  const paren = first.match(/\(([^)]+)\)/);
+  return _wwPills((paren ? paren[1] : first).replace(/^(Me|Maître)\s+/i, ''));
+}
 function _wwPills(nom){
   return whoswhoMatches(nom).map(({ f, exact }) => {
     const label = [f.cat, f.headline].filter(Boolean).join(' — ');
     const title = (exact ? 'Fiche whoswho-lu : ' : 'Fiche whoswho-lu (prénom proche, homonymie possible) : ') + f.first + ' ' + f.last + (label ? ' — ' + label : '');
     const href = `${WHOSWHOLU_URL}/#personne=${encodeURIComponent(f.id)}`;
-    return `<a class="ww-pill${exact ? '' : ' is-probable'}" href="${escHtml(href)}" target="_blank" rel="noopener" title="${escHtml(title)}">${WHOSWHO_ICON} ${escHtml(f.cat || 'whoswho')}</a>`;
+    return `<a class="ww-pill${exact ? '' : ' is-probable'}" href="${escHtml(href)}" title="${escHtml(title)}">${WHOSWHO_ICON} ${escHtml(f.cat || 'whoswho')}</a>`;
   }).join('');
 }
 function _wwEntryMatchCount(entry){
@@ -5183,7 +5189,7 @@ function openConvocFileDetail(idx){
     const d = au.dateAudience ? new Date(au.dateAudience+'T00:00:00').toLocaleDateString(isDE?'de-DE':'fr-FR', { weekday:'long', day:'numeric', month:'long' }) : '';
     return `<div style="font-size:12px;font-weight:700;margin:10px 0 4px;">${escHtml([d, au.heure, au.salle?(isDE?'Saal ':'Salle ')+au.salle:'', au.chambre].filter(Boolean).join(' · '))}</div>`
       + au.prevenus.map(p => `<div class="watchlist-item" data-prevenu="${escHtml(p.nom)}"><div>
-        <span style="font-weight:700;font-size:13px;">${escHtml(p.nom)}</span> <a href="${escHtml(whoswholuPrevenuLink(p.nom))}" target="_blank" rel="noopener" class="affaire-whoswho-link" title="${isDE?'In whoswho-lu suchen':'Rechercher dans whoswho-lu'}">${WHOSWHO_ICON}</a>${_wwPills(p.nom)}${p.heure?`<span style="font-size:12px;color:var(--text-muted);margin-left:10px;">${escHtml(p.heure)}</span>`:''}
+        <span style="font-weight:700;font-size:13px;">${escHtml(p.nom)}</span> ${_wwPills(p.nom)}${p.heure?`<span style="font-size:12px;color:var(--text-muted);margin-left:10px;">${escHtml(p.heure)}</span>`:''}
         <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escHtml(p.preventions)}</div>
         ${p.jugement?`<div style="font-size:12px;color:var(--text-faint);margin-top:2px;">${escHtml(p.jugement)}</div>`:''}
       </div></div>`).join('');
@@ -5191,7 +5197,7 @@ function openConvocFileDetail(idx){
   const affaireRows = entry.parsed.map(a => {
     const inWL = _watchlist.includes(a.num);
     const avocatHtml = a.avocat
-      ? ` · ${isDE?'Anwalt':'Avocat'} : ${escHtml(a.avocat)} <a href="${whoswholuLink('Avocats', _lawyerSearchName(a.avocat))}" target="_blank" rel="noopener" class="affaire-whoswho-link" title="Rechercher dans whoswho-lu">${WHOSWHO_ICON}</a>`
+      ? ` · ${isDE?'Anwalt':'Avocat'} : ${escHtml(a.avocat)}${_wwAvocat(a.avocat)}`
       : '';
     return `<div class="watchlist-item">
       <div>
@@ -7097,7 +7103,7 @@ function renderAffaireRow(a, hideJur, celluleDecision){
   const inWL = _watchlist.includes(a.num);
   const jur  = a.juridiction || (_isCour(a) ? "Cour adm." : "Trib. adm.");
   const avocatCell = a.avocat
-    ? `${escHtml(a.avocat)} <a href="${whoswholuLink('Avocats', _lawyerSearchName(a.avocat))}" target="_blank" rel="noopener" class="affaire-whoswho-link" title="Rechercher dans whoswho-lu">${WHOSWHO_ICON}</a>`
+    ? `${escHtml(a.avocat)}${_wwAvocat(a.avocat)}`
     : '';
   return `<tr>
     <td class="num-cell">${escHtml(a.num)}</td>
@@ -7252,7 +7258,7 @@ function lookupAffaire(){
         <span style="color:var(--text-faint);">Demandeur</span><span>${escHtml(found.demandeur || '—')}</span>
         <span style="color:var(--text-faint);">Matière</span><span>${escHtml(found.matiere)}</span>
         <span style="color:var(--text-faint);">Défendeur</span><span>${escHtml(found.defendeur)}</span>
-        <span style="color:var(--text-faint);">Avocat</span><span>${found.avocat ? `${escHtml(found.avocat)} <a href="${whoswholuLink('Avocats', _lawyerSearchName(found.avocat))}" target="_blank" rel="noopener" class="affaire-whoswho-link" title="Rechercher dans whoswho-lu">${WHOSWHO_ICON}</a>` : '—'}</span>
+        <span style="color:var(--text-faint);">Avocat</span><span>${found.avocat ? `${escHtml(found.avocat)}${_wwAvocat(found.avocat)}` : '—'}</span>
       </div>
       <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--card-border);">
         <a href="https://justice.public.lu/fr/jurisprudence/juridictions-administratives.html" target="_blank" rel="noopener" style="font-size:12.5px;color:var(--accent-red);">Vérifier manuellement sur justice.public.lu</a>
@@ -7479,11 +7485,12 @@ initAuth();
 <script src="radar-themes.js?v=20261221e"></script>
 <script src="decision-focus.js?v=20261221e"></script>
 <script src="publications.js?v=20261221e"></script>
-<script src="onglet-whoswho.js?v=20261222e"></script>
+<script src="fiche-popup.js?v=20261222j"></script>
+<script src="onglet-whoswho.js?v=20261222j"></script>
 <script src="arrivee-nom.js?v=20261222e"></script>
 <script src="recherche-issue.js?v=20261221e"></script>
 <script src="dossiers.js?v=20261222c"></script>
-<script src="recherche-transversale.js?v=20261222e"></script>
+<script src="recherche-transversale.js?v=20261222j"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
 <script src="tableau-de-bord.js?v=20261222i"></script>
 <script src="traduction-de.js?v=20261221e"></script>

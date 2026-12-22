@@ -17,7 +17,7 @@
   document.addEventListener('click', function(ev){
     if(ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     var lien = ev.target.closest && ev.target.closest('a[href]');
-    if(!lien || lien.href.indexOf(BASE) !== 0) return;
+    if(!lien || lien.href.indexOf(BASE) !== 0 || lien.href.indexOf('#personne=') >= 0) return;
     if(window.ouvrirWhoswho(lien.href)) ev.preventDefault();
   }, true);
 })();

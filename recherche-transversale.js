@@ -352,11 +352,14 @@
     var prevenus = s.croise ? s.croise.prevenus : [];
     var lignes = prevenus.slice(0, 10).map(function(x, i){
       var quand = [jourFr(x.au.dateAudience || x.f.dateAudience), x.au.heure, x.au.salle ? L('salle ', 'Saal ') + x.au.salle : '', x.au.chambre || x.f.chambre, x.f.jur].filter(Boolean).join(' · ');
-      return el('button', { type: 'button', class: 'rc-res', 'data-prev': String(i) }, [
+      var carteFeuille = el('button', { type: 'button', class: 'rc-res', 'data-prev': String(i) }, [
         el('strong', { text: x.p.nom || '' }), el('small', { text: quand }),
         x.p.preventions ? el('span', { class: 'x', text: x.p.preventions }) : null,
         x.p.jugement ? el('small', { text: x.p.jugement }) : null,
         el('small', { text: L('Homonyme possible · ouvrir la feuille sur ce nom', 'Namensgleichheit möglich · Liste bei diesem Namen öffnen') })]);
+      /* Lien vers la fiche, hors du bouton (un lien ne s'imbrique pas dans un bouton). */
+      var fiches = el('div'); fiches.innerHTML = _wwPills(x.p.nom || '');
+      return el('div', {}, [carteFeuille, fiches]);
     });
     feuillesZone.replaceChildren.apply(feuillesZone, lignes.length
       ? [el('h3', { text: L('Feuilles d’audience', 'Sitzungslisten') + ' (' + prevenus.length + ')' })].concat(lignes) : []);
