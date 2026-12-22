@@ -11,7 +11,7 @@ ALTER POLICY "Reporter write veille_matches" ON veille_matches
   WITH CHECK (is_reporter() AND lower(created_by) = jwt_email() AND expires_at <= NOW() + INTERVAL '1 year 1 day');
 
 -- Lignes existantes : un an à compter de leur dépôt.
-UPDATE feuilles_penales SET expires_at = created_at + INTERVAL '1 year' WHERE expires_at < created_at + INTERVAL '1 year';
-UPDATE veille_matches   SET expires_at = created_at + INTERVAL '1 year' WHERE expires_at < created_at + INTERVAL '1 year';
+UPDATE feuilles_penales SET expires_at = LEAST(created_at, NOW()) + INTERVAL '1 year' WHERE expires_at < LEAST(created_at, NOW()) + INTERVAL '1 year';
+UPDATE veille_matches   SET expires_at = LEAST(created_at, NOW()) + INTERVAL '1 year' WHERE expires_at < LEAST(created_at, NOW()) + INTERVAL '1 year';
 
 SELECT 'Conservation portée à 1 an ✓' AS status, count(*) AS feuilles, min(expires_at) AS premiere_echeance FROM feuilles_penales;

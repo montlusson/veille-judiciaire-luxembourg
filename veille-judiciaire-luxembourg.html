@@ -4771,7 +4771,8 @@ let _convocDetailBlobUrl = null;
    locales et le message de dépôt le dit. Masquées à la déconnexion. À réexaminer lors de la
    bascule du module vers le NAS. */
 const FEUILLES_DB = 'veille-feuilles', FEUILLES_STORE = 'feuilles', WW_STORE = 'ww-index';
-const FEUILLES_RETENTION_MS = 366 * 86400000;
+/* Un jour de moins que la base (1 an) : sinon la copie locale renverrait une feuille purgée. */
+const FEUILLES_RETENTION_MS = 364 * 86400000;
 function _feuillesDb(){
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(FEUILLES_DB, 2);
