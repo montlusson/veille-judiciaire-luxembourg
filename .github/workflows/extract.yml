@@ -43,7 +43,8 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://lhtkvogmkebslihuwfyu.supabase.co' }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY || secrets.SUPABASE }}
-        run: python scrape_audiences.py || true
+        # Code 2 = site bloquant : l'étape échoue et GitHub prévient par e-mail.
+        run: python scrape_audiences.py || [ $? -ne 2 ]
 
       # Seul le cache d'URLs est committé (URLs publiques data.public.lu,
       # nécessaire à l'extraction incrémentale entre deux runs CI). Le push est
