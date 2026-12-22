@@ -39,3 +39,22 @@ Par ces motifs:
 déclare la société en état de faillite ;`, {});
 assert(faillite.includes('cessation des paiements'), 'aucune phrase ne doit disparaître');
 console.log('OK');
+
+/* Lettres espacées au fil d'une phrase : recollées si ce sont des formules connues. */
+const espace = parse(`Par ces motifs:
+le tribunal d o n n e a c t e à PERSONNE1.) de son accord, c o n d a m n e PERSONNE1.), se déclare c o m p é t e n t,
+déclare la demande r e c e v a b l e, la d i t fondée et laisse les points a b c d inchangés.`);
+const rendu = JSON.stringify(espace);
+assert(rendu.includes('donne acte à') && rendu.includes('condamne') && rendu.includes('compétent') && rendu.includes('recevable') && rendu.includes('la dit fondée'));
+assert(rendu.includes('a b c d'), 'une suite inconnue reste telle quelle');
+console.log('OK espaces');
+
+/* Puces illisibles et mots composés coupés. */
+const abime = JSON.stringify(parse(`Par ces motifs:
+le tribunal condamne lui-
+même la société, ci- après désignée, pour les frais de soins- und Heilkosten et les points suivants :
+\uF0B7 loyer de mars ;
+\uF0D8 arriérés de charges.`));
+assert(abime.includes('lui-même') && abime.includes('ci-après') && abime.includes('soins- und'), 'mots composés');
+assert(!/[\uE000-\uF8FF]/.test(abime) && abime.includes('loyer de mars'), 'puces');
+console.log('OK symboles');

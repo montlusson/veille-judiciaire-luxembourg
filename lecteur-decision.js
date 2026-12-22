@@ -54,11 +54,16 @@
     return SPACED[fold(joined)] || joined;
   };
 
+  /* Puces des polices Symbol/Wingdings (illisibles hors du PDF) et mots composés coupés en fin de ligne (« lui- même »). */
+  const reparer = (t) => t.replace(/\uF02D/g, '–').replace(/\uF05B/g, '[').replace(/\uF05D/g, ']').replace(/[\uF04A\uF0E0]/g, '')
+    .replace(/(?:\(cid:(?:0|127)\)|[\u0000\u007F\uE000-\uF8FF])[ \t]*/g, '• ')
+    .replace(/(\p{Ll}{2,})-[ \t]*[ \n]\s*(?!(?:und|oder|et|ou|voire|sowie|bzw)(?!\p{L}))(?=\p{Ll}{2,})/gu, '$1-');
+
   /* ---------- 2. Nettoyage ---------- */
   function cleanLines(raw) {
     const out = [];
     const notice = [];
-    const lines = raw.replace(/\r/g, '').replace(/\uFFFC/g, '').replace(/ /g, ' ').split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim());
+    const lines = recoller(reparer(raw)).replace(/\r/g, '').replace(/\uFFFC/g, '').replace(/ /g, ' ').split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim());
     lines.forEach((l, i) => {
       if (/^-{2,}\s*page suivante\s*-{2,}$/i.test(l)) return out.push('');
       if (/^\d{1,3}$/.test(l)) return;   // numéro de page isolé
@@ -108,6 +113,29 @@
   }
 
   /* ---------- 4. Analyse du document ---------- */
+  /* « c o n d a m n e » : le PDF espace les lettres et perd la limite entre les mots. On ne recolle
+     que si la suite se découpe entièrement en mots connus des formules de jugement ; sinon elle reste. */
+  const FORMULES = new Set(('à acquitte acte admet annule arrêt au autorise aux avertit avant ce ces civil commet compétent condamne confirme'
+    + ' confisque constate contre contradictoirement de déboute décharge déclare des dit donne du en entre et faits fixe fondé fondée'
+    + ' impose incompétent irrecevable jugement l la laisse le les liquide maintient met motifs non nomme or ordonne par partant'
+    + ' pénal présence prononce qui rapporte reçoit recevable rectifie réforme refixe refuse rejette renvoie réserve résilie restitution'
+    + ' révoque sa se sous statuant statue suit sursoit valide accorde désigne excepte rappelle ordonnance'
+    + ' proroge invite mettant interdit recevons autorisons disons déguerpir fait revu joint audience publique d janvier février mars'
+    + ' avril mai juin juillet août septembre octobre novembre décembre').split(' '));
+  function decouper(lettres) {
+    const best = [[]];   /* best[i] : découpage en le moins de mots des i premières lettres */
+    for (let i = 1; i <= lettres.length; i++) {
+      for (let j = Math.max(0, i - 17); j < i; j++) {
+        if (best[j] && FORMULES.has(lettres.slice(j, i).toLowerCase()) && (!best[i] || best[j].length + 1 < best[i].length)) best[i] = best[j].concat(lettres.slice(j, i));
+      }
+    }
+    return best[lettres.length];
+  }
+  const recoller = (t) => t.replace(/(?<![\p{L}\d’'])(?:\p{L}[  ]+){2,}\p{L}(?![\p{L}\d])/gu, (suite) => {
+    const mots = decouper(suite.replace(/[  ]+/g, ''));
+    return mots ? mots.join(' ') : suite;
+  });
+
   function parse(raw) {
     const { lines, notice } = cleanLines(raw);
     const blocks = toBlocks(lines).filter((b) => b !== '\u0000rule' || true);
