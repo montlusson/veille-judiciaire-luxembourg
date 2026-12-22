@@ -54,25 +54,16 @@
     + '.tb-pied{margin-top:auto;padding-top:12px;border-top:1px solid var(--row-sep)}.tb-vide{margin:6px 0 14px;text-wrap:pretty}'
     + '.tb-aide{font-size:13px;color:var(--text-muted);margin:8px 0 0;text-wrap:pretty}'
     + '.tb-volet{font-size:12px;font-weight:700;color:var(--text-muted);margin:12px 0 4px}'
-    /* Une compacte : tout doit tenir à l'écran sans défiler (grands écrans seulement). */
-    + '@media(min-width:900px){'
-    + 'main:has(.screen[data-screen="dashboard"].active){padding-top:12px;padding-bottom:12px}'
-    + '[data-screen="dashboard"]>.index-update-strip{padding:5px 14px;margin:0 0 8px!important}[data-screen="dashboard"] .index-update-info>div:last-child{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}[data-screen="dashboard"] .index-update-sub{margin:0}'
-    + '[data-screen="dashboard"] .eyebrow,[data-screen="dashboard"]>.intro{display:none}[data-screen="dashboard"] h1{font-size:22px;margin:0}[data-screen="dashboard"] .page-head,[data-screen="dashboard"] .screen-head{margin:0}'
-    + '.tb-une{display:flex;align-items:center;gap:16px;margin:8px 0 10px;padding:6px 14px}.tb-une .tb-trait{flex:1;padding:0 2px 2px}.tb-une .tb-trait input{min-height:34px;font-size:19px}.tb-une .tb-reperes{margin:0;flex-wrap:nowrap}'
-    + '.tb-grille{gap:10px}.tb-bloc{padding:10px 14px}.tb-bloc h2{font-size:15px;margin:0 0 2px}.tb-bloc h2 svg{width:16px;height:16px}'
-    + '.tb-bloc .tb-ligne{min-height:0;padding:3px 0;font-size:13px;line-height:1.3}.tb-bloc .tb-ligne small{font-size:11.5px}'
-    + '.tb-bloc .tb-volet{margin:4px 0 2px}.tb-bloc .tb-vide{margin:2px 0 6px;font-size:13px;line-height:1.35}.tb-bloc .tb-aide{margin:2px 0 4px;font-size:11.5px}'
-    + '.tb-bloc .tb-q{margin:2px 0}.tb-bloc .tb-q input{min-height:30px;font-size:13px;padding-top:4px;padding-bottom:4px}'
-    + '.tb-bloc .btn{padding:4px 10px;min-height:0;font-size:12.5px}.tb-bloc .tb-pied{padding-top:6px}'
-    + '}' });
+    /* Date de collecte : une mention discrète dans le bloc de recherche, plus de bandeau. */
+    + '.tb-sous{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:12px}.tb-sous .tb-reperes{margin:0}'
+    + '.tb-une .index-update-strip{background:none;border:0;padding:0;margin:0}.tb-une .index-update-strip[hidden]{display:none}.tb-une .index-update-info{gap:7px}'
+    + '.tb-une .index-update-dot{width:7px;height:7px;flex-basis:7px}.tb-une .index-update-label,.tb-une .index-update-sub{display:inline;font-size:12px;font-weight:400;color:var(--text-muted);margin:0 4px 0 0}' });
   document.head.append(style);
 
   /* Garde le titre (et la FAQ) puis l'introduction ; masque le reste. */
   Array.prototype.forEach.call(ecran.children, function(c, i){ if(i > 0 && !c.classList.contains('intro')) c.style.display = 'none'; });
-  var bandeau = el('div', { class: 'index-update-strip', role: 'status', style: 'margin:0 0 22px;' });
+  var bandeau = el('div', { class: 'index-update-strip', role: 'status' });
   var corps = el('div');
-  ecran.insertBefore(bandeau, ecran.firstChild);
   ecran.append(corps);
 
   var saisie = el('input', { type: 'search', autocomplete: 'off' });
@@ -82,7 +73,7 @@
   var barre = el('form', { class: 'tb-trait', role: 'search' }, [loupe, saisie, el('kbd', { text: '/', 'aria-hidden': 'true' })]);
   var grille = el('div', { class: 'tb-grille' });
   var reperes = el('div', { class: 'tb-reperes' });
-  corps.append(el('div', { class: 'tb-une' }, [barre, reperes]), grille);
+  corps.append(el('div', { class: 'tb-une' }, [barre, el('div', { class: 'tb-sous' }, [reperes, bandeau])]), grille);
 
   /* La recherche reste à portée depuis tous les écrans avec la touche « / ». */
   function allerChercher(){ showScreen('dashboard'); window.scrollTo(0, 0); saisie.focus(); }
@@ -235,9 +226,9 @@
     bandeau.replaceChildren(el('div', { class: 'index-update-info' }, [
       el('div', { class: 'index-update-dot', style: 'background:' + (vieux ? 'var(--accent-gold)' : 'var(--success-icon-bg)') }),
       el('div', {}, [
-        el('div', { class: 'index-update-label', text: L('Dernières décisions collectées le ', 'Letzte Entscheidungen erfasst am ') + jour(derniere)
+        el('div', { class: 'index-update-label', text: L('Décisions collectées le ', 'Entscheidungen erfasst am ') + jour(derniere)
           + (vieux ? L(', il y a ' + n + '\u00a0jours', ', vor ' + n + '\u00a0Tagen') : '') }),
-        el('div', { class: 'index-update-sub', text: vieux ? L('Rien de plus récent n’est cherchable.', 'Neueres ist nicht durchsuchbar.') : L('Collecte automatique quotidienne.', 'Tägliche automatische Erfassung.') })
+        el('div', { class: 'index-update-sub', text: vieux ? L('Rien de plus récent n’est cherchable.', 'Neueres ist nicht durchsuchbar.') : L('Collecte quotidienne.', 'Tägliche Erfassung.') })
       ])
     ]));
   }
