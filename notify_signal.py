@@ -81,6 +81,7 @@ import requests
 
 from lib.logutil import log
 from lib.supabase_client import get_supabase_credentials
+import notify_dossiers
 
 META_KEY = "signal_last_notified"
 MAX_LINES = 8          # juridictions listées ; les suivantes sont regroupées
@@ -110,14 +111,14 @@ def write_last(url: str, key: str, value: str) -> None:
 
 
 def fetch_new(url: str, key: str, since: str) -> list[dict]:
-    """Décisions arrivées après `since` : [{created_at, jur}], par ordre d'arrivée."""
+    """Décisions arrivées après `since` : [{created_at, jur, ref}], par ordre d'arrivée."""
     out: list[dict] = []
     start = 0
     while True:
         r = requests.get(
             f"{url}/rest/v1/decisions",
             headers={**_headers(key), "Range-Unit": "items", "Range": f"{start}-{start + PAGE - 1}"},
-            params={"select": "created_at,jur", "created_at": f"gt.{since}", "order": "created_at.asc,id.asc"},
+            params={"select": "created_at,jur,ref", "created_at": f"gt.{since}", "order": "created_at.asc,id.asc"},
             timeout=TIMEOUT)
         r.raise_for_status()
         rows = r.json()
@@ -141,7 +142,7 @@ def _clean(text: str) -> str:
     return re.sub(r"[\x00-\x1f\x7f]+", " ", str(text or "")).strip()[:80] or "Juridiction inconnue"
 
 
-def build_message(rows: list[dict], module_url: str = "") -> str:
+def build_message(rows: list[dict], module_url: str = "", dossiers: list[dict] | None = None) -> str:
     """Texte du message : total, détail par juridiction (les plus fournies d'abord), lien."""
     total = len(rows)
     counts = Counter(_clean(r.get("jur")) for r in rows)
@@ -154,6 +155,7 @@ def build_message(rows: list[dict], module_url: str = "") -> str:
     if rest:
         n_rest = sum(n for _, n in rest)
         lines.append(f"• {len(rest)} autre{'s' if len(rest) > 1 else ''} juridiction{'s' if len(rest) > 1 else ''} : {n_rest}")
+    lines.extend(notify_dossiers.lignes_message(dossiers or []))
     if module_url:
         lines.append("")
         lines.append(module_url)
@@ -219,7 +221,12 @@ def main(argv: list[str]) -> int:
             "on attend la fin du run avant d'envoyer")
         return 0
 
-    message = build_message(rows, module_url)
+    try:
+        dossiers = notify_dossiers.dossiers_touches(rows, notify_dossiers.fetch_affaires(url, key))
+    except requests.RequestException as e:
+        log(f"Convocations illisibles ({e.__class__.__name__}) : message sans le lien dossier → décision")
+        dossiers = []
+    message = build_message(rows, module_url, dossiers)
     log(f"{len(rows)} nouvelle(s) décision(s) à signaler")
     if dry:
         print("--- message (dry-run) ---\n" + message + "\n--- fin ---")

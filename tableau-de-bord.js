@@ -1,10 +1,11 @@
 /* ===================== TABLEAU DE BORD =====================
-   Fraîcheur des décisions, recherche unique, puis quatre blocs : derniers éléments publiés,
-   mes sujets (recherches du Radar, propres à ce navigateur), audiences à venir, notes.
+   Fraîcheur des décisions, recherche unique, puis cinq blocs : derniers éléments publiés,
+   mes sujets (recherches du Radar, propres à ce navigateur), audiences à venir, notes,
+   et décisions arrivées pour un dossier déjà connu par sa convocation (lien par numéro de rôle).
    Les anciens compteurs et tuiles sont seulement masqués : le script principal continue
    de les mettre à jour sans erreur.
 
-   Dépend des globaux du module : DECISIONS, ALERTS, AUDIENCES, NotesPartagees,
+   Dépend des globaux du module : DECISIONS, ALERTS, AUDIENCES, AFFAIRES_DATA, Dossiers, NotesPartagees,
    radarMatchingIds, saveAlerts, renderAlerts, renderDashboard, showScreen, openReader,
    currentLang. */
 (function(){
@@ -148,6 +149,29 @@
       bouton(L('Voir le calendrier', 'Zum Kalender'), function(){ showScreen('agenda'); }));
   }
 
+  /* Décisions des 14 derniers jours dont le numéro de rôle est celui d'une convocation déposée :
+     l'audience a eu lieu, la décision est publiée. Lien par numéro de dossier, jamais par nom. */
+  function decisionsPourDossiers(liste){
+    if(typeof Dossiers === 'undefined' || typeof AFFAIRES_DATA === 'undefined' || !AFFAIRES_DATA.length) return [];
+    var depuis = new Date(Date.now() - 14 * 86400000).toISOString();
+    var recentes = liste.filter(function(d){ return !d._admin && d.created_at >= depuis; });
+    return Dossiers.construire({ decisions: recentes, affaires: AFFAIRES_DATA }, recentes, [])
+      .filter(function(x){ return x.decisions.length; });
+  }
+  function dossiersDecides(liste){
+    var trouves = decisionsPourDossiers(liste);
+    var rows = trouves.slice(0, 3).map(function(x){
+      var d = x.decisions[0], a = x.affaire;
+      return ligne(L('Dossier ', 'Akte ') + x.num,
+        [a.juridiction, a.date_audience ? L('audience du ', 'Sitzung vom ') + jour(a.date_audience) : '', L('décision du ', 'Entscheidung vom ') + jour(d.date)].filter(Boolean).join(' · '),
+        { texte: L('Décision publiée', 'Entscheidung veröffentlicht'), fort: true }, ouvrir(d.id));
+    });
+    var b = bloc('publications', L('Décisions arrivées pour des audiences passées', 'Entscheidungen zu vergangenen Sitzungen'),
+      rows.length ? rows : [vide(L('Aucune décision récente ne correspond à une convocation déposée.', 'Keine neue Entscheidung passt zu einer hinterlegten Ladung.'))],
+      bouton(L('Voir les affaires en cours', 'Laufende Verfahren ansehen'), function(){ showScreen('affaires'); }));
+    return { bloc: b, plein: rows.length > 0 };
+  }
+
   function notes(){
     var np = window.NotesPartagees;
     var recentes = np && np.ready() ? np.recent(3) : [];
@@ -187,7 +211,10 @@
     saisie.placeholder = L('Nom, société, mot-clé, numéro de rôle…', 'Name, Firma, Stichwort, Aktenzeichen…');
     saisie.setAttribute('aria-label', L('Chercher dans les décisions, notes, affaires et feuilles pénales', 'Entscheidungen, Notizen, Verfahren und Listen durchsuchen'));
     envoyer.textContent = L('Chercher', 'Suchen');
-    grille.replaceChildren(publications(liste), sujets(liste), audiences(), notes());
+    var dd = dossiersDecides(liste);
+    var autres = [publications(liste), sujets(liste), audiences(), notes()];
+    /* Visible en premier quand une décision vient d'arriver pour un dossier connu. */
+    grille.replaceChildren.apply(grille, dd.plein ? [dd.bloc].concat(autres) : autres.concat([dd.bloc]));
   }
 
   var attente = null;

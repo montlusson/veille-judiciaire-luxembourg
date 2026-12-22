@@ -48,7 +48,7 @@
     });
 
     data.affaires.forEach(function(r){
-      var hay = norm([r.num, r.matiere, r.defendeur, r.avocat, r.stade].join(' '));
+      var hay = norm([r.num, r.juridiction, r.matiere, r.demandeur, r.defendeur, r.avocat, r.stade].join(' '));
       var score = nameScore(hay, n);
       if(score && keyOk(hay, k)) out.affaires.push({ r: r, score: score });
     });
@@ -106,6 +106,8 @@
     + '.rc-l1{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.rc-l1 label{flex:1;min-width:220px}.rc-l1 .input{font-size:18px;min-height:52px}.rc-l1 .btn{min-height:52px;padding:0 28px}'
     + '.rc-l2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}'
     + '.rc-form label{font-size:12.5px;font-weight:600;color:var(--text-muted)}.rc-form .input,.rc-form select{display:block;width:100%;margin-top:4px;min-height:44px}'
+    + '.rc-dos{border:1px solid var(--card-border);border-left:4px solid var(--accent-blue);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:12px}'
+    + '.rc-dos>strong{display:block;font:700 17px/1.3 \'Roboto Condensed\',\'Arial Narrow\',sans-serif}.rc-dos>small{display:block;margin:4px 0 8px;color:var(--text-muted);font-size:12.5px}.rc-dos .rc-res{margin:8px 0 0}'
     + '.rc-etat{margin:14px 0 8px;font-size:13.5px;color:var(--text-muted);text-wrap:pretty}'
     + '.rc-onglets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.rc-onglets button{min-height:36px}.rc-onglets [aria-pressed=true]{background:var(--sidebar-bg);color:#fff;border-color:var(--sidebar-bg)}'
     + '.rc-res{display:block;width:100%;text-align:left;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-md);padding:15px 16px;margin-bottom:10px;cursor:pointer;color:var(--text);font-size:13.5px}'
@@ -148,10 +150,11 @@
   section.insertBefore(form, anchor);
 
   var etat = el('p', { class: 'rc-etat', role: 'status' });
+  var dossiersZone = el('div');
   var onglets = el('div', { class: 'rc-onglets' });
   var liste = el('div');
   var autres = el('div');
-  gauche.prepend(etat, onglets, liste, autres);
+  gauche.prepend(etat, dossiersZone, onglets, liste, autres);
 
   function options(select, valeurs, tous){
     var garde = select.value;
@@ -196,7 +199,7 @@
     if(n.length < 3) n = '';
     if(!bruts.length && !n && !somme && !jur.champ.value && !an.champ.value){
       etatCourant = null; etat.textContent = L('Saisissez au moins un indice.', 'Bitte mindestens einen Hinweis eingeben.');
-      onglets.replaceChildren(); liste.replaceChildren(); autres.replaceChildren(); return;
+      dossiersZone.replaceChildren(); onglets.replaceChildren(); liste.replaceChildren(); autres.replaceChildren(); return;
     }
     etat.textContent = L('Recherche…', 'Suche…');
     var avert = [];
@@ -248,8 +251,10 @@
     if(somme && !termes.length && !n) cand = cand.filter(function(c){ return c.montant !== null; });
     cand.sort(function(a, b){ return b.score - a.score || String(b.d.date || '').localeCompare(String(a.d.date || '')); });
 
-    etatCourant = { res: cand, nb: nb, n: n, somme: somme, avert: avert,
-      croise: n || bruts.length ? search(data(), n, bruts.join(' '), {}) : null };
+    var croise = n || bruts.length ? search(data(), n, bruts.join(' '), {}) : null;
+    var dossiers = croise && typeof Dossiers !== 'undefined'
+      ? Dossiers.construire(data(), cand.map(function(c){ return c.d; }), croise.affaires.map(function(x){ return x.r; })) : [];
+    etatCourant = { res: cand, nb: nb, n: n, somme: somme, avert: avert, croise: croise, dossiers: dossiers };
     filtre = '';
     montrer();
   }
@@ -307,10 +312,31 @@
       indices]);
   }
 
+  /* Un dossier réunit ce que l'on sait d'un numéro de rôle : convocation déposée et décision(s) anonymisée(s). */
+  function carteDossier(x){
+    var a = x.affaire;
+    var detail = [a.juridiction, a.date_audience ? L('audience du ', 'Sitzung vom ') + jourFr(a.date_audience) : '', a.stade, a.matiere, a.defendeur, a.avocat].filter(Boolean).join(' · ');
+    var kids = [el('strong', { text: L('Dossier ', 'Akte ') + x.num }),
+      el('small', { text: L('Convocation déposée', 'Hinterlegte Ladung') + (detail ? ' · ' + detail : '') })];
+    var decs = x.decisions.map(function(d){
+      return el('button', { type: 'button', class: 'rc-res', 'data-dec': d.id }, [
+        el('strong', { text: L('Décision anonymisée · ', 'Anonymisierte Entscheidung · ') + [d.jur, jourFr(d.date)].filter(Boolean).join(' · ') }),
+        el('small', { text: (d.ref || '') + ' — ' + L('ouvrir', 'öffnen') })]);
+    });
+    if(!decs.length) kids.push(el('small', { class: 'non', text: L('Aucune décision publiée trouvée pour ce numéro. Elle peut arriver avec un délai.', 'Keine veröffentlichte Entscheidung zu dieser Nummer gefunden. Sie kann verspätet erscheinen.') }));
+    kids.push.apply(kids, decs);
+    kids.push(el('button', { type: 'button', class: 'rc-res', 'data-go': 'affaires' }, [el('small', { text: L('Voir dans « Affaires en cours »', 'In „Laufende Verfahren“ ansehen') })]));
+    return el('div', { class: 'rc-dos' }, kids);
+  }
+
   function montrer(){
     var s = etatCourant; if(!s) return;
+    var nd = (s.dossiers || []).length;
     etat.textContent = [s.res.length + '\u00a0' + L(s.res.length > 1 ? 'décisions' : 'décision', s.res.length === 1 ? 'Entscheidung' : 'Entscheidungen')]
-      .concat(s.avert).join(' · ');
+      .concat(nd ? [nd + '\u00a0' + L(nd > 1 ? 'dossiers' : 'dossier', nd > 1 ? 'Akten' : 'Akte')] : []).concat(s.avert).join(' · ');
+    dossiersZone.replaceChildren.apply(dossiersZone, nd
+      ? [el('h3', { text: L('Dossiers (convocations déposées)', 'Akten (hinterlegte Ladungen)') })].concat(s.dossiers.map(carteDossier)).concat(s.res.length ? [el('h3', { text: L('Décisions anonymisées', 'Anonymisierte Entscheidungen') })] : [])
+      : []);
     var puces = [['', L('Toutes', 'Alle'), s.res.length]].concat(ISSUES.map(function(i){
       return [i[0], L(i[1], i[2]), s.res.filter(function(r){ return r.issue.issue === i[0]; }).length];
     }).filter(function(p){ return p[2]; }));
@@ -323,16 +349,12 @@
       'Der Ausgang wird automatisch aus dem Urteilstenor gelesen, bitte im Text prüfen. Eine Übereinstimmung beweist nicht, dass es derselbe Fall ist, und das Zusammenführen von Hinweisen kann eine Person identifizierbar machen. Kein Treffer beweist nichts.') });
     var c = s.croise, lignes = [];
     if(c){
-      c.affaires.slice(0, 10).forEach(function(x){
-        lignes.push(el('button', { type: 'button', class: 'rc-res', 'data-go': 'affaires' }, [el('strong', { text: x.r.num || '' }),
-          el('small', { text: L('Affaire en cours', 'Laufendes Verfahren') + ' · ' + [x.r.matiere, x.r.defendeur, x.r.avocat, x.r.stade].filter(Boolean).join(' · ') })]));
-      });
       c.prevenus.slice(0, 10).forEach(function(x){
         lignes.push(el('button', { type: 'button', class: 'rc-res', 'data-go': 'agenda' }, [el('strong', { text: x.p.nom || '' }),
           el('small', { text: L('Feuille d’audience, homonyme possible', 'Sitzungsliste, Namensgleichheit möglich') + ' · ' + [x.au.dateAudience || x.f.dateAudience, x.f.jur].filter(Boolean).join(' · ') })]));
       });
     }
-    autres.replaceChildren.apply(autres, (lignes.length ? [el('h3', { text: L('Aussi au rôle et dans les feuilles d’audience', 'Auch in Verfahrensliste und Sitzungslisten') })].concat(lignes) : []).concat([note]));
+    autres.replaceChildren.apply(autres, (lignes.length ? [el('h3', { text: L('Aussi dans les feuilles d’audience', 'Auch in Sitzungslisten') })].concat(lignes) : []).concat([note]));
     marquer();
   }
   function marquer(){
