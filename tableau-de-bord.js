@@ -198,13 +198,34 @@
     return bloc('sujets', titre, rows.concat([note]), el('div', { class: 'tb-actions' }, [form, radar]));
   }
 
+  /* Audiences encore à venir : celles d'aujourd'hui sortent de la liste une fois leur heure passée.
+     Sans heure connue, elles restent jusqu'au soir. */
+  function jourLocal(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function prochaines(){
+    var maintenant = new Date(), auj = jourLocal(maintenant), minutes = maintenant.getHours() * 60 + maintenant.getMinutes();
+    function debut(e){ var h = /(\d{1,2})\s*[:hH]\s*(\d{2})?/.exec(e.horaire || ''); return h ? Number(h[1]) * 60 + Number(h[2] || 0) : 24 * 60; }
+    return (AUDIENCES || []).concat(_audiencesDeposees())
+      .filter(function(e){ return e.date > auj || (e.date === auj && debut(e) > minutes); })
+      .sort(function(a, b){ return a.date.localeCompare(b.date) || debut(a) - debut(b); })
+      .slice(0, 8);
+  }
+  function quand(date){
+    var demain = new Date(); demain.setDate(demain.getDate() + 1);
+    if(date === jourLocal(new Date())) return L('aujourd’hui', 'heute');
+    return date === jourLocal(demain) ? L('demain', 'morgen') : jour(date);
+  }
+  var montrees = '';
+  function empreinte(){ return jourLocal(new Date()) + JSON.stringify(prochaines().map(function(e){ return [e.date, e.horaire, e.juridiction, e.chambre]; })); }
+  /* Chaque minute, et au retour sur l'onglet : on ne redessine que si la liste a changé. */
+  function actualiser(){ if(!document.hidden && ecran.classList.contains('active') && empreinte() !== montrees) dessiner(); }
+  setInterval(actualiser, 60000);
+  document.addEventListener('visibilitychange', actualiser);
+
   function volet(texte){ return el('h3', { class: 'tb-volet', text: texte }); }
   function audiences(liste){
-    var today = new Date().toISOString().slice(0, 10);
-    var rows = (AUDIENCES || []).concat(_audiencesDeposees()).filter(function(e){ return e.date >= today; })
-      .sort(function(a, b){ return a.date.localeCompare(b.date) || String(a.horaire).localeCompare(String(b.horaire)); })
-      .slice(0, 8).map(function(e){
-        return ligne(e.juridiction, [e.chambre, e.horaire, e.habituel ? L('créneau habituel, à confirmer', 'üblicher Termin, unbestätigt') : ''].filter(Boolean).join(' · '), { texte: jour(e.date) });
+    montrees = empreinte();
+    var rows = prochaines().map(function(e){
+        return ligne(e.juridiction, [e.chambre, e.horaire, e.habituel ? L('créneau habituel, à confirmer', 'üblicher Termin, unbestätigt') : ''].filter(Boolean).join(' · '), { texte: quand(e.date) });
       });
     var aVenir = rows.length ? rows : [vide(L('Aucune audience annoncée. Vous pouvez déposer une feuille pénale dans l’écran Audiences.', 'Keine Sitzung angekündigt. Strafsitzungslisten können unter Sitzungen hochgeladen werden.'))];
     return bloc('audiences', L('Audiences', 'Sitzungen'),
