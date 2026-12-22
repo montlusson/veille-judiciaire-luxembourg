@@ -371,7 +371,7 @@
   }
 
   /* ---------- Fenêtre de lecture ---------- */
-  var panneau = document.getElementById('detail-panel'), origine = null, inertes = [];
+  var panneau = document.getElementById('detail-panel'), origine = null, retour = null, inertes = [];
   if(panneau){
     var vide = document.getElementById('detail-text-zone').innerHTML;
     var fermerBtn = T(el('button', { type: 'button', class: 'btn btn-secondary' }), '✕ Fermer', '✕ Schliessen');
@@ -381,12 +381,12 @@
     fermerBtn.addEventListener('click', fermerFenetre);
     fond.addEventListener('click', fermerFenetre);
     document.addEventListener('keydown', function(ev){
-      if(ev.key === 'Escape' && origine && !document.querySelector('.legal-modal-overlay.open')) fermerFenetre();
+      if(ev.key === 'Escape' && panneau.getAttribute('role') === 'dialog' && !document.querySelector('.legal-modal-overlay.open')) fermerFenetre();
     });
   }
   function ouvrirFenetre(depuis){
     if(!panneau || section.classList.contains('focus-mode')) return;
-    origine = depuis;
+    origine = depuis; retour = null;
     panneau.setAttribute('role', 'dialog'); panneau.setAttribute('aria-modal', 'true');
     inertes = [gauche, form, document.querySelector('aside')].filter(Boolean);
     inertes.forEach(function(x){ x.inert = true; });
@@ -403,7 +403,13 @@
     document.body.style.overflow = '';
     marquer();
     if(origine){ origine.focus(); origine = null; }
+    if(retour){ var ecran = retour; retour = null; showScreen(ecran); }
   }
+
+  /* Ouverture depuis la Une : fermer la fenêtre ramène au tableau de bord. */
+  root.lireDepuisUne = function(id){
+    showScreen('recherche'); openReader(id); ouvrirFenetre(null); retour = 'dashboard';
+  };
 
   /* Surligne les mots cherchés dans le texte ouvert. */
   function surligner(){

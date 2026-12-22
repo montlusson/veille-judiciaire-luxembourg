@@ -57,13 +57,28 @@
     /* Date de collecte : une mention discrète dans le bloc de recherche, plus de bandeau. */
     + '.tb-sous{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:12px}.tb-sous .tb-reperes{margin:0}'
     + '.tb-une .index-update-strip{background:none;border:0;padding:0;margin:0}.tb-une .index-update-strip[hidden]{display:none}.tb-une .index-update-info{gap:7px}'
-    + '.tb-une .index-update-dot{width:7px;height:7px;flex-basis:7px}.tb-une .index-update-label,.tb-une .index-update-sub{display:inline;font-size:12px;font-weight:400;color:var(--text-muted);margin:0 4px 0 0}' });
+    + '.tb-une .index-update-dot{width:7px;height:7px;flex-basis:7px}.tb-une .index-update-label,.tb-une .index-update-sub{display:inline;font-size:12px;font-weight:400;color:var(--text-muted);margin:0 4px 0 0}'
+    /* La Une tient dans la hauteur de la fenêtre : marges réduites, blocs ajustés (ajuster()). */
+    + 'main:has(.screen[data-screen=dashboard].active){padding-top:12px;padding-bottom:12px}'
+    + '@media(min-width:900px){.screen[data-screen=dashboard] .intro{margin:2px 0 0}.screen[data-screen=dashboard] .tb-une{margin:10px 0;padding:10px 16px}.tb-sous{margin-top:8px}'
+    + '.screen[data-screen=dashboard].active.tb-ajuste{display:flex;flex-direction:column}.tb-ajuste>*{flex:none}.tb-ajuste>.tb-corps{flex:1;min-height:0;display:flex;flex-direction:column}'
+    + '.tb-ajuste .tb-grille{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);gap:12px}.tb-ajuste .tb-bloc{min-height:0;overflow:hidden;padding:12px 14px}.tb-ajuste .tb-bloc>*{flex:none}'
+    + '.tb-ajuste .tb-ligne{min-height:48px;padding:5px 0;line-height:1.35}.tb-ajuste .tb-pied{padding-top:8px}.tb-ajuste .tb-pied .btn{padding:5px 9px;font-size:12px;min-height:32px}.tb-ajuste .tb-q .input{min-width:0}}'
+    + '@media(min-width:900px) and (max-height:860px){.screen[data-screen=dashboard] .intro{display:none}.screen[data-screen=dashboard] h1.title{font-size:22px}.screen[data-screen=dashboard] .eyebrow{margin-bottom:2px}.tb-ajuste .tb-trait input{min-height:36px;font-size:19px}.tb-ajuste .tb-trait{padding:2px 2px 6px}}'
+    /* Deux blocs par rangée : chaque élément tient sur une ligne, texte entier au survol. */
+    + '@media(min-width:900px){.tb-ajuste .tb-ligne{min-height:32px;padding:3px 0}.tb-ajuste .tb-ligne>span:first-child{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1;white-space:nowrap}'
+    + '.tb-ajuste .tb-ligne strong,.tb-ajuste .tb-ligne small{overflow:hidden;text-overflow:ellipsis;min-width:0}.tb-ajuste .tb-ligne strong{flex:0 1 auto}.tb-ajuste .tb-ligne small{flex:1 1 0}'
+    + '.tb-ajuste .tb-bloc h2{margin:0 0 2px;font-size:16px}.tb-ajuste .tb-volet{margin:6px 0 2px}.tb-ajuste .tb-vide{margin:4px 0}.tb-ajuste .tb-aide{margin:4px 0 0}}'
+    + '.tb-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tb-actions .tb-q{flex:1;min-width:220px;margin:0}.tb-ajuste .tb-actions .input{min-height:32px;padding:4px 9px;font-size:13px}'
+    /* Le bandeau d'alerte ne coiffe plus la Une : son message prend la place de la date de collecte. */
+    + 'body:has(.screen[data-screen=dashboard].active) #json-banner{display:none!important}'
+    + '.tb-bloc [data-cache]{display:none!important}' });
   document.head.append(style);
 
   /* Garde le titre (et la FAQ) puis l'introduction ; masque le reste. */
   Array.prototype.forEach.call(ecran.children, function(c, i){ if(i > 0 && !c.classList.contains('intro')) c.style.display = 'none'; });
   var bandeau = el('div', { class: 'index-update-strip', role: 'status' });
-  var corps = el('div');
+  var corps = el('div', { class: 'tb-corps' });
   ecran.append(corps);
 
   var saisie = el('input', { type: 'search', autocomplete: 'off' });
@@ -113,11 +128,11 @@
   }
   function bouton(texte, action){ return el('button', { class: 'btn btn-secondary', type: 'button', text: texte, click: action }); }
   function ligne(titre, detail, droite, action){
-    return el(action ? 'button' : 'div', action ? { class: 'tb-ligne', type: 'button', click: action } : { class: 'tb-ligne' },
+    return el(action ? 'button' : 'div', action ? { class: 'tb-ligne', type: 'button', click: action, title: titre + ' · ' + detail } : { class: 'tb-ligne', title: titre + ' · ' + detail },
       [el('span', {}, [el('strong', { text: titre }), el('small', { text: detail })]), droite ? el('span', { class: droite.fort ? 'tb-n' : '', text: droite.texte }) : null]);
   }
   function vide(texte){ return el('p', { class: 'tb-vide', text: texte }); }
-  function ouvrir(id){ return function(){ showScreen('recherche'); openReader(id); }; }
+  function ouvrir(id){ return function(){ if(window.lireDepuisUne) return window.lireDepuisUne(id); showScreen('recherche'); openReader(id); }; }
 
   function publications(liste){
     var rows = liste.slice().sort(function(a, b){
@@ -150,8 +165,8 @@
     form.addEventListener('submit', function(ev){ ev.preventDefault(); suivre(champ.value); });
     var radar = bouton(L('Gérer mes sujets', 'Themen verwalten'), function(){ showScreen('veille'); });
     if(!ALERTS.length)
-      return bloc('sujets', titre, [vide(L('Suivez un nom ou un sujet\u00a0: ses décisions s’afficheront ici.', 'Folgen Sie einem Namen oder Thema: Treffer erscheinen hier.')), form, note],
-        bouton(L('Choisir un thème du Radar', 'Radar-Thema wählen'), function(){ showScreen('veille'); }));
+      return bloc('sujets', titre, [vide(L('Suivez un nom ou un sujet\u00a0: ses décisions s’afficheront ici.', 'Folgen Sie einem Namen oder Thema: Treffer erscheinen hier.')), note],
+        el('div', { class: 'tb-actions' }, [form, bouton(L('Choisir un thème du Radar', 'Radar-Thema wählen'), function(){ showScreen('veille'); })]));
     var depuis = new Date(Date.now() - 7 * 86400000).toISOString();
     var rows = ALERTS.slice(0, 3).map(function(a){
       var ids = new Set(radarMatchingIds(a.kw));
@@ -160,7 +175,7 @@
         neuves ? { texte: neuves + L('\u00a0nouvelle(s)', '\u00a0neu'), fort: true } : { texte: L('rien depuis 7\u00a0jours', 'nichts seit 7\u00a0Tagen') },
         function(){ saisie.value = a.kw.split('|')[0]; barre.requestSubmit(); });
     });
-    return bloc('sujets', titre, rows.concat([form, note]), radar);
+    return bloc('sujets', titre, rows.concat([note]), el('div', { class: 'tb-actions' }, [form, radar]));
   }
 
   function volet(texte){ return el('h3', { class: 'tb-volet', text: texte }); }
@@ -217,7 +232,15 @@
       bouton(L('Choisir une décision', 'Entscheidung wählen'), function(){ showScreen('recherche'); }));
   }
 
+  var alerte = document.getElementById('json-banner');
   function fraicheur(){
+    if(alerte && alerte.style.display !== 'none' && alerte.textContent.trim()){
+      bandeau.hidden = false;
+      bandeau.replaceChildren(el('div', { class: 'index-update-info' }, [
+        el('div', { class: 'index-update-dot', style: 'background:' + (alerte.style.background || 'var(--accent-gold)') }),
+        el('div', { class: 'index-update-label', text: alerte.textContent })]));
+      return;
+    }
     var derniere = derniereArrivee();
     var n = derniere ? Math.floor((Date.now() - new Date(derniere)) / 86400000) : 0;
     bandeau.hidden = !derniere;
@@ -246,7 +269,33 @@
     /* Curseur dans la recherche à l'arrivée, une fois connecté (jamais sur l'écran de connexion). */
     if(!curseurPose && _currentUser && ecran.classList.contains('active') && document.activeElement === document.body){ curseurPose = true; saisie.focus({ preventScroll: true }); }
     grille.replaceChildren(audiences(liste), publications(liste), sujets(liste), notes());
+    ajuster();
   }
+
+  /* Hauteur de la fenêtre : on retire d'abord les explications, puis les dernières lignes
+     (au moins une par bloc). Les boutons « Voir… » restent toujours visibles. */
+  function ajuster(){
+    if(!ecran.classList.contains('active')) return;
+    var large = window.matchMedia('(min-width:900px)').matches;
+    ecran.classList.toggle('tb-ajuste', large);
+    ecran.style.height = '';
+    grille.querySelectorAll('[data-cache]').forEach(function(x){ x.removeAttribute('data-cache'); });
+    if(!large) return;
+    var haut = ecran.getBoundingClientRect().top + window.scrollY;
+    ecran.style.height = Math.max(360, window.innerHeight - haut - 12) + 'px';
+    grille.querySelectorAll('.tb-bloc').forEach(function(b){
+      function deborde(){ return b.scrollHeight > b.clientHeight + 1; }
+      function cacher(x){ if(x && deborde()) x.setAttribute('data-cache', ''); }
+      b.querySelectorAll('.tb-aide').forEach(cacher);
+      /* La rubrique vide « Décisions rendues » part avant les audiences à venir. */
+      var rien = b.querySelector('.tb-volet ~ .tb-volet ~ .tb-vide');
+      if(rien && deborde()){ b.querySelector('.tb-volet ~ .tb-volet').setAttribute('data-cache', ''); rien.setAttribute('data-cache', ''); }
+      var lignes = Array.prototype.slice.call(b.querySelectorAll('.tb-ligne'));
+      for(var i = lignes.length - 1; i > 0 && deborde(); i--) cacher(lignes[i]);
+      b.querySelectorAll('p.tb-vide + p.tb-vide').forEach(cacher);
+    });
+  }
+  window.addEventListener('resize', plusTard);
 
   var attente = null;
   function plusTard(){ clearTimeout(attente); attente = setTimeout(dessiner, 150); }
@@ -271,5 +320,6 @@
     cle.form.addEventListener('input', function(){ b.textContent = L('Suivre cette recherche', 'Dieser Suche folgen'); });
     cle.form.append(b);
   }
+  if(alerte) new MutationObserver(plusTard).observe(alerte, { attributes: true, childList: true, subtree: true });
   dessiner();
 })();
