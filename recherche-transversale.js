@@ -427,6 +427,10 @@
   }
 
   form.addEventListener('submit', function(ev){ ev.preventDefault(); chercher(); });
+  root.viderRechercheTransversale = function(){
+    form.reset(); tour++; etatCourant = null; filtre = ''; etat.textContent = '';
+    [dossiersZone, feuillesZone, onglets, liste, autres].forEach(function(z){ z.replaceChildren(); });
+  };
   onglets.addEventListener('click', function(ev){
     var b = ev.target.closest('button'); if(!b) return;
     filtre = b.dataset.issue; montrer();

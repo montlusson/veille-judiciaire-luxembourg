@@ -2792,7 +2792,20 @@ function saveAlerts(){
 function $(sel){ return document.querySelector(sel); }
 function $all(sel){ return Array.from(document.querySelectorAll(sel)); }
 
+/* Quitter un écran vide ses recherches : un mot oublié filtrait ou surlignait les autres pages. */
+function viderRecherches(ecran){
+  if(!ecran) return;
+  ecran.querySelectorAll('input[type=search], #lookup-input, #filter-juridiction, #filter-annee, #filter-type').forEach(c => {
+    if(!c.value) return;
+    c.value = '';
+    c.dispatchEvent(new Event(c.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+  });
+  if(ecran.dataset.screen === 'recherche' && typeof viderRechercheTransversale === 'function') viderRechercheTransversale();
+}
+
 function showScreen(target){
+  const quitte = document.querySelector('.screen.active');
+  if(quitte && quitte.dataset.screen !== target) viderRecherches(quitte);
   /* Le mode « lecture isolée » (decision-focus.js) ne survit à aucune navigation : ouvrir
      « Recherche & entités » volontairement donne toujours l'écran complet. */
   const _rsec = document.querySelector('.screen[data-screen="recherche"]');
@@ -7573,7 +7586,7 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="arrivee-nom.js?v=20261222k"></script>
 <script src="recherche-issue.js?v=20261221e"></script>
 <script src="dossiers.js?v=20261222c"></script>
-<script src="recherche-transversale.js?v=20261222w"></script>
+<script src="recherche-transversale.js?v=20261222g"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
 <script src="tableau-de-bord.js?v=20261222zf"></script>
 <script src="guide-pages.js?v=20261222d"></script>
