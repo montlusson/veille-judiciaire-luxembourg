@@ -1073,6 +1073,9 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
 .u47.u47.u47{width:180px;}
 .u48.u48.u48{width:110px;}
 .u49.u49.u49{width:90px;}
+/* Ancien tableau de bord : remplacé par tableau-de-bord.js. Masqué dès le premier affichage
+   (et non à la fin du chargement) ; le script principal continue de le mettre à jour. */
+.tb-ancien{display:none !important;}
 </style>
 </head>
 <body>
@@ -1327,7 +1330,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
       <p class="intro" data-i18n="dashboard_intro">Explorez les décisions de justice luxembourgeoises et suivez les affaires en cours.</p>
 
       <!-- Strip statut index — informatif uniquement, la mise à jour est automatique (pipeline hebdomadaire) -->
-      <div class="index-update-strip" id="index-update-strip">
+      <div class="index-update-strip tb-ancien" id="index-update-strip">
         <div class="index-update-info">
           <div class="index-update-dot" id="index-update-dot"></div>
           <div>
@@ -1337,7 +1340,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
         </div>
       </div>
 
-      <div class="kpi-grid">
+      <div class="kpi-grid tb-ancien">
         <button class="kpi-card kpi-dark" onclick="showScreen('recherche')" aria-label="Voir toutes les décisions indexées">
           <div class="kpi-num" id="kpi-total">0</div>
           <div class="kpi-label" data-i18n="kpi_total">Décisions indexées</div>
@@ -1372,7 +1375,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
         </button>
       </div>
 
-      <div class="action-grid">
+      <div class="action-grid tb-ancien">
         <div class="action-tile" data-target="publications" data-i18n-title="action_pubs_desc" title="Consultez les décisions qui viennent d'être publiées, par juridiction.">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="2" d="M5 9a6 6 0 0 1 12 0c0 7 3 9 3 9H2s3-2 3-9"/><path stroke-width="2" d="M9.3 21a1.94 1.94 0 0 0 3.4 0"/><circle cx="18.5" cy="4.5" r="3" fill="var(--accent-red)" stroke="none"/></svg>
           <h3 data-i18n="action_pubs_title">Publications récentes</h3>
