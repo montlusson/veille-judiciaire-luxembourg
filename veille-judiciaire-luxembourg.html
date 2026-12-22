@@ -4781,6 +4781,7 @@ function _feuillesDb(){
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
+    req.onblocked = () => reject(new Error('base locale bloquée par un autre onglet'));
   });
 }
 function _feuilleKey(file){ return `${file.name}|${file.size}|${file.lastModified || 0}`; }
@@ -4808,7 +4809,8 @@ async function restoreStoredFeuilles(){
     if(expired.length) await _feuillesTx('readwrite', s => expired.forEach(r => s.delete(r.key)));
     const have = new Set(depositedConvocFiles.filter(e => e.file).map(e => _feuilleKey(e.file)));
     const added = [];
-    (rows || []).filter(r => r.savedAt >= limit && !have.has(r.key)).forEach(r => {
+    const lues = new Set(depositedConvocFiles.map(e => e.hash).filter(Boolean));
+    (rows || []).filter(r => r.savedAt >= limit && !have.has(r.key) && !lues.has(r.hash)).forEach(r => {
       const e = { file: r.file, name: r.file.name, hash: r.hash || null, kind: r.kind, feuille: r.feuille, jur: r.jur,
         chambre: r.chambre, sourceWeek: r.sourceWeek, dateAudience: r.dateAudience, parsed: [], stored: true };
       depositedConvocFiles.push(e); added.push(e);
@@ -4840,6 +4842,7 @@ async function shareFeuilleEntry(entry){
 /* Lit les feuilles partagées de toute la rédaction (non expirées : filtre appliqué par la base)
    et ajoute celles que ce navigateur n'a pas. Envoie aussi, une fois, les feuilles gardées
    localement que la table ne connaît pas encore (déposées avant la création de la table). */
+let _feuillesEtat = null;   /* { lues, illisibles } ou { erreur } : affiché sous la liste */
 async function loadSharedFeuilles(){
   if(!_sb || !_currentUser) return;
   try {
@@ -4861,12 +4864,17 @@ async function loadSharedFeuilles(){
     rows.filter(r => !localHashes.has(r.hash) && feuilleValide(r)).forEach(r => depositedConvocFiles.push({
       file: null, name: r.file_name, hash: r.hash, kind: 'feuille', feuille: r.contenu, jur: r.jur || '', chambre: r.chambre || '',
       sourceWeek: r.source_week, dateAudience: r.date_audience, parsed: [], remote: true, uploadedBy: r.uploaded_by }));
+    _feuillesEtat = { lues: rows.length, illisibles: rows.filter(r => !feuilleValide(r)).length };
     const toPush = depositedConvocFiles.filter(e => e.kind === 'feuille' && !e.remote && e.hash && !remoteHashes.has(e.hash) && e.feuille.nb);
     for(const e of toPush) await shareFeuilleEntry(e);
     renderConvocFilesList();
     syncWhoswhoMatches();
     openFeuilleFromHash();
-  } catch(e){ console.warn('[feuilles] lecture partagée impossible', e); }
+  } catch(e){
+    console.warn('[feuilles] lecture partagée impossible', e);
+    _feuillesEtat = { erreur: e && e.message ? e.message : String(e) };
+    renderConvocFilesList();
+  }
 }
 /* Lien depuis une fiche whoswho-lu : …veille-judiciaire-luxembourg.html#feuille=<sha256>. Ouvre
    Audiences → Déposer les convocations sur la bonne feuille, une fois les feuilles chargées. */
@@ -5177,18 +5185,26 @@ function whoswholuPrevenuLink(nom){
   return `${WHOSWHOLU_URL}/?${params.toString()}`;
 }
 
+function _feuillesEtatHtml(){
+  const isDE = currentLang==='de', x = _feuillesEtat;
+  const texte = !x ? (isDE?'Redaktionsdatenbank wird gelesen…':'Lecture de la base de la rédaction…')
+    : x.erreur ? (isDE?'⚠ Redaktionsdatenbank nicht lesbar: ':'⚠ Base de la rédaction illisible : ') + x.erreur
+    : (isDE?`Redaktionsdatenbank: ${x.lues} Blatt/Blätter gelesen`:`Base de la rédaction : ${x.lues} feuille(s) lue(s)`)
+      + (x.illisibles ? (isDE?`, davon ${x.illisibles} unlesbar`:`, dont ${x.illisibles} au format illisible`) : '');
+  return `<p style="padding:8px 14px;font-size:12px;color:var(--text-muted);">${escHtml(texte)}</p>`;
+}
 function renderConvocFilesList(){
   renderWhoswhoCard();
   const el = $('#convoc-files-list');
   if(!el) return;
   if(!depositedConvocFiles.length){
-    el.innerHTML = `<div class="empty-state" style="padding:32px 18px;"><p data-i18n="convoc_files_empty" style="font-size:12.5px;">${t('convoc_files_empty')}</p></div>`;
+    el.innerHTML = `<div class="empty-state" style="padding:32px 18px;"><p data-i18n="convoc_files_empty" style="font-size:12.5px;">${t('convoc_files_empty')}</p></div>` + _feuillesEtatHtml();
     return;
   }
   const isDE = currentLang==='de';
   const nStored = depositedConvocFiles.filter(e => e.kind === 'feuille' && !e.remote).length;
   const clearBtn = nStored ? `<div style="padding:8px 14px;border-bottom:1px solid var(--row-sep);"><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;" onclick="clearStoredFeuilles()" title="${isDE?'Für die ganze Redaktion gelöscht; 6 Monate Aufbewahrung':'Retirées pour toute la rédaction ; conservation de 6 mois'}">${isDE?'Meine Sitzungsblätter entfernen':'Retirer mes feuilles'} (${nStored})</button></div>` : '';
-  el.innerHTML = clearBtn + depositedConvocFiles.map((entry, i) => {
+  el.innerHTML = _feuillesEtatHtml() + clearBtn + depositedConvocFiles.map((entry, i) => {
     const sel = i === _selectedConvocFileIdx;
     return `<div class="archive-pdf-row" role="button" tabindex="0" data-clavier style="cursor:pointer;${sel?'background:var(--row-sep);':''}" onclick="openConvocFileDetail(${i})">
       <div class="archive-pdf-icon">PDF</div>
@@ -6451,7 +6467,7 @@ async function authOnSession(session){
   loadAnnotationsFromSupabase();
   if(window.NotesPartagees) NotesPartagees.load();
   _logConnexion();
-  restoreStoredFeuilles().then(loadSharedFeuilles);
+  Promise.race([restoreStoredFeuilles(), new Promise(ok => setTimeout(ok, 3000))]).then(loadSharedFeuilles);
   loadWhoswhoIndex();
 }
 
