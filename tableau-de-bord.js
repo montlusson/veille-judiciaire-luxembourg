@@ -59,7 +59,10 @@
     + '.tb-une .index-update-strip{background:none;border:0;padding:0;margin:0}.tb-une .index-update-strip[hidden]{display:none}.tb-une .index-update-info{gap:7px}'
     + '.tb-une .index-update-dot{width:7px;height:7px;flex-basis:7px}.tb-une .index-update-label,.tb-une .index-update-sub{display:inline;font-size:12px;font-weight:400;color:var(--text-muted);margin:0 4px 0 0}'
     /* La Une tient dans la hauteur de la fenêtre : marges réduites, blocs ajustés (ajuster()). */
-    + 'main:has(.screen[data-screen=dashboard].active){padding-top:12px;padding-bottom:12px}'
+    + 'main:has(.screen[data-screen=dashboard].active){padding-top:12px;padding-bottom:12px;max-width:1760px;margin-inline:auto;width:100%}'
+    /* Grands écrans : texte et marges suivent la largeur. */
+    + '@media(min-width:1700px) and (min-height:900px){.tb-grille{gap:18px}.tb-ajuste .tb-bloc{padding:22px 28px}.tb-ajuste .tb-bloc h2{font-size:20px}.tb-ajuste .tb-ligne{min-height:60px}'
+    + '.tb-ajuste .tb-ligne strong{font-size:16px}.tb-ajuste .tb-ligne small,.tb-ajuste .tb-ligne>span+span{font-size:14px}.tb-ajuste .tb-vide{font-size:15.5px}}'
     + '@media(min-width:900px){.screen[data-screen=dashboard] .intro{margin:2px 0 0}.screen[data-screen=dashboard] .tb-une{margin:10px 0;padding:10px 16px}.tb-sous{margin-top:8px}'
     + '.screen[data-screen=dashboard].active.tb-ajuste{display:flex;flex-direction:column}.tb-ajuste>*{flex:none}.tb-ajuste>.tb-corps{flex:1;min-height:0;display:flex;flex-direction:column}'
     + '.tb-ajuste .tb-grille{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);gap:12px}.tb-ajuste .tb-bloc{min-height:0;overflow:hidden;padding:12px 14px}.tb-ajuste .tb-bloc>*{flex:none}'
@@ -142,7 +145,7 @@
   function publications(liste){
     var rows = liste.slice().sort(function(a, b){
       return String(b.date || '').localeCompare(String(a.date || '')) || String(b.created_at || '').localeCompare(String(a.created_at || ''));
-    }).slice(0, 6).map(function(d){
+    }).slice(0, 8).map(function(d){
       var societe = d.entities && d.entities.societes && d.entities.societes[0];
       return ligne(societe ? societe + ' · ' + d.ref : d.ref, [d.jur, d.type].filter(Boolean).join(' · '), { texte: jour(d.date) }, ouvrir(d.id));
     });
@@ -173,7 +176,7 @@
       return bloc('sujets', titre, [vide(L('Suivez un nom ou un sujet\u00a0: ses décisions s’afficheront ici.', 'Folgen Sie einem Namen oder Thema: Treffer erscheinen hier.')), note],
         el('div', { class: 'tb-actions' }, [form, bouton(L('Choisir un thème du Radar', 'Radar-Thema wählen'), function(){ showScreen('veille'); })]));
     var depuis = new Date(Date.now() - 7 * 86400000).toISOString();
-    var rows = ALERTS.slice(0, 6).map(function(a){
+    var rows = ALERTS.slice(0, 8).map(function(a){
       var ids = new Set(radarMatchingIds(a.kw));
       var neuves = liste.filter(function(d){ return ids.has(String(d.id)) && d.created_at >= depuis && recente(d); }).length;
       return ligne(a.kw.split('|')[0], ids.size + L(' décision(s) au total', ' Entscheidung(en) insgesamt'),
@@ -188,7 +191,7 @@
     var today = new Date().toISOString().slice(0, 10);
     var rows = (AUDIENCES || []).concat(_audiencesDeposees()).filter(function(e){ return e.date >= today; })
       .sort(function(a, b){ return a.date.localeCompare(b.date) || String(a.horaire).localeCompare(String(b.horaire)); })
-      .slice(0, 6).map(function(e){
+      .slice(0, 8).map(function(e){
         return ligne(e.juridiction, [e.chambre, e.horaire, e.habituel ? L('créneau habituel, à confirmer', 'üblicher Termin, unbestätigt') : ''].filter(Boolean).join(' · '), { texte: jour(e.date) });
       });
     var aVenir = rows.length ? rows : [vide(L('Aucune audience annoncée. Vous pouvez déposer une feuille pénale dans l’écran Audiences.', 'Keine Sitzung angekündigt. Strafsitzungslisten können unter Sitzungen hochgeladen werden.'))];

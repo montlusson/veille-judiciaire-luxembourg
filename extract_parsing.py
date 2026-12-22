@@ -121,6 +121,21 @@ def parse_date(text: str, year_hint: int) -> str | None:
     return f"{year_hint}-01-01"
 
 
+def date_nom_fichier(stem: str) -> str | None:
+    """Date en tête du nom de fichier (AAAAMMJJ). La source inverse parfois jour et mois
+    (AAAAJJMM) : on ne permute que si la première lecture est impossible."""
+    m = re.match(r"(20\d\d)(\d\d)(\d\d)", stem)
+    if not m:
+        return None
+    annee, a, b = (int(x) for x in m.groups())
+    for mois, jour in ((a, b), (b, a)):
+        try:
+            return datetime(annee, mois, jour).strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    return None
+
+
 def parse_ref(text: str, filename: str) -> str:
     """Extrait la référence de décision depuis le texte ou le nom de fichier."""
     m = RE_REF.search(text[:2000])
@@ -210,9 +225,7 @@ def process_pdf(pdf_bytes: bytes, filename: str, source: dict, year: int, zip_ur
         # fichier (AAAAMMJJ_...) est plus sûr, et sert aussi de référence.
         stem = re.sub(r"[ _]?pseudonymis\w*(?:\s*\(\d+\))?$", "", Path(filename).stem)
         ref  = stem.replace("_", " ")[:60]
-        m = re.match(r"(20\d\d)(\d\d)(\d\d)", stem)
-        if m:
-            date = f"{m[1]}-{m[2]}-{m[3]}"
+        date = date_nom_fichier(stem) or date
     amounts  = parse_amounts(text)
     societes = parse_societes(text)
     lawyers  = parse_lawyers(text)
