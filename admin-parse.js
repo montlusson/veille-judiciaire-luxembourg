@@ -51,12 +51,13 @@
     return 'https://ja.public.lu/' + rangeDir(+m[1]) + '/' + m[1] + '.pdf';
   }
 
+  /* L'ECLI et le suffixe du rôle priment sur le texte : un arrêt d'appel cite le tribunal. */
   function juridictionOf(text, ecli, role){
-    if(/Cour administrative/i.test(text)) return 'Cour administrative';
-    if(/Tribunal administratif/i.test(text)) return 'Tribunal administratif';
     if(ecli && /:CADM:/.test(ecli)) return 'Cour administrative';
     if(ecli && /:TADM:/.test(ecli)) return 'Tribunal administratif';
-    return /C$/.test(role) ? 'Cour administrative' : 'Tribunal administratif';
+    if(/C$/.test(role)) return 'Cour administrative';
+    if(/Cour administrative/i.test(text)) return 'Cour administrative';
+    return 'Tribunal administratif';
   }
 
   function parseBlock(block, fileNum, fileSuffix, headerDate){

@@ -1,0 +1,95 @@
+/* ===================== DÉPÔT DE PDF — DÉCISIONS ADMINISTRATIVES =====================
+   La rédaction enregistre elle-même les PDF (ja.public.lu interdit les robots) puis les dépose
+   dans « Ajouter des décisions administratives ». Le fichier est lu dans le navigateur, avec
+   PDF.js, et n'est envoyé nulle part. On en tire un bloc de texte écrit dans la zone de collage :
+   AdminParse le lit ensuite comme une liste copiée, avec le même aperçu avant enregistrement. */
+(function(root){
+  'use strict';
+
+  var MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  var PAGES = 2;                       /* l'en-tête et l'objet du recours sont au début */
+  var TAILLE_MAX = 10 * 1024 * 1024;
+
+  /* Texte du PDF + nom du fichier → bloc à coller, ou null si aucun numéro de rôle. */
+  function bloc(texte, nom, rangeDir){
+    var t = String(texte || '').replace(/ /g, ' ').replace(/[ \t]+/g, ' ');
+    /* L'arrêt d'appel cite aussi le « n° … du rôle » du jugement attaqué : celui-là vient en dernier. */
+    var role = /Num[ée]ro du r[ôo]le\s*:\s*([0-9]{4,6}[A-Z]{0,2})/i.exec(t) || /^([0-9]{4,6}[A-Z]{0,2})(?![0-9])/i.exec(String(nom || ''))
+      || /N°\s*([0-9]{4,6}[A-Z]{0,2})\s+du\s+r[ôo]le/i.exec(t);
+    if(!role) return null;
+    role = role[1].toUpperCase();
+    var chiffres = role.replace(/[A-Z]+$/, ''), fichier = chiffres + (/C$/.test(role) ? 'C' : '');
+    var url = 'https://ja.public.lu/' + rangeDir(+chiffres) + '/' + fichier + '.pdf';
+    var d = /Audience publique(?:\s+[a-zé]+)?\s+du\s+(\d{1,2})(?:er)?\s+([A-Za-zéûÉ]+)\s+(\d{4})/i.exec(t);
+    var mois = d ? MOIS.indexOf(d[2].toLowerCase()) + 1 : 0;
+    if(!mois) return { role: role, date: false, texte: url };
+
+    /* L'objet du recours s'arrête au début de la décision elle-même. */
+    var objet = t.slice(d.index + d[0].length);
+    var fin = objet.search(/\b(ARR[ÊE]T|JUGEMENT|ORDONNANCE|LA COUR|LE TRIBUNAL)\b|\bVu (la requête|l[’']acte)/);
+    objet = objet.slice(0, fin < 0 ? 600 : fin).replace(/[_=*-]{3,}/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 900);
+
+    var deux = function(n){ return (n < 10 ? '0' : '') + n; };
+    var matiere = /en mati[èe]re\s+(?:de\s+|d[’'])([A-Za-zÀ-ÿ' -]{3,60}?)\s*$/i.exec(objet);
+    var chambre = /\b([1-9])(?:re|e|ème)\s+chambre/i.exec(t.slice(0, d.index));
+    var infos = (matiere ? 'TYPE DE CONTENTIEUX : ' + matiere[1].charAt(0).toUpperCase() + matiere[1].slice(1) + ' | ' : '') +
+      'INSTANCE : ' + (/C$/.test(role) ? 'Cour' : 'Tribunal') + (chambre ? ' | CHAMBRE : ' + chambre[1] : '');
+    var ecli = /ECLI:LU:[A-Z]{2,8}:[0-9]{4}:[A-Za-z0-9]{1,20}/.exec(t);
+    return { role: role, date: true, texte: url + '\n' + fichier + '.pdf ' + deux(+d[1]) + '/' + deux(mois) + '/' + d[3] + '\n' +
+      'N° ' + role + ' du rôle ' + (ecli ? ecli[0] : '') + ' ' + infos + ' Audience publique du ' + +d[1] + ' ' + MOIS[mois - 1] + ' ' + d[3] + '\n' + objet };
+  }
+
+  if(typeof module !== 'undefined' && module.exports){ module.exports = { bloc: bloc }; return; }
+  root.AdminPdf = { bloc: bloc };
+
+  function tx(fr, de){ return typeof currentLang !== 'undefined' && currentLang === 'de' ? de : fr; }
+  function dire(msg){ var m = document.querySelector('#admin-pdf-msg'); if(m) m.textContent = msg; }
+
+  async function lire(fichier){
+    for(var i = 0; typeof pdfjsLib === 'undefined' && i < 50; i++) await new Promise(function(r){ setTimeout(r, 100); });
+    var pdf = await pdfjsLib.getDocument({ data: await fichier.arrayBuffer(), isEvalSupported: false }).promise;
+    var texte = '';
+    for(var p = 1; p <= Math.min(PAGES, pdf.numPages); p++){
+      var contenu = await (await pdf.getPage(p)).getTextContent();
+      contenu.items.forEach(function(it){ texte += it.str + (it.hasEOL ? '\n' : ''); });
+      texte += '\n';
+    }
+    return texte;
+  }
+
+  async function deposer(liste){
+    var fichiers = Array.prototype.filter.call(liste || [], function(f){ return /\.pdf$/i.test(f.name); }).slice(0, 25);
+    if(!fichiers.length){ dire(tx('Aucun PDF dans ce dépôt.', 'Keine PDF-Datei dabei.')); return; }
+    dire(tx('Lecture…', 'Wird gelesen…'));
+    var blocs = [], illisibles = [], sansDate = [];
+    for(var i = 0; i < fichiers.length; i++){
+      var f = fichiers[i];
+      try {
+        var b = f.size <= TAILLE_MAX ? bloc(await lire(f), f.name, AdminParse.rangeDir) : null;
+        if(!b){ illisibles.push(f.name); continue; }
+        if(!b.date) sansDate.push(f.name);
+        blocs.push(b.texte);
+      } catch(e){ console.warn('[PDF administratif] lecture impossible', e); illisibles.push(f.name); }
+    }
+    var zone = document.querySelector('#admin-paste');
+    if(!zone) return;
+    if(blocs.length){
+      zone.value = (zone.value ? zone.value + '\n\n' : '') + blocs.join('\n\n');
+      zone.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    dire([blocs.length + ' ' + tx('PDF lu(s). Vérifiez l’aperçu avant d’enregistrer.', 'PDF gelesen. Vor dem Speichern die Vorschau prüfen.'),
+      sansDate.length ? tx('Date non trouvée : ', 'Datum nicht gefunden: ') + sansDate.join(', ') : '',
+      illisibles.length ? tx('Non lu : ', 'Nicht gelesen: ') + illisibles.join(', ') : ''].filter(Boolean).join(' '));
+  }
+
+  function zoneDe(e){ return e.target && e.target.closest ? e.target.closest('.pubs-admin') : null; }
+  document.addEventListener('change', function(e){
+    if(e.target && e.target.id === 'admin-pdf'){ deposer(e.target.files).then(function(){ e.target.value = ''; }); }
+  });
+  document.addEventListener('dragover', function(e){ if(zoneDe(e)) e.preventDefault(); });
+  document.addEventListener('drop', function(e){
+    if(!zoneDe(e) || !e.dataTransfer || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    deposer(e.dataTransfer.files);
+  });
+})(typeof window !== 'undefined' ? window : this);
