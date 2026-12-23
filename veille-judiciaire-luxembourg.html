@@ -785,7 +785,7 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .ww-pill.is-probable{background:transparent;border-style:dashed;}
 .ww-pill:hover{background:rgba(94,113,161,.18);}
 .ww-note{font-size:12px;color:var(--text-faint);margin:0 0 8px;}
-/* Recoupement whoswho : bloc d'état + synthèse */
+/* Recoupement Personnalités : bloc d'état + synthèse */
 .ww-card{display:flex;gap:16px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;
   border:1px solid var(--card-border);background:var(--card-bg);border-radius:var(--radius-lg);padding:16px 20px;margin:0 0 16px;}
 .ww-card.has-hits{border-color:var(--accent-red);background:var(--accent-red-tint);}
@@ -1082,7 +1082,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
    (et non à la fin du chargement) ; le script principal continue de le mettre à jour. */
 .tb-ancien{display:none !important;}
 </style>
-<link rel="stylesheet" href="uniforme.css?v=20261223e">
+<link rel="stylesheet" href="uniforme.css?v=20261223z">
 </head>
 <body>
 
@@ -3544,13 +3544,13 @@ const FAQ_CONTENT = {
       ["Sujets, notes et fiches", [
         ["Comment suivre un sujet ?", "<p>Enregistrez un mot-clé ou un nom dans la page «Mes sujets» ou dans le bloc du même nom sur le tableau de bord\u00a0: les jugements associés s’affichent. Cette page ne regarde pas les dates d’audience. Vos mots-clés restent dans votre navigateur, et les notifications n’arrivent que si l’outil est ouvert.</p>"],
         ["Qui voit les notes ?", "<p>Toute la rédaction, avec la signature de leur auteur.</p>"],
-        ["Qu’est-ce que whoswho-lu ?", "<p>L’annuaire de la rédaction sur les personnalités du Luxembourg.</p>"],
-        ["Que veut dire « Fiche » à côté d’un nom ?", "<p>La personne a une fiche dans whoswho-lu ; elle s’ouvre dans une fenêtre sans quitter l’outil. Un contour en pointillé signale un prénom seulement proche : il peut s’agir d’un homonyme.</p>"]
+        ["Qu’est-ce que «Personnalités» ?", "<p>L’annuaire de la rédaction sur les personnalités du Luxembourg.</p>"],
+        ["Que veut dire « Fiche » à côté d’un nom ?", "<p>La personne a une fiche dans Personnalités ; elle s’ouvre dans une fenêtre sans quitter l’outil. Un contour en pointillé signale un prénom seulement proche : il peut s’agir d’un homonyme.</p>"]
       ]],
       ["Identifier une personne", [
-        ["Comment faire ?", "<p>Ouvrez le jugement et cliquez sur « Identifier la personne concernée ». Vous y croisez les indices du texte avec les annuaires professionnels et whoswho-lu, et notez le résultat : à vérifier, aucune correspondance, confirmé ou écarté. La rédaction le voit, pour ne pas refaire le travail.</p>"],
+        ["Comment faire ?", "<p>Ouvrez le jugement et cliquez sur « Identifier la personne concernée ». Vous y croisez les indices du texte avec les annuaires professionnels et Personnalités, et notez le résultat : à vérifier, aucune correspondance, confirmé ou écarté. La rédaction le voit, pour ne pas refaire le travail.</p>"],
         ["Pourquoi une justification est-elle demandée ?", "<p>Pour une décision pénale, l’article 10 du RGPD encadre strictement le traitement. Il faut cocher au moins un critère (fonction publique ou profession réglementée, faits déjà publics, implication volontaire), confirmer qu’il ne s’agit ni d’une victime, ni d’un témoin, ni d’un proche, ni d’un mineur, et écrire une justification. Elle est enregistrée.</p>"],
-        ["Que devient le résultat ?", "<p>Une piste confirmée peut être liée à la fiche whoswho-lu (« Lier dans whoswho-lu »). Les pistes expirent après six mois, sauf suivi éditorial.</p>"]
+        ["Que devient le résultat ?", "<p>Une piste confirmée peut être liée à la fiche Personnalités («Lier dans Personnalités»). Les pistes expirent après six mois, sauf suivi éditorial.</p>"]
       ]],
       ["Confidentialité et cadre légal", [
         ["Sur quelle base reposent les jugements affichés ?", "<p>Ceux de data.public.lu sont publiés par les juridictions sous licence CC BY-ND 4.0. Leur usage journalistique relève des articles 6 et 85 du RGPD.</p>"],
@@ -3583,13 +3583,13 @@ const FAQ_CONTENT = {
       ["Themen, Notizen und Profile", [
         ["Wie verfolge ich ein Thema?", "<p>Speichern Sie ein Stichwort oder einen Namen auf der Seite «Meine Themen» oder im gleichnamigen Block der Übersicht: Die passenden Urteile erscheinen. Diese Seite prüft keine Sitzungstermine. Ihre Stichwörter bleiben in Ihrem Browser; Benachrichtigungen kommen nur bei geöffnetem Tool.</p>"],
         ["Wer sieht die Notizen?", "<p>Die ganze Redaktion, mit dem Namen der Verfasserin oder des Verfassers.</p>"],
-        ["Was ist whoswho-lu?", "<p>Das Verzeichnis der Redaktion über Persönlichkeiten in Luxemburg.</p>"],
-        ["Was bedeutet das Profil-Zeichen neben einem Namen?", "<p>Die Person hat ein Profil in whoswho-lu; es öffnet sich in einem Fenster. Ein gestrichelter Rand bedeutet, dass nur der Vorname ähnlich ist: Es kann eine Namensgleichheit sein.</p>"]
+        ["Was ist «Persönlichkeiten»?", "<p>Das Verzeichnis der Redaktion über Persönlichkeiten in Luxemburg.</p>"],
+        ["Was bedeutet das Profil-Zeichen neben einem Namen?", "<p>Die Person hat ein Profil in Persönlichkeiten; es öffnet sich in einem Fenster. Ein gestrichelter Rand bedeutet, dass nur der Vorname ähnlich ist: Es kann eine Namensgleichheit sein.</p>"]
       ]],
       ["Eine Person identifizieren", [
-        ["Wie geht das?", "<p>Öffnen Sie das Urteil und klicken Sie auf « Beteiligte Person identifizieren ». Sie gleichen die Hinweise im Text mit Berufsverzeichnissen und whoswho-lu ab und halten das Ergebnis fest: zu prüfen, keine Übereinstimmung, bestätigt oder verworfen. Die Redaktion sieht es.</p>"],
+        ["Wie geht das?", "<p>Öffnen Sie das Urteil und klicken Sie auf « Beteiligte Person identifizieren ». Sie gleichen die Hinweise im Text mit Berufsverzeichnissen und Persönlichkeiten ab und halten das Ergebnis fest: zu prüfen, keine Übereinstimmung, bestätigt oder verworfen. Die Redaktion sieht es.</p>"],
         ["Warum wird eine Begründung verlangt?", "<p>Bei Strafentscheidungen regelt Artikel 10 DSGVO die Verarbeitung streng. Mindestens ein Kriterium ankreuzen (öffentliches Amt oder reglementierter Beruf, bereits öffentliche Tatsachen, freiwillige Beteiligung), bestätigen, dass es sich weder um Opfer, Zeugen, Angehörige noch Minderjährige handelt, und eine Begründung schreiben. Sie wird protokolliert.</p>"],
-        ["Was passiert mit dem Ergebnis?", "<p>Eine bestätigte Spur kann mit dem whoswho-lu-Profil verknüpft werden. Spuren verfallen nach sechs Monaten, außer bei redaktioneller Beobachtung.</p>"]
+        ["Was passiert mit dem Ergebnis?", "<p>Eine bestätigte Spur kann mit dem Persönlichkeiten-Profil verknüpft werden. Spuren verfallen nach sechs Monaten, außer bei redaktioneller Beobachtung.</p>"]
       ]],
       ["Datenschutz und rechtlicher Rahmen", [
         ["Auf welcher Grundlage werden die Urteile gezeigt?", "<p>Jene von data.public.lu veröffentlichen die Gerichte unter der Lizenz CC BY-ND 4.0. Die journalistische Nutzung fällt unter Artikel 6 und 85 DSGVO.</p>"],
@@ -4904,7 +4904,7 @@ async function clearStoredFeuilles(){
   loadSharedFeuilles();
 }
 
-/* Recoupement avec whoswho-lu : même mécanisme que les liens Avocats des convocations
+/* Recoupement avec Personnalités-lu : même mécanisme que les liens Avocats des convocations
    (lien profond, la recherche se fait dans whoswho-lu, connecté), mais sur le NOM DU PRÉVENU
    — jamais sur l'avocat plaidant. La recherche par nom de whoswho-lu est globale (toutes
    catégories) dès qu'un nom est saisi : un avocat poursuivi y est donc trouvé comme n'importe
@@ -5022,7 +5022,7 @@ function _wwAvocat(champ){
 function _wwPills(nom){
   return whoswhoMatches(nom).map(({ f, exact }) => {
     const label = [f.cat, f.headline].filter(Boolean).join(' — ');
-    const title = (exact ? 'Fiche whoswho-lu : ' : 'Fiche whoswho-lu (prénom proche, homonymie possible) : ') + f.first + ' ' + f.last + (label ? ' — ' + label : '');
+    const title = (exact ? 'Fiche personnalités : ' : 'Fiche personnalités (prénom proche, homonymie possible) : ') + f.first + ' ' + f.last + (label ? ' — ' + label : '');
     const href = `${WHOSWHOLU_URL}/#personne=${encodeURIComponent(f.id)}`;
     return `<a class="ww-pill${exact ? '' : ' is-probable'}" href="${escHtml(href)}" title="${escHtml(title)}">${WHOSWHO_ICON} ${currentLang === 'de' ? 'Karte' : 'Fiche'}${f.cat ? ' · ' + escHtml(window.FichesAffaires && FichesAffaires.actif ? FichesAffaires.qualites(f).join(', ') : f.cat) : ''}</a>`;
   }).join('');
@@ -5073,7 +5073,7 @@ async function syncWhoswhoMatches(){
       if(error) throw error;
     }
     _wwSyncInfo = { state: 'done', sent: missing.length, total: wanted.size, msg: '' };
-    if(missing.length) console.info('[whoswho] ' + missing.length + ' correspondance(s) transmise(s) à whoswho-lu');
+    if(missing.length) console.info('[whoswho] ' + missing.length + ' correspondance(s) transmise(s) à Personnalités-lu');
   } catch(e){
     console.warn('[whoswho] transmission des correspondances impossible', e);
     _wwSyncInfo = { state: 'error', sent: 0, total: 0, msg: e && e.message ? e.message : String(e) };
@@ -5115,40 +5115,40 @@ function renderWhoswhoCard(){
   if(window.PrevenusAgenda) return PrevenusAgenda.carte(el);
   const isDE = currentLang === 'de';
   const feuilles = depositedConvocFiles.filter(e => e.kind === 'feuille');
-  const title = `<div class="ww-card-title">${isDE ? 'Abgleich mit dem whoswho-Verzeichnis' : 'Recoupement avec l\'annuaire whoswho'}</div>
-    <div class="ww-card-sub">${isDE ? 'whoswho ist das von der Redaktion geführte Personenverzeichnis. Eine „Karte“ fasst zusammen, wer eine Person ist.' : 'whoswho est l\'annuaire des personnalités tenu par la rédaction. Une « fiche » résume qui est une personne.'}</div>`;
+  const title = `<div class="ww-card-title">${isDE ? 'Abgleich mit dem Persönlichkeiten-Verzeichnis' : 'Recoupement avec l\'annuaire Personnalités'}</div>
+    <div class="ww-card-sub">${isDE ? '«Persönlichkeiten» ist das von der Redaktion geführte Personenverzeichnis. Eine „Karte“ fasst zusammen, wer eine Person ist.' : '«Personnalités» est l\'annuaire des personnalités tenu par la rédaction. Une « fiche » résume qui est une personne.'}</div>`;
   const card = (cls, body, actions = '') => { el.innerHTML = `<div class="ww-card ${cls}"><div>${title}${body}</div>${actions ? `<div class="ww-card-actions">${actions}</div>` : ''}</div>`; };
   if(!feuilles.length){
     return card('', `<div class="ww-card-sub" style="font-size:13.5px;">${isDE
-      ? 'Legen Sie Sitzungsblätter (Strafsachen) oder eine Berufungsliste ab: die Namen der Angeklagten werden mit den rund 13 000 Profilen von whoswho verglichen.'
-      : 'Déposez des feuilles d\'audience pénales ou un relevé d\'appel : les noms des prévenus sont comparés aux quelque 13 000 fiches de l\'annuaire whoswho.'}</div>`);
+      ? 'Legen Sie Sitzungsblätter (Strafsachen) oder eine Berufungsliste ab: die Namen der Angeklagten werden mit den rund 13 000 Profilen von Persönlichkeiten verglichen.'
+      : 'Déposez des feuilles d\'audience pénales ou un relevé d\'appel : les noms des prévenus sont comparés aux quelque 13 000 fiches de l\'annuaire Personnalités.'}</div>`);
   }
   if(_wwState === 'idle' || _wwState === 'loading'){
     return card('', `<div class="ww-card-main"><span class="ww-spin" aria-hidden="true"></span>${isDE ? 'Verzeichnis wird geladen…' : 'Chargement de l\'annuaire…'}</div>
       <div class="ww-card-sub">${isDE ? 'Einen Moment: Der Abgleich startet automatisch.' : 'Un instant : le recoupement démarre automatiquement.'}</div>`);
   }
   if(_wwState === 'unavailable'){
-    return card('', `<div class="ww-card-main">${isDE ? 'whoswho ist nicht erreichbar' : 'L\'annuaire whoswho est injoignable'}</div>
+    return card('', `<div class="ww-card-main">${isDE ? 'Persönlichkeiten ist nicht erreichbar' : 'L\'annuaire Personnalités est injoignable'}</div>
       <div class="ww-card-sub">${isDE ? 'Der Abgleich ist nicht möglich, Ihre Blätter bleiben unberührt.' : 'Le recoupement est impossible pour le moment ; vos feuilles ne sont pas affectées.'}</div>`,
       `<button type="button" class="ww-btn" onclick="retryWhoswhoIndex()">${isDE ? 'Erneut versuchen' : 'Réessayer'}</button>`);
   }
   const groups = _wwSummary(false);
   const nPersons = new Set(feuilles.flatMap(e => e.feuille.audiences.flatMap(a => a.prevenus.map(p => p.nom))).filter(n => _wwSplitPrevenu(n))).size;
-  const sync = _wwSyncInfo.state === 'running' ? (isDE ? 'Übermittlung an whoswho…' : 'Transmission à whoswho…')
-    : _wwSyncInfo.state === 'error' ? `⚠ ${isDE ? 'Nicht an whoswho übermittelt' : 'Non transmis à whoswho'} (${escHtml(_wwSyncInfo.msg)})`
-    : _wwSyncInfo.state === 'done' && groups.length ? `✓ ${isDE ? 'In whoswho signalisiert: dort als „zu prüfen“ markiert' : 'Signalé dans whoswho : les fiches y sont marquées « à vérifier »'}` : '';
+  const sync = _wwSyncInfo.state === 'running' ? (isDE ? 'Übermittlung an Persönlichkeiten…' : 'Transmission à Personnalités…')
+    : _wwSyncInfo.state === 'error' ? `⚠ ${isDE ? 'Nicht an Persönlichkeiten übermittelt' : 'Non transmis à Personnalités'} (${escHtml(_wwSyncInfo.msg)})`
+    : _wwSyncInfo.state === 'done' && groups.length ? `✓ ${isDE ? 'In Persönlichkeiten signalisiert: dort als „zu prüfen“ markiert' : 'Signalé dans Personnalités : les fiches y sont marquées « à vérifier »'}` : '';
   if(!groups.length){
     return card('', `<div class="ww-card-main">✓ ${isDE ? 'Keine Übereinstimmung' : 'Aucune correspondance'}</div>
-      <div class="ww-card-sub">${isDE ? `Keine der ${nPersons} genannten Personen hat ein whoswho-Profil.` : `Parmi les ${nPersons} personnes citées, aucune n'a de fiche dans l'annuaire whoswho.`}</div>`);
+      <div class="ww-card-sub">${isDE ? `Keine der ${nPersons} genannten Personen hat ein Persönlichkeiten-Profil.` : `Parmi les ${nPersons} personnes citées, aucune n'a de fiche dans l'annuaire Personnalités.`}</div>`);
   }
   const nStrong = groups.filter(g => g.exact).length, nWeak = groups.length - nStrong;
   const nFiles = new Set(groups.flatMap(g => g.occ.map(o => o.idx))).size;
   const nPro = window.FichesAffaires && FichesAffaires.actif ? groups.filter(g => FichesAffaires.reglementee(g.f)).length : 0;
   const lignePro = nPro ? `<div class="ww-card-main">${nPro} ${isDE ? (nPro > 1 ? 'mögliche reglementierte Berufe unter den Angeklagten' : 'möglicher reglementierter Beruf unter den Angeklagten') : (nPro > 1 ? 'professions réglementées possibles parmi les prévenus' : 'profession réglementée possible parmi les prévenus')}</div>` : '';
-  card('has-hits', `${lignePro}<div class="ww-card-main">${groups.length} ${isDE ? 'whoswho-Profile betroffen' : (groups.length > 1 ? 'fiches de l\'annuaire concernées' : 'fiche de l\'annuaire concernée')}</div>
+  card('has-hits', `${lignePro}<div class="ww-card-main">${groups.length} ${isDE ? 'Persönlichkeiten-Profile betroffen' : (groups.length > 1 ? 'fiches de l\'annuaire concernées' : 'fiche de l\'annuaire concernée')}</div>
       <div class="ww-card-sub">${nStrong} ${isDE ? 'mit gleichem Vornamen' : 'avec le même prénom'}${nWeak ? ` · ${nWeak} ${isDE ? 'mit abweichendem Vornamen' : 'avec un prénom différent'}` : ''} — ${isDE ? 'in' : 'dans'} ${nFiles} ${isDE ? 'Blättern' : 'feuille' + (nFiles > 1 ? 's' : '')}.${sync ? `<br>${sync}` : ''}</div>`,
     `<button type="button" class="ww-btn" onclick="openWhoswhoSummary()">${isDE ? 'Übereinstimmungen ansehen' : 'Voir les correspondances'}</button>
-     <a class="ww-btn secondary" href="${escHtml(WHOSWHOLU_URL + '/?cat=Justice&sub=__veille_a_verifier__')}" target="_blank" rel="noopener">${isDE ? 'In whoswho bestätigen oder verwerfen' : 'Confirmer ou écarter dans whoswho'} ↗</a>`);
+     <a class="ww-btn secondary" href="${escHtml(WHOSWHOLU_URL + '/?cat=Justice&sub=__veille_a_verifier__')}" target="_blank" rel="noopener">${isDE ? 'In Persönlichkeiten bestätigen oder verwerfen' : 'Confirmer ou écarter dans Personnalités'} ↗</a>`);
 }
 
 function openWhoswhoSummary(){
@@ -5183,7 +5183,7 @@ function openWhoswhoSummary(){
       + sec(isDE ? 'Gleicher Name und Vorname' : 'Même nom et même prénom', strong)
       + (showWeak ? sec(isDE ? 'Gleicher Name, anderer Vorname — genau prüfen' : 'Même nom, prénom différent — à vérifier de près', weak) : '');
   zone.innerHTML = `<div class="ww-panel">
-    <h2>${isDE ? 'Übereinstimmungen mit whoswho' : 'Correspondances avec whoswho'}</h2>
+    <h2>${isDE ? 'Übereinstimmungen mit Persönlichkeiten' : 'Correspondances avec Personnalités'}</h2>
     <p class="ww-card-sub">${isDE ? 'Jede Zeile ist eine mögliche Person, nicht bestätigt: derselbe Name beweist keine Identität. Prüfen Sie das Profil (Funktion, Beruf, Geburtsdatum) bevor Sie etwas verknüpfen.'
       : 'Chaque ligne est une personne possible, jamais confirmée : un même nom ne prouve pas une même identité. Ouvrez la fiche pour vérifier (fonction, profession, date de naissance) avant de lier quoi que ce soit.'}</p>
     ${weak.length ? `<div class="ww-seg" role="group" aria-label="${isDE ? 'Filter' : 'Filtre'}">
@@ -5234,7 +5234,7 @@ function renderConvocFilesList(){
       <div class="archive-pdf-icon">PDF</div>
       <div class="archive-pdf-main">
         <div class="archive-pdf-name">${escHtml(entry.name)}</div>
-        <div class="archive-pdf-meta">${jour ? `<strong>${escHtml(jour)}</strong> · ` : ''}${escHtml(entry.jur)}${entry.chambre?' · '+escHtml(entry.chambre):''} · ${entry.kind==='feuille' ? escHtml(String(Number(entry.feuille.nb)||0))+' '+(isDE?(Number(entry.feuille.nb)===1?'Angeklagter':'Angeklagte'):(Number(entry.feuille.nb)>1?'prévenus':'prévenu'))+(_wwEntryMatchCount(entry)?` · <span class="ww-pill" style="margin-left:0;">${_wwEntryMatchCount(entry)} whoswho</span>`:'') : entry.parsed.length+' '+(isDE?'Verfahren':(entry.parsed.length>1?'affaires':'affaire'))}</div>
+        <div class="archive-pdf-meta">${jour ? `<strong>${escHtml(jour)}</strong> · ` : ''}${escHtml(entry.jur)}${entry.chambre?' · '+escHtml(entry.chambre):''} · ${entry.kind==='feuille' ? escHtml(String(Number(entry.feuille.nb)||0))+' '+(isDE?(Number(entry.feuille.nb)===1?'Angeklagter':'Angeklagte'):(Number(entry.feuille.nb)>1?'prévenus':'prévenu'))+(_wwEntryMatchCount(entry)?` · <span class="ww-pill" style="margin-left:0;">${_wwEntryMatchCount(entry)} ${_wwEntryMatchCount(entry)>1?(isDE?'Persönlichkeiten':'personnalités'):(isDE?'Persönlichkeit':'personnalité')}</span>`:'') : entry.parsed.length+' '+(isDE?'Verfahren':(entry.parsed.length>1?'affaires':'affaire'))}</div>
       </div>
     </div>`;
   }).join('') + clearBtn;
@@ -5297,7 +5297,7 @@ function openConvocFileDetail(idx){
           ${isDE?'Notiz hinzufügen':'Ajouter une note'}
         </button>
       </div>
-      ${entry.kind==='feuille' ? `<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">${isDE?'Mit der Redaktion geteilt (1 Jahr Aufbewahrung)':'Partagé avec la rédaction (conservé 1 an)'}${entry.remote?` · ${isDE?'PDF nicht gespeichert, nur der analysierte Inhalt wird geteilt — hochgeladen von':'PDF non conservé, seul le contenu analysé est partagé — déposé par'} ${escHtml(entry.uploadedBy||'—')}`:''}</div>${_wwState==='unavailable'?`<p class="ww-note">${isDE?'whoswho-Abgleich nicht verfügbar (Namensindex nicht geladen).':'Recoupement whoswho indisponible (index de noms non chargé).'}</p>`:_wwState==='loading'?`<p class="ww-note">${isDE?'whoswho-Abgleich wird geladen…':'Recoupement whoswho en cours de chargement…'}</p>`:''}<div style="margin-bottom:12px;">${feuilleRows}</div>` : entry.parsed.length ? `<div style="margin-bottom:12px;">${affaireRows}</div>` : ''}
+      ${entry.kind==='feuille' ? `<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">${isDE?'Mit der Redaktion geteilt (1 Jahr Aufbewahrung)':'Partagé avec la rédaction (conservé 1 an)'}${entry.remote?` · ${isDE?'PDF nicht gespeichert, nur der analysierte Inhalt wird geteilt — hochgeladen von':'PDF non conservé, seul le contenu analysé est partagé — déposé par'} ${escHtml(entry.uploadedBy||'—')}`:''}</div>${_wwState==='unavailable'?`<p class="ww-note">${isDE?'Persönlichkeiten-Abgleich nicht verfügbar (Namensindex nicht geladen).':'Recoupement Personnalités indisponible (index de noms non chargé).'}</p>`:_wwState==='loading'?`<p class="ww-note">${isDE?'Persönlichkeiten-Abgleich wird geladen…':'Recoupement Personnalités en cours de chargement…'}</p>`:''}<div style="margin-bottom:12px;">${feuilleRows}</div>` : entry.parsed.length ? `<div style="margin-bottom:12px;">${affaireRows}</div>` : ''}
     </div>
     ${blobUrl ? `<iframe id="convoc-detail-iframe" class="viewer-iframe" style="height:60vh;" title="${escHtml(entry.name)}" src="${blobUrl}"></iframe>` : ''}`;
 }
@@ -6816,8 +6816,8 @@ const RAPPR_PROFESSIONS = [
     note:"Aucune page CGU/mentions légales n'existe sur le site (confirmé — footer ne contient qu'une politique RGPD). Absence de cadre écrit ≠ autorisation : à clarifier directement avec le Collège médical avant tout usage répété.",
     note_de:"Auf der Website existiert keine Seite mit Nutzungsbedingungen (bestätigt — die Fußzeile enthält nur eine Datenschutzrichtlinie). Fehlen eines schriftlichen Rahmens ≠ Erlaubnis: vor jeder wiederholten Nutzung direkt beim Collège médical klären."},
   {id:'pharmaciens', name:'Pharmaciens, psychothérapeutes', name_de:'Apotheker, Psychotherapeuten', organe:'Collège médical', url:'https://collegemedical.lu/fr/professionals', whoswho_sub:'Pharmaciens',
-    note:"Aucune page CGU/mentions légales n'existe sur le site (confirmé — footer ne contient qu'une politique RGPD). Absence de cadre écrit ≠ autorisation : à clarifier directement avec le Collège médical avant tout usage répété. Psychothérapeutes non couverts par whoswho-lu : passer directement par le registre officiel.",
-    note_de:"Auf der Website existiert keine Seite mit Nutzungsbedingungen (bestätigt — die Fußzeile enthält nur eine Datenschutzrichtlinie). Fehlen eines schriftlichen Rahmens ≠ Erlaubnis: vor jeder wiederholten Nutzung direkt beim Collège médical klären. Psychotherapeuten sind in whoswho-lu nicht erfasst: direkt über das offizielle Register suchen."},
+    note:"Aucune page CGU/mentions légales n'existe sur le site (confirmé — footer ne contient qu'une politique RGPD). Absence de cadre écrit ≠ autorisation : à clarifier directement avec le Collège médical avant tout usage répété. Psychothérapeutes non couverts par Personnalités : passer directement par le registre officiel.",
+    note_de:"Auf der Website existiert keine Seite mit Nutzungsbedingungen (bestätigt — die Fußzeile enthält nur eine Datenschutzrichtlinie). Fehlen eines schriftlichen Rahmens ≠ Erlaubnis: vor jeder wiederholten Nutzung direkt beim Collège médical klären. Psychotherapeuten sind in Persönlichkeiten nicht erfasst: direkt über das offizielle Register suchen."},
   {id:'notaires',  name:'Notaires', name_de:'Notare', organe:'Chambre des notaires du Grand-Duché', url:'https://www.notariat.lu/trouver-notaire', whoswho_sub:'Notaires',
     note:"Aucune page CGU/mentions légales n'existe sur le site (confirmé — footer ne contient qu'un copyright et un lien RGPD). Absence de cadre écrit ≠ autorisation : à clarifier directement avec la Chambre des notaires.",
     note_de:"Auf der Website existiert keine Seite mit Nutzungsbedingungen (bestätigt — die Fußzeile enthält nur ein Copyright und einen DSGVO-Link). Fehlen eines schriftlichen Rahmens ≠ Erlaubnis: direkt bei der Notarkammer klären."},
@@ -6966,8 +6966,8 @@ function _ragRenderBody(){
     ? `Unbestätigte Spuren werden nach ${RAPPR_RETENTION_MOIS} Monaten gelöscht.`
     : `Une piste non confirmée est supprimée après ${RAPPR_RETENTION_MOIS} mois.`;
   const introTxt = isDE
-    ? `Suchen Sie zuerst in whoswho-lu (internes Redaktionsverzeichnis) — es deckt bereits diese ${RAPPR_PROFESSIONS.length} reglementierten Berufe ab. Kein Treffer? Öffnen Sie das offizielle Register der Kammer. Tragen Sie anschließend das Ergebnis unten ein — der Vorgang wird mit Ihrer Kennung protokolliert und mit der gesamten Redaktion geteilt.`
-    : `Recherchez d'abord dans whoswho-lu (répertoire interne de la rédaction) — il couvre déjà ces ${RAPPR_PROFESSIONS.length} professions réglementées. Aucun résultat ? Ouvrez le registre officiel de l'ordre. Consignez ensuite le résultat ci-dessous — l'action est journalisée avec votre identifiant et partagée avec toute la rédaction.`;
+    ? `Suchen Sie zuerst in Persönlichkeiten (internes Redaktionsverzeichnis) — es deckt bereits diese ${RAPPR_PROFESSIONS.length} reglementierten Berufe ab. Kein Treffer? Öffnen Sie das offizielle Register der Kammer. Tragen Sie anschließend das Ergebnis unten ein — der Vorgang wird mit Ihrer Kennung protokolliert und mit der gesamten Redaktion geteilt.`
+    : `Recherchez d'abord dans Personnalités (répertoire interne de la rédaction) — il couvre déjà ces ${RAPPR_PROFESSIONS.length} professions réglementées. Aucun résultat ? Ouvrez le registre officiel de l'ordre. Consignez ensuite le résultat ci-dessous — l'action est journalisée avec votre identifiant et partagée avec toute la rédaction.`;
 
   body.innerHTML = `
     <div class="rappr-retention-box">⏱ ${expiryTxt}</div>
@@ -6978,7 +6978,7 @@ function _ragRenderBody(){
           <div class="rappr-card-name">${escHtml(isDE ? p.name_de : p.name)}</div>
           <div class="rappr-card-organe">${escHtml(p.organe)}</div>
           <div class="rappr-card-actions">
-            <a class="rappr-btn rappr-btn-primary" href="${whoswholuLink(p.whoswho_sub, p.id==='avocats' ? (d.entities?.lawyers?.[0]||'') : '')}" target="_blank" rel="noopener">${isDE?'In whoswho-lu suchen':'Rechercher dans whoswho-lu'}</a>
+            <a class="rappr-btn rappr-btn-primary" href="${whoswholuLink(p.whoswho_sub, p.id==='avocats' ? (d.entities?.lawyers?.[0]||'') : '')}" target="_blank" rel="noopener">${isDE?'In Persönlichkeiten suchen':'Rechercher dans Personnalités'}</a>
             <a class="rappr-btn rappr-btn-secondary" href="${p.url}" target="_blank" rel="noopener">${isDE?'Kein Treffer? Offizielles Register':'Aucun résultat ? Registre officiel'}</a>
           </div>
           <details class="rappr-card-note">
@@ -7070,7 +7070,7 @@ function _ragLoadHistory(){
             <span>· ${escHtml(r.journaliste_email||'—')}</span>
             <span>· ${new Date(r.created_at).toLocaleDateString(isDE?'de-LU':'fr-LU')}</span>
             ${r.expires_at ? `<span>· ${isDE?'läuft ab am':'expire le'} ${new Date(r.expires_at).toLocaleDateString(isDE?'de-LU':'fr-LU')}</span>` : `<span>· ${isDE?'langfristige Aufbewahrung (redaktionelle Weiterverfolgung)':'conservation longue (suivi éditorial)'}</span>`}
-            ${(r.statut==='confirme' && r.candidat) ? `<button type="button" class="btn btn-secondary" style="font-size:12px;padding:4px 10px;" onclick="${escHtml(`_ragLinkWhoswho(${JSON.stringify(p.id)},${JSON.stringify(r.candidat)})`)}">${isDE?'In whoswho-lu verknüpfen →':'Lier dans whoswho-lu →'}</button>` : ''}
+            ${(r.statut==='confirme' && r.candidat) ? `<button type="button" class="btn btn-secondary" style="font-size:12px;padding:4px 10px;" onclick="${escHtml(`_ragLinkWhoswho(${JSON.stringify(p.id)},${JSON.stringify(r.candidat)})`)}">${isDE?'In Persönlichkeiten verknüpfen →':'Lier dans Personnalités →'}</button>` : ''}
           </div>`).join('');
       });
     });
@@ -7530,7 +7530,7 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="publications.js?v=20261223d"></script>
 <script src="agenda-depots.js?v=20261222u"></script>
 <script src="convoc-popup.js?v=20261223b"></script>
-<script src="fiche-popup.js?v=20261222p"></script>
+<script src="fiche-popup.js?v=20261223q"></script>
 <script src="onglet-whoswho.js?v=20261222j"></script>
 <script src="arrivee-nom.js?v=20261223b"></script>
 <script src="recherche-issue.js?v=20261221e"></script>
@@ -7538,13 +7538,13 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="recherche-transversale.js?v=20261222g"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
 <script src="tableau-de-bord.js?v=20261223d"></script>
-<script src="fiches-affaires.js?v=20261223e"></script>
+<script src="fiches-affaires.js?v=20261223q"></script>
 <script src="agenda-affaires.js?v=20261223d"></script>
 <script src="ics-prevenus.js?v=20261223a"></script>
 <script src="accusations.js?v=20261223a"></script>
-<script src="prevenus-agenda.js?v=20261223n"></script>
+<script src="prevenus-agenda.js?v=20261223q"></script>
 <script src="guide-pages.js?v=20261223d"></script>
-<script src="traduction-de.js?v=20261223"></script>
+<script src="traduction-de.js?v=20261223q"></script>
 <script>
 (function(){
   var overlay = document.getElementById('rpt-offline-overlay');

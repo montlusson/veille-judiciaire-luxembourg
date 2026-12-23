@@ -146,7 +146,7 @@
     if(!t.length) return null;
     var vues = t.filter(function(x){ return x.etat !== 'non'; }), ecartees = t.filter(function(x){ return x.etat === 'non'; });
     var zone = el('div', 'fa-bloc');
-    zone.appendChild(el('h4', 'fa-titre', L('Dans le who\u2019s\u00a0who', 'Im Who\u2019s\u00a0who')));
+    zone.appendChild(el('h4', 'fa-titre', L('Dans Personnalités', 'In Persönlichkeiten')));
     if(vues.some(function(x){ return !x.mandat; })) zone.appendChild(alerte());
     vues.forEach(function(x){
       var p = el('div', 'fa-p'), tete = el('div'), actions = el('div', 'fa-actions');
@@ -182,7 +182,7 @@
   function bilan(liste){
     if(_wwState === 'idle') loadWhoswhoIndex().then(renderAffaires);
     if(_wwState !== 'ready') return _wwState === 'unavailable'
-      ? L('Essai, index who\u2019s who inaccessible', 'Test, Who\u2019s-who-Index nicht erreichbar')
+      ? L('Essai, index Personnalités inaccessible', 'Test, Persönlichkeiten-Index nicht erreichbar')
       : L('Essai, chargement des fiches…', 'Test, Karten werden geladen…');
     var avec = 0, n = { personne: 0, societe: 0, autre: 0 };
     liste.forEach(function(a){

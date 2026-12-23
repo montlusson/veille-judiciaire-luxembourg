@@ -192,7 +192,7 @@
       grille.appendChild(b);
     }
     zone.appendChild(grille);
-    zone.appendChild(el('p', 'ag-s', L('● fiche who\u2019s\u00a0who · ■ accusation à relever · tiret, aucun des\u00a0deux', '● Who\u2019s\u00a0who-Karte · ■ Vorwurf · Strich, keines von\u00a0beiden')));
+    zone.appendChild(el('p', 'ag-s', L('● fiche personnalités · ■ accusation à\u00a0relever', '● Persönlichkeitenkarte · ■\u00a0Vorwurf')));
 
     if(jour){
       var avec = parDate[jour].filter(potentiel), autres = parDate[jour].filter(autre);
@@ -238,7 +238,7 @@
     var vus = tous.filter(function(x){ return !mot || (x.num + ' ' + x.preventions + ' ' + x.chambre).toLowerCase().indexOf(mot) !== -1; });
     var info = el('p', 'ag-s', vus.length + ' ' + L(vus.length > 1 ? 'prévenus' : 'prévenu', vus.length === 1 ? 'Angeklagter' : 'Angeklagte'));
     if(_wwState === 'loading' || _wwState === 'idle') info.textContent += L(' · chargement des fiches…', ' · Karten werden geladen…');
-    if(_wwState === 'unavailable') info.textContent += L(' · who\u2019s who inaccessible', ' · Who\u2019s who nicht erreichbar');
+    if(_wwState === 'unavailable') info.textContent += L(' · Personnalités inaccessible', ' · Persönlichkeiten nicht erreichbar');
     info.setAttribute('aria-live', 'polite');
     zone.appendChild(info);
     if(!vus.length){
@@ -294,7 +294,7 @@
     var jourJ = iso(new Date()), tous = tries.filter(function(x){
       return potentiel(x) && x.date_audience >= jourJ && x.date_audience.slice(0, 7) === jourJ.slice(0, 7);
     });
-    var choix = [['tous', L('Tous', 'Alle'), tous], ['fiche', '● Who\u2019s\u00a0who', tous.filter(aFiche)],
+    var choix = [['tous', L('Tous', 'Alle'), tous], ['fiche', '● ' + L('Personnalités', 'Persönlichkeiten'), tous.filter(aFiche)],
       ['acc', '■ ' + L('Accusation', 'Vorwurf'), tous.filter(aAccusation)]];
     var avec = choix.filter(function(c){ return c[0] === etat.filtre; })[0][2];
     var rangees = avec.filter(pro).concat(avec.filter(function(x){ return !pro(x); }));
@@ -357,7 +357,7 @@
   /* Page de dépôt : le recoupement tient en une ligne d'état ; le détail est dans « Prévenus ». */
   function carte(zone){
     var ligneCarte = el('div', 'pa-carte'), texte = el('div'), actions = el('div', 'pa-carte-actions');
-    var t = el('h3', 'ag-h', 'Who\u2019s\u00a0who');
+    var t = el('h3', 'ag-h', L('Personnalités', 'Persönlichkeiten'));
     texte.appendChild(t);
     function dire(a, classe){ texte.appendChild(el('div', classe || '', a)); }
     var feuilles = depositedConvocFiles.filter(function(e){ return e.kind === 'feuille'; });
@@ -378,14 +378,14 @@
         dire(n + ' ' + L(n > 1 ? 'fiches concernées' : 'fiche concernée', n > 1 ? 'Karten betroffen' : 'Karte betroffen')
           + (pros ? L(', dont ' + pros + (pros > 1 ? ' professions réglementées' : ' profession réglementée'),
               ', davon ' + pros + (pros > 1 ? ' reglementierte Berufe' : ' reglementierter Beruf')) : ''));
-        var envoi = _wwSyncInfo.state === 'running' ? L('Transmission à who\u2019s\u00a0who…', 'Übermittlung an Who\u2019s\u00a0who…')
-          : _wwSyncInfo.state === 'error' ? L('Non transmis à who\u2019s\u00a0who', 'Nicht an Who\u2019s\u00a0who übermittelt') + ' (' + _wwSyncInfo.msg + ')'
-          : _wwSyncInfo.state === 'done' ? L('Signalé dans who\u2019s\u00a0who, à vérifier', 'In Who\u2019s\u00a0who signalisiert, zu prüfen') : '';
+        var envoi = _wwSyncInfo.state === 'running' ? L('Transmission à Personnalités…', 'Übermittlung an Persönlichkeiten…')
+          : _wwSyncInfo.state === 'error' ? L('Non transmis à Personnalités', 'Nicht an Persönlichkeiten übermittelt') + ' (' + _wwSyncInfo.msg + ')'
+          : _wwSyncInfo.state === 'done' ? L('Signalé dans Personnalités, à vérifier', 'In Persönlichkeiten signalisiert, zu prüfen') : '';
         if(envoi) dire(envoi, 'ag-s');
         var voir = el('button', 'fa-b', L('Voir les prévenus', 'Angeklagte ansehen'));
         voir.type = 'button';
         voir.addEventListener('click', function(){ switchAgendaTab('prevenus'); dessiner(); });
-        var lien = el('a', 'fa-b', L('Vérifier dans who\u2019s\u00a0who', 'In Who\u2019s\u00a0who prüfen'));
+        var lien = el('a', 'fa-b', L('Vérifier dans Personnalités', 'In Persönlichkeiten prüfen'));
         lien.href = WHOSWHOLU_URL + '/?cat=Justice&sub=__veille_a_verifier__';
         lien.target = '_blank';
         lien.rel = 'noopener';
@@ -411,7 +411,7 @@
     + '#pa-vue .ag-tete.pa-tete{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:start;width:100%}'
     + '.pa-gauche{display:block;min-width:0}.pa-droite{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}'
     + '.pa-acc{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border:1px solid var(--text);border-left-width:5px;border-radius:2px}'
-    + '.pa-filtres{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pa-filtres .fa-b[aria-pressed="true"]{border:2px solid var(--text);font-weight:700}'
+    + '.pa-filtres{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}.pa-filtres .fa-b[aria-pressed="true"]{border:2px solid var(--text);font-weight:700}'
     + '@container (max-width:380px){#pa-vue .ag-tete.pa-tete{grid-template-columns:minmax(0,1fr)}.pa-droite{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;margin-top:4px}}#pa-vue .fa-bloc{margin:6px 0 2px}#pa-vue .ag-ligne{padding:12px 0}'
     + '#pa-vue .pa-liste{container-type:inline-size}.pa-cols>div{min-width:0}@container (min-width:620px){.pa-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}}'
     + '.pa-cols>div{display:flex;flex-direction:column;border:1px solid var(--card-border);border-radius:12px;padding:14px 16px}.pa-cols>div>.ag-h{align-self:flex-start}'

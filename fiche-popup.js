@@ -133,7 +133,7 @@
     }catch(e){
       if(moi !== demande) return;
       message(L('Fiche indisponible', 'Karte nicht verfügbar'), e.message === '404'
-        ? L('Cette fiche n’existe plus dans whoswho-lu.', 'Diese Karte gibt es in whoswho-lu nicht mehr.')
+        ? L('Cette fiche n’existe plus dans Personnalités.', 'Diese Karte gibt es in Persönlichkeiten nicht mehr.')
         : L('La fiche n’a pas pu être chargée. Vérifiez la connexion, puis réessayez.', 'Die Karte konnte nicht geladen werden. Verbindung prüfen und erneut versuchen.'));
     }
   };

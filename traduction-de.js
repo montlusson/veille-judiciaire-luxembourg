@@ -49,7 +49,7 @@
     'Ajouter un numéro manuellement (ex. 54533C)…':'Aktenzeichen manuell hinzufügen (z. B. 54533C)…',
     'Ajouter':'Hinzufügen', 'Surveiller':'Beobachten', 'Surveillée':'Beobachtet', 'Surveillé':'Beobachtet',
     'Retirer':'Entfernen', 'Copié':'Kopiert', "Copier le numéro d'affaire":'Aktenzeichen kopieren',
-    'Rechercher dans whoswho-lu':'In whoswho-lu suchen',
+    'Rechercher dans Personnalités':'In Persönlichkeiten suchen',
     'Chambres du Tribunal administratif':'Kammern des Verwaltungsgerichts',
     "Aucune affaire surveillée pour l'instant.":'Noch keine Verfahren beobachtet.',
     'N° non trouvé dans les données actuelles':'Aktenzeichen in den aktuellen Daten nicht gefunden',
