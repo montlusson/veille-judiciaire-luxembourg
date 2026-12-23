@@ -12,4 +12,7 @@ assert(!ok('Jean', 'Jean-Paul'));
 assert(ok('Benoît Albert Maurice', 'Benoit'));
 assert(ok('Marie', 'Marie Anne'));
 assert(!ok('Paul', 'Pierre'));
+assert(!ok('Marc Jean', 'Marc André'));
+assert(!ok('Jean-Luc Paul', 'Jean-Luc Marie'));
+assert(ok('Marc', 'Marc André'));
 console.log('ok');

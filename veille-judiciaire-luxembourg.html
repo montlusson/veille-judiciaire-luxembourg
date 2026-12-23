@@ -4922,25 +4922,29 @@ function _prevenuSearchName(nom){
   return _invertLawyerName(clean);
 }
 /* ── Index de noms whoswho-lu (GET /api/names-index, jeton Supabase en Bearer) ───────────
-   13 000 fiches réduites à id / nom / prénom / catégorie / intitulé court. Gardé 24 h dans
+   13 000 fiches réduites à id / nom / prénom / catégorie / intitulé court. Gardé 1 h dans
    IndexedDB ; la correspondance est calculée ICI, dans le navigateur : aucun nom de prévenu
    ne part vers whoswho. Ne s'applique qu'aux prévenus (feuilles pénales, relevé d'appel),
    jamais au champ « Avocat(s) » : un avocat poursuivi est trouvé, un avocat plaidant non. */
 const WW_INDEX_URL = 'https://whoswho-lu.pages.dev/api/names-index';
-const WW_INDEX_TTL_MS = 24 * 3600 * 1000;
+const WW_INDEX_TTL_MS = 3600 * 1000;   // une fiche créée dans la journée doit être recoupée
 let _wwByLast = null, _wwState = 'idle';   // idle | loading | ready | unavailable
 const _wwCache = new Map();               // nom de prévenu -> correspondances (vidé quand l'index change)
+let _wwEcartes = new Set();               // « fiche|nom » écartés comme homonymes dans Personnalités
 
 function _wwNorm(s){
   return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
-/* Un prénom composé compte pour un seul : « Jean-Luc » ne correspond pas à « Jean-Pierre ». */
+/* Un prénom composé compte pour un seul : « Jean-Luc » ne correspond pas à « Jean-Pierre ».
+   Les prénoms présents des deux côtés doivent tous concorder ; des prénoms en plus d'un seul côté
+   restent admis. */
 function _wwTete(prenoms){
   return _wwNorm((prenoms || '').replace(/\([^)]*\)/g, ' ').trim().split(/\s+/)[0]).split(' ').filter(Boolean).length;
 }
 function _wwMemePrenom(f, p){
   const k = Math.max(f._tete, p.tete);
-  return k > 0 && f._first.length >= k && p.first.length >= k && p.first.slice(0, k).every((t, i) => t === f._first[i]);
+  const n = Math.min(f._first.length, p.first.length);
+  return k > 0 && n >= k && p.first.slice(0, n).every((t, i) => t === f._first[i]);
 }
 function _wwBuild(payload){
   const base = payload && payload.base, extra = (payload && payload.extra) || { rows: [], hidden: [] };
@@ -4948,6 +4952,7 @@ function _wwBuild(payload){
   const byId = new Map();
   base.rows.forEach(r => byId.set(r[0], { id: r[0], last: r[1], first: r[2], cat: base.cats[r[3]] || '', headline: r[4] || '', sub: r[5] || [] }));
   (extra.hidden || []).forEach(id => byId.delete(id));
+  _wwEcartes = new Set((extra.dismissed || []).map(d => d[0] + '|' + d[1]));
   /* Fiche modifiée : les champs que l'édition ne renseigne pas gardent leur valeur de base. */
   (extra.rows || []).forEach(r => {
     const prev = byId.get(r[0]) || {};
@@ -5011,7 +5016,12 @@ function _wwSplitPrevenu(nom){
   if(i === 0 || i === words.length) return null;
   return { last: _wwNorm(words.slice(0, i).join(' ')), first: _wwNorm(words.slice(i).join(' ')).split(' ').filter(Boolean), tete: _wwTete(words.slice(i).join(' ')) };
 }
+/* Ce qui s'affiche : sans les homonymes écartés par la rédaction. */
 function whoswhoMatches(nom){
+  return _wwCandidats(nom).filter(({ f }) => !_wwEcartes.has(f.id + '|' + _wwNorm(nom)));
+}
+/* Toutes les correspondances, écartées comprises : Personnalités garde la trace des audiences. */
+function _wwCandidats(nom){
   if(!_wwByLast) return [];
   if(_wwCache.has(nom)) return _wwCache.get(nom);
   const p = _wwSplitPrevenu(nom);
@@ -5058,7 +5068,7 @@ async function syncWhoswhoMatches(){
     const wanted = new Map();
     depositedConvocFiles.forEach(entry => {
       if(entry.kind !== 'feuille' || !entry.hash) return;
-      entry.feuille.audiences.forEach(au => au.prevenus.forEach(p => whoswhoMatches(p.nom).forEach(({ f, exact }) => {
+      entry.feuille.audiences.forEach(au => au.prevenus.forEach(p => _wwCandidats(p.nom).forEach(({ f, exact }) => {
         const id = _wwMatchId(f.id, entry.hash, au.dateAudience, p.nom);
         if(wanted.has(id)) return;
         wanted.set(id, { id, fiche_id: f.id, fiche_nom: (f.first + ' ' + f.last).trim(), prevenu_nom: p.nom, exact,
