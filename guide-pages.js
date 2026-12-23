@@ -31,9 +31,9 @@
        'Die Urteile werden systematisch anonymisiert. Um Namen (Personen oder Gesellschaften) zu finden, nutzen Sie die angebotenen Werkzeuge.']],
     veille: [
       ['Enregistrez un mot-clé ou un nom et les jugements associés s’affichent ici',
-       'Le radar ne regarde pas les dates d’audience (voir ' + lien('agenda', 'Audiences') + '). Vos mots-clés restent dans ce navigateur.'],
+       'Cette page ne regarde pas les dates d’audience (voir ' + lien('agenda', 'Audiences') + '). Vos mots-clés restent dans ce navigateur.'],
       ['Speichern Sie ein Stichwort oder einen Namen, und die zugehörigen Urteile erscheinen hier',
-       'Der Radar prüft keine Verhandlungstermine (siehe ' + lien('agenda', 'Termine') + '). Ihre Stichwörter bleiben in diesem Browser.']]
+       'Diese Seite prüft keine Verhandlungstermine (siehe ' + lien('agenda', 'Termine') + '). Ihre Stichwörter bleiben in diesem Browser.']]
   };
 
   var css = document.createElement('style');

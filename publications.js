@@ -283,12 +283,12 @@
 
     html += '<div class="pubs-filters" role="group" aria-label="' + escHtml(tx('Filtrer', 'Filtern')) + '">' +
       '<button data-pubs-filter="all" aria-pressed="' + (_filter === 'all') + '">' + escHtml(tx('Toutes', 'Alle')) + ' (' + recent.length + ')</button>' +
-      '<button data-pubs-filter="radar" aria-pressed="' + (_filter === 'radar') + '">' + escHtml(tx('Mes mots-clés', 'Meine Stichwörter')) + ' (' + nRadar + ')</button>' +
+      '<button data-pubs-filter="radar" aria-pressed="' + (_filter === 'radar') + '">' + escHtml(tx('Mes sujets', 'Meine Themen')) + ' (' + nRadar + ')</button>' +
       '<button data-pubs-filter="watch" aria-pressed="' + (_filter === 'watch') + '">' + escHtml(tx('Affaires suivies', 'Verfolgte Verfahren')) + ' (' + nWatch + ')</button></div>';
 
     if(_filter === 'radar' && !activeAlerts().length){
       html += '<p class="pubs-hint">' + escHtml(tx('Aucun mot-clé actif. ', 'Kein aktives Stichwort. ')) +
-        '<button data-pubs-goto="veille">' + escHtml(tx('Choisir des thèmes ou des mots-clés dans le Radar', 'Themen oder Stichwörter im Radar wählen')) + '</button></p>';
+        '<button data-pubs-goto="veille">' + escHtml(tx('Choisir des thèmes ou des mots-clés dans «Mes sujets»', 'Themen oder Stichwörter unter «Meine Themen» wählen')) + '</button></p>';
     } else if(_filter === 'watch' && !watchNums().length){
       html += '<p class="pubs-hint">' + escHtml(tx('Aucune affaire suivie. ', 'Keine verfolgten Verfahren. ')) +
         '<button data-pubs-goto="affaires">' + escHtml(tx('Suivre une affaire', 'Ein Verfahren verfolgen')) + '</button></p>';

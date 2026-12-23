@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://whoswho-lu.pages.dev; connect-src 'self' https://lhtkvogmkebslihuwfyu.supabase.co wss://lhtkvogmkebslihuwfyu.supabase.co https://whoswho-lu.pages.dev https://data.public.lu https://download.data.public.lu https://cdn.jsdelivr.net; frame-src 'self' blob:; worker-src blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
-<title>Veille judiciaire — Outil de collecte, recherche et radar décisions</title>
+<title>Veille judiciaire — Outil de collecte, de recherche et de suivi des décisions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700&family=Roboto:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -330,7 +330,7 @@ details.alt-table th,details.alt-table td{border:1px solid var(--card-border);pa
 .alert-meta{color:var(--text-muted);font-size:12.5px;margin-top:3px;}
 .switch{position:relative;width:42px;height:24px;border-radius:999px;background:var(--card-border);border:none;cursor:pointer;flex:0 0 42px;}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s ease;}
-.switch.on{background:var(--success-icon-bg);}
+.switch.on{background:var(--accent-blue);}
 .switch.on::after{transform:translateX(18px);}
 .new-alert-form{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;align-items:center;background:var(--card-bg);border:1px dashed var(--card-border);border-radius:var(--radius-lg);padding:14px 16px;}
 .new-alert-form .input{flex:1;min-width:160px;}
@@ -1082,7 +1082,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
    (et non à la fin du chargement) ; le script principal continue de le mettre à jour. */
 .tb-ancien{display:none !important;}
 </style>
-<link rel="stylesheet" href="uniforme.css?v=20261223d">
+<link rel="stylesheet" href="uniforme.css?v=20261223e">
 </head>
 <body>
 
@@ -1167,7 +1167,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
       </button>
       <button class="navbtn" data-target="veille">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M12 12L18 6"/><circle cx="16.6" cy="8.4" r="1" fill="currentColor" stroke="none"/></svg>
-        <span data-i18n="nav_veille">Radar décisions</span>
+        <span data-i18n="nav_veille">Mes sujets</span>
         <span class="navbadge" id="radar-badge" hidden></span>
       </button>
     </nav>
@@ -1396,7 +1396,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
         </div>
         <div class="action-tile" data-target="veille" data-i18n-title="action_alert_desc" title="Enregistrez un mot-clé à surveiller : les nouvelles décisions correspondantes s'affichent ici automatiquement.">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M12 12L18 6"/><circle cx="16.6" cy="8.4" r="1" fill="currentColor" stroke="none"/></svg>
-          <h3 data-i18n="action_alert_title">Ouvrir le radar</h3>
+          <h3 data-i18n="action_alert_title">Ouvrir mes sujets</h3>
         </div>
         <div class="action-tile" data-target="recherche" data-i18n-title="action_rappr_desc" title="Depuis une décision, vérifiez si elle concerne un professionnel identifiable, avec les garde-fous légaux intégrés.">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke-width="1.3" transform="scale(0.6)"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></g><g stroke-width="2.4"><circle cx="18" cy="18" r="4.3"/><path d="M21.3 21.3L23.5 23.5"/></g></svg>
@@ -1663,7 +1663,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
     <section class="screen" data-screen="veille" aria-labelledby="h-veille">
       <button class="back-dash" data-target="dashboard"><span aria-hidden="true">←</span> <span data-i18n="back_dashboard">Tableau de bord</span></button>
       <div class="eyebrow" data-i18n="veille_eyebrow">Recherches sauvegardées</div>
-      <h1 id="h-veille" class="title" data-i18n="veille_title">Radar décisions</h1>
+      <h1 id="h-veille" class="title" data-i18n="veille_title">Mes sujets</h1>
       <p class="intro" data-i18n="veille_intro">Enregistrez des mots-clés à surveiller dans le corpus de décisions indexées. Les résultats s'affichent à chaque ouverture de l'outil.</p>
 
       <div id="radar-notice"></div>
@@ -1883,7 +1883,7 @@ const TRANSLATIONS = {
     nav_collecte: "Collecte des données",
     nav_recherche: "Recherche & entités",
     nav_agenda: "Audiences",
-    nav_veille: "Radar décisions",
+    nav_veille: "Mes sujets",
     nav_publications: "Publications récentes",
     pubs_eyebrow: "Nouveautés",
     pubs_title: "Publications récentes",
@@ -1899,7 +1899,7 @@ const TRANSLATIONS = {
     kpi_total_foot: "28 sources · 96 datasets",
     kpi_new: "Nouvelles cette semaine",
     kpi_alerts: "Recherches actives",
-    kpi_alerts_foot: "Radar en cours",
+    kpi_alerts_foot: "Veille en cours",
     kpi_entities: "Entités extraites",
     kpi_entities_foot: "Sociétés & montants",
     nav_affaires: "Affaires en cours",
@@ -1914,7 +1914,7 @@ const TRANSLATIONS = {
     action_search_title: "Lancer une recherche",
     action_search_desc: "Recherchez un mot, une société ou une référence dans le texte des décisions.",
     action_search_btn: "Rechercher",
-    action_alert_title: "Ouvrir le radar",
+    action_alert_title: "Ouvrir mes sujets",
     action_alert_desc: "Enregistrez un mot-clé à surveiller : les nouvelles décisions correspondantes s'affichent ici automatiquement.",
     action_alert_btn: "Explorer",
     action_rappr_title: "Qui est concerné ?",
@@ -1978,7 +1978,7 @@ const TRANSLATIONS = {
     results_found_zero: "Aucune décision trouvée",
     results_found: "{n} décisions trouvées",
     veille_eyebrow: "Recherches sauvegardées",
-    veille_title: "Radar décisions",
+    veille_title: "Mes sujets",
     veille_intro: "Enregistrez des mots-clés à surveiller dans le corpus de décisions indexées. Les résultats s'affichent à chaque ouverture de l'outil.",
     veille_scope: '<strong>Couverture réelle :</strong> décisions indexées (texte complet, avocats, entités). Le calendrier des audiences et les convocations live ne sont pas dans le scope — ils ne contiennent pas les noms de parties. Pour les convocations, consultez directement l\'onglet <strong style="color:#8A6418;cursor:pointer;" onclick="showScreen(\'agenda\')">"Audiences"</strong>.',
     alerts_configured: "Recherches sauvegardées",
@@ -2052,7 +2052,7 @@ const TRANSLATIONS = {
       + "<li><strong>Audiences</strong> — le calendrier et le dépôt des convocations.</li>"
       + "<li><strong>Affaires en cours</strong> — les affaires administratives qui attendent leur jugement.</li>"
       + "<li><strong>Recherche &amp; entités</strong> — retrouver un jugement et tenter d’identifier une partie.</li>"
-      + "<li><strong>Radar décisions</strong> — suivre un mot-clé ou un nom.</li>"
+      + "<li><strong>Mes sujets</strong> — suivre un mot-clé ou un nom.</li>"
       + "</ul>",
     intro_tutorial_close: "Fermer",
     intro_tutorial_cta: "Voir la FAQ complète",
@@ -2156,7 +2156,7 @@ const TRANSLATIONS = {
     nav_collecte: "Automatische Erfassung",
     nav_recherche: "Suche & Entitäten",
     nav_agenda: "Anhörungen",
-    nav_veille: "Entscheidungsradar",
+    nav_veille: "Meine Themen",
     nav_publications: "Neue Veröffentlichungen",
     pubs_eyebrow: "Neuigkeiten",
     pubs_title: "Neue Veröffentlichungen",
@@ -2172,7 +2172,7 @@ const TRANSLATIONS = {
     kpi_total_foot: "28 Quellen · 96 Datensätze",
     kpi_new: "Neu diese Woche",
     kpi_alerts: "Aktive Suchen",
-    kpi_alerts_foot: "Radar aktiv",
+    kpi_alerts_foot: "Suche aktiv",
     kpi_entities: "Extrahierte Entitäten",
     kpi_entities_foot: "Gesellschaften & Beträge",
     nav_affaires: "Laufende Verfahren",
@@ -2187,7 +2187,7 @@ const TRANSLATIONS = {
     action_search_title: "Suche starten",
     action_search_desc: "Suchen Sie nach einem Wort, einer Gesellschaft oder einem Aktenzeichen im Text der Entscheidungen.",
     action_search_btn: "Suchen",
-    action_alert_title: "Radar öffnen",
+    action_alert_title: "Meine Themen öffnen",
     action_alert_desc: "Speichern Sie ein zu überwachendes Stichwort: passende neue Entscheidungen erscheinen hier automatisch.",
     action_alert_btn: "Erkunden",
     action_rappr_title: "Wer ist betroffen?",
@@ -2251,7 +2251,7 @@ const TRANSLATIONS = {
     results_found_zero: "Keine Entscheidung gefunden",
     results_found: "{n} Entscheidungen gefunden",
     veille_eyebrow: "Gespeicherte Suchen",
-    veille_title: "Entscheidungsradar",
+    veille_title: "Meine Themen",
     veille_intro: "Speichern Sie Stichwörter, die im indizierten Entscheidungskorpus überwacht werden sollen. Die Ergebnisse werden bei jedem Öffnen des Tools angezeigt.",
     veille_scope: '<strong>Tatsächliche Abdeckung:</strong> indexierte Entscheidungen (Volltext, Anwälte, Entitäten). Der Sitzungskalender und die Live-Vorladungen sind nicht im Scope — sie enthalten keine Parteinamen. Für Vorladungen konsultieren Sie direkt den Tab <strong style="color:#8A6418;cursor:pointer;" onclick="showScreen(\'agenda\')">"Anhörungen"</strong>.',
     alerts_configured: "Gespeicherte Suchen",
@@ -2296,7 +2296,7 @@ const TRANSLATIONS = {
     radar_notif_disable: "Browser-Benachrichtigungen deaktivieren",
     radar_notif_denied: "Benachrichtigungen im Browser blockiert",
     radar_notif_hint: "Beim Öffnen des Tools erscheint eine Benachrichtigung, wenn eine neue Entscheidung passt. Ihre Stichwörter bleiben in diesem Browser : niemand sonst sieht sie.",
-    radar_notif_unsupported: "Dieser Browser unterstützt keine Benachrichtigungen. Das Zählersymbol und das Banner des Radars funktionieren trotzdem.",
+    radar_notif_unsupported: "Dieser Browser unterstützt keine Benachrichtigungen. Das Zählersymbol und das Banner unter „Meine Themen“ funktionieren trotzdem.",
     open_data: "Open data",
     indexed: "Entscheidungen indiziert",
     synced: "synchronisiert",
@@ -2325,7 +2325,7 @@ const TRANSLATIONS = {
       + "<li><strong>Termine</strong> — der Kalender und das Hinterlegen von Ladungen.</li>"
       + "<li><strong>Laufende Verfahren</strong> — Verwaltungssachen, die noch auf ihr Urteil warten.</li>"
       + "<li><strong>Recherche &amp; Entitäten</strong> — ein Urteil finden und eine Partei zu identifizieren versuchen.</li>"
-      + "<li><strong>Radar</strong> — ein Stichwort oder einen Namen verfolgen.</li>"
+      + "<li><strong>Meine Themen</strong> — ein Stichwort oder einen Namen verfolgen.</li>"
       + "</ul>",
     intro_tutorial_close: "Schließen",
     intro_tutorial_cta: "Vollständige FAQ ansehen",
@@ -3541,7 +3541,7 @@ const FAQ_CONTENT = {
         ["Combien de temps les données sont-elles gardées ?", "<p>Un an pour les audiences passées et les feuilles pénales. Une affaire administrative surveillée reste affichée.</p>"]
       ]],
       ["Sujets, notes et fiches", [
-        ["Comment suivre un sujet ?", "<p>Enregistrez un mot-clé ou un nom dans « Radar décisions » ou dans « Mes sujets » : les jugements associés s’affichent. Le radar ne regarde pas les dates d’audience. Vos mots-clés restent dans votre navigateur, et les notifications n’arrivent que si l’outil est ouvert.</p>"],
+        ["Comment suivre un sujet ?", "<p>Enregistrez un mot-clé ou un nom dans la page «Mes sujets» ou dans le bloc du même nom sur le tableau de bord\u00a0: les jugements associés s’affichent. Cette page ne regarde pas les dates d’audience. Vos mots-clés restent dans votre navigateur, et les notifications n’arrivent que si l’outil est ouvert.</p>"],
         ["Qui voit les notes ?", "<p>Toute la rédaction, avec la signature de leur auteur.</p>"],
         ["Qu’est-ce que whoswho-lu ?", "<p>L’annuaire de la rédaction sur les personnalités du Luxembourg.</p>"],
         ["Que veut dire « Fiche » à côté d’un nom ?", "<p>La personne a une fiche dans whoswho-lu ; elle s’ouvre dans une fenêtre sans quitter l’outil. Un contour en pointillé signale un prénom seulement proche : il peut s’agir d’un homonyme.</p>"]
@@ -3580,7 +3580,7 @@ const FAQ_CONTENT = {
         ["Wie lange bleiben die Daten gespeichert?", "<p>Ein Jahr für vergangene Sitzungen und Strafsitzungslisten. Eine beobachtete Verwaltungssache bleibt sichtbar.</p>"]
       ]],
       ["Themen, Notizen und Profile", [
-        ["Wie verfolge ich ein Thema?", "<p>Speichern Sie ein Stichwort oder einen Namen im Radar oder unter « Meine Themen »: Die passenden Urteile erscheinen. Der Radar prüft keine Sitzungstermine. Ihre Stichwörter bleiben in Ihrem Browser; Benachrichtigungen kommen nur bei geöffnetem Tool.</p>"],
+        ["Wie verfolge ich ein Thema?", "<p>Speichern Sie ein Stichwort oder einen Namen auf der Seite «Meine Themen» oder im gleichnamigen Block der Übersicht: Die passenden Urteile erscheinen. Diese Seite prüft keine Sitzungstermine. Ihre Stichwörter bleiben in Ihrem Browser; Benachrichtigungen kommen nur bei geöffnetem Tool.</p>"],
         ["Wer sieht die Notizen?", "<p>Die ganze Redaktion, mit dem Namen der Verfasserin oder des Verfassers.</p>"],
         ["Was ist whoswho-lu?", "<p>Das Verzeichnis der Redaktion über Persönlichkeiten in Luxemburg.</p>"],
         ["Was bedeutet das Profil-Zeichen neben einem Namen?", "<p>Die Person hat ein Profil in whoswho-lu; es öffnet sich in einem Fenster. Ein gestrichelter Rand bedeutet, dass nur der Vorname ähnlich ist: Es kann eine Namensgleichheit sein.</p>"]
@@ -3707,7 +3707,7 @@ function alertMatch(kw, ...fields){
    Les mots-clés (ALERTS) restent dans le localStorage de ce navigateur : rien n'est envoyé
    à un serveur, donc rien ne révèle ce que chaque journaliste surveille. À chaque affichage
    des décisions, les correspondances sont comparées aux ids déjà vus (a.seen) :
-   - pastille sur « Radar décisions » et bandeau listant les nouvelles décisions ;
+   - pastille sur «Mes sujets» et bandeau listant les nouvelles décisions ;
    - notification système du navigateur si elle est activée (seulement tant que l'onglet est ouvert).
    Une recherche créée, ou rencontrée pour la première fois, part d'une base silencieuse : ses
    correspondances existantes ne comptent pas comme nouvelles. La fréquence (a.freq) espace les
@@ -7496,9 +7496,9 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="lecteur-admin.js?v=20261222a"></script>
 <script src="lecteur-decision.js?v=20261222e"></script>
 <script src="plein-texte.js?v=20261221e"></script>
-<script src="radar-themes.js?v=20261221e"></script>
-<script src="decision-focus.js?v=20261221e"></script>
-<script src="publications.js?v=20261222f"></script>
+<script src="radar-themes.js?v=20261223d"></script>
+<script src="decision-focus.js?v=20261223d"></script>
+<script src="publications.js?v=20261223d"></script>
 <script src="agenda-depots.js?v=20261222u"></script>
 <script src="fiche-popup.js?v=20261222p"></script>
 <script src="onglet-whoswho.js?v=20261222j"></script>
@@ -7507,9 +7507,9 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="dossiers.js?v=20261222c"></script>
 <script src="recherche-transversale.js?v=20261222g"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
-<script src="tableau-de-bord.js?v=20261223c"></script>
+<script src="tableau-de-bord.js?v=20261223d"></script>
 <script src="agenda-affaires.js?v=20261223b"></script>
-<script src="guide-pages.js?v=20261223"></script>
+<script src="guide-pages.js?v=20261223d"></script>
 <script src="traduction-de.js?v=20261223"></script>
 <script>
 (function(){

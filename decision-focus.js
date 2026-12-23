@@ -14,7 +14,7 @@
 
   var ORIGINS = {
     publications: { target: 'publications', fr: 'Publications récentes', de: 'Neue Veröffentlichungen' },
-    veille:       { target: 'veille',        fr: 'Radar décisions',       de: 'Entscheidungsradar' },
+    veille:       { target: 'veille',        fr: 'Mes sujets',            de: 'Meine Themen' },
     affaires:     { target: 'affaires',      fr: 'Affaires en cours',     de: 'Laufende Verfahren' },
     liste:        { target: 'recherche',     fr: 'Toutes les décisions',  de: 'Alle Entscheidungen' }
   };

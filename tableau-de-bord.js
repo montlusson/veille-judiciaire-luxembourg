@@ -181,7 +181,7 @@
     var radar = bouton(L('Gérer mes sujets', 'Themen verwalten'), function(){ showScreen('veille'); });
     if(!ALERTS.length)
       return bloc('sujets', titre, [vide(L('Suivez un nom ou un sujet\u00a0: ses décisions s’afficheront ici.', 'Folgen Sie einem Namen oder Thema: Treffer erscheinen hier.')), note],
-        el('div', { class: 'tb-actions' }, [form, bouton(L('Choisir un thème du Radar', 'Radar-Thema wählen'), function(){ showScreen('veille'); })]));
+        el('div', { class: 'tb-actions' }, [form, bouton(L('Choisir un thème', 'Thema wählen'), function(){ showScreen('veille'); })]));
     var depuis = new Date(Date.now() - 7 * 86400000).toISOString();
     var rows = ALERTS.slice(0, 8).map(function(a){
       var ids = new Set(radarMatchingIds(a.kw));

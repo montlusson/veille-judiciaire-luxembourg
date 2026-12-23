@@ -74,8 +74,8 @@
     var html = '<div class="section-h"><h2>' + escHtml(de() ? 'Themen' : 'Thèmes à suivre') + '</h2></div>' +
       '<p style="font-size:12.5px;color:var(--text-muted);margin:0 0 10px;">' +
       escHtml(de()
-        ? 'Ein Klick legt eine thematische Suche in Ihrem Radar an, mit denselben Benachrichtigungen.'
-        : 'Un clic crée une recherche thématique dans votre Radar, avec les mêmes notifications.') + '</p>' +
+        ? 'Ein Klick legt eine thematische Suche unter «Meine Themen» an, mit denselben Benachrichtigungen.'
+        : 'Un clic crée une recherche thématique dans «Mes sujets», avec les mêmes notifications.') + '</p>' +
       '<div class="radar-themes" role="group">';
     THEMES.forEach(function(t){
       var on = active(t.id);

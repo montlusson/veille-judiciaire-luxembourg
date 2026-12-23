@@ -79,3 +79,13 @@ main .ag-vide{color:var(--text-muted);padding:12px 0;}
   main .ag-ligne{grid-template-columns:minmax(0,1fr);}
   main .ag-ligne .watchlist-toggle{justify-self:start;margin-top:4px;}
 }
+
+/* ── Téléphone : rien ne doit élargir la page ── */
+main .affaires-tabs, main .subtabs{flex-wrap:wrap;}
+main .tl-items{max-width:100%;min-width:0;overflow-x:auto;}
+@media (max-width:520px){
+  main .convoc-row{grid-template-columns:minmax(0,1fr) auto;row-gap:6px;}
+  main .convoc-row-head{grid-column:1;grid-row:1;}
+  main .convoc-row > .convoc-info-btn{grid-column:2;grid-row:1;}
+  main .convoc-row-body{grid-column:1/-1;grid-row:2;min-width:0;}
+}
