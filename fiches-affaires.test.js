@@ -14,4 +14,7 @@ assert.strictEqual(f.genre('DUPONT'), 'autre');
 assert.strictEqual(f.reglementee({ cat: 'Justice', headline: 'Avocat à la Cour' }), true);
 assert.strictEqual(f.reglementee({ cat: 'Médecins', headline: '' }), true);
 assert.strictEqual(f.reglementee({ cat: 'Politique', headline: 'Députée' }), false);
+assert.strictEqual(f.profession({ cat: 'Justice', headline: 'avocate à la Cour' }), 'Avocate');
+assert.strictEqual(f.profession({ cat: 'Médecins', headline: '' }), 'Médecin');
+assert.strictEqual(f.profession({ cat: 'Politique', headline: 'Députée' }), '');
 console.log('ok');

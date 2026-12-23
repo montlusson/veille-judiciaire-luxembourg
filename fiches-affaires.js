@@ -26,7 +26,16 @@
   var PROFESSION = /avocat|b[âa]tonnier|m[ée]decin|dentiste|pharmacien|notaire|huissier|architecte|ing[ée]nieur[- ]conseil|expert[- ]comptable|r[ée]viseur/i;
   function reglementee(f){ return PROFESSION.test((f.cat || '') + ' ' + (f.headline || '')); }
 
-  if(typeof module !== 'undefined' && module.exports){ module.exports = { noms: noms, genre: genre, reglementee: reglementee }; return; }
+  /* Libellé court de la profession, tel que la fiche l'écrit (« Avocate », « Médecin »). */
+  function profession(f){
+    var motif = new RegExp('(?:' + PROFESSION.source + ')[a-zàâéèêëîïôûùç]*', 'i');
+    var m = motif.exec(f.headline || '') || motif.exec(f.cat || '');
+    if(!m) return '';
+    var mot = m[0].replace(/s$/i, '');
+    return mot.charAt(0).toUpperCase() + mot.slice(1).toLowerCase();
+  }
+
+  if(typeof module !== 'undefined' && module.exports){ module.exports = { noms: noms, genre: genre, reglementee: reglementee, profession: profession }; return; }
 
   var CLE = 'vj_essai_fiches', REPONSES = 'vj_essai_reponses';
   var demande = new URLSearchParams(location.search).get('essai');
@@ -90,12 +99,23 @@
     return b;
   }
 
+  /* Alerte affichée dès qu'une fiche est rapprochée par le seul nom. */
+  function alerte(){
+    var zone = el('div', 'fa-alerte');
+    zone.setAttribute('role', 'note');
+    zone.appendChild(el('strong', '', L('Vérification nécessaire', 'Prüfung erforderlich')));
+    zone.appendChild(el('span', '', L('Un même nom ne prouve pas qu\u2019il s\u2019agit de la même\u00a0personne',
+      'Ein gleicher Name beweist nicht, dass es dieselbe\u00a0Person ist')));
+    return zone;
+  }
+
   function bloc(a){
     var t = trouver(a);
     if(!t.length) return null;
     var vues = t.filter(function(x){ return x.etat !== 'non'; }), ecartees = t.filter(function(x){ return x.etat === 'non'; });
     var zone = el('div', 'fa-bloc');
     zone.appendChild(el('h4', 'fa-titre', L('Dans le who\u2019s\u00a0who', 'Im Who\u2019s\u00a0who')));
+    if(vues.some(function(x){ return !x.mandat; })) zone.appendChild(alerte());
     vues.forEach(function(x){
       var p = el('div', 'fa-p'), tete = el('div'), actions = el('div', 'fa-actions');
       tete.appendChild(el('strong', '', x.f.first + ' ' + x.f.last));
@@ -152,9 +172,10 @@
       + '.fa-p{padding:8px 0;border-top:1px solid var(--row-sep);overflow-wrap:anywhere}.fa-titre+.fa-p{border-top:0}'
       + '.fa-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}'
       + '.fa-b{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--card-bg);color:var(--text);font:inherit;font-size:13px;text-decoration:none;cursor:pointer}'
-      + '.fa-bilan{text-wrap:pretty}';
+      + '.fa-bilan{text-wrap:pretty}'
+      + '.fa-alerte{border:2px solid var(--text);border-radius:8px;padding:6px 12px;margin:8px 0;font-size:13px;text-wrap:pretty}.fa-alerte strong{display:block}';
     document.head.appendChild(style);
   }
 
-  racine.FichesAffaires = { actif: actif, puce: puce, bloc: bloc, bilan: bilan, marquePrevenu: marquePrevenu, reglementee: reglementee };
+  racine.FichesAffaires = { actif: actif, puce: puce, bloc: bloc, bilan: bilan, marquePrevenu: marquePrevenu, reglementee: reglementee, profession: profession, alerte: alerte };
 })(this);

@@ -34,25 +34,47 @@
     return Object.keys(vus).map(function(k){ return vus[k]; });
   }
 
+  /* Une pastille par profession ; à défaut « Fiche ». La vérification reste écrite dessous. */
+  function cartouche(fiches){
+    var droite = el('span', 'pa-droite'), libelles = [];
+    fiches.forEach(function(m){
+      var p = racine.FichesAffaires.profession(m.f);
+      if(p && libelles.indexOf(p) === -1) libelles.push(p);
+    });
+    (libelles.length ? libelles : [fiches.length > 1
+      ? fiches.length + L(' fiches', ' Karten') : L('Fiche', 'Karte')]).forEach(function(t){
+      droite.appendChild(el('span', 'fa-puce' + (libelles.length ? ' fa-pro' : ''), t));
+    });
+    droite.appendChild(el('span', 'ag-s', L('à vérifier', 'zu prüfen')));
+    return droite;
+  }
+
   function ligne(x, avecDate, zoneCle){
-    var id = zoneCle + x.cle, ouvert = !!etat.detail[id], bloc = el('div', 'ag-ligne'), tete = el('button', 'ag-tete');
+    var id = zoneCle + x.cle, ouvert = !!etat.detail[id], bloc = el('div', 'ag-ligne'), tete = el('button', 'ag-tete pa-tete');
     tete.type = 'button';
     tete.dataset.cle = id;
     tete.setAttribute('aria-expanded', ouvert);
-    var titre = el('span', 'ag-titre');
+    /* « À suivre » et la recherche : cartouche à droite. Calendrier : un point devant le nom. */
+    var calendrier = zoneCle === 'j', gauche = el('span', 'pa-gauche'), titre = el('span', 'ag-titre');
+    if(calendrier && x.fiches.length){
+      var point = el('span', 'pa-point');
+      point.setAttribute('aria-hidden', 'true');
+      titre.appendChild(point);
+    }
     titre.appendChild(el('strong', '', x.num));
-    if(x.fiches.some(function(m){ return reglee(m.f); }))
-      titre.appendChild(el('span', 'fa-puce fa-pro', L('Profession réglementée, à vérifier', 'Reglementierter Beruf, zu prüfen')));
-    else if(x.fiches.length) titre.appendChild(el('span', 'fa-puce', L('fiche à vérifier', 'Karte zu prüfen')));
-    tete.appendChild(titre);
+    if(calendrier && x.fiches.length) titre.appendChild(el('span', 'sr-only', L(', à suivre', ', im Blick')));
+    gauche.appendChild(titre);
     var date = avecDate && x.date_audience ? quand(x.date_audience, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-    tete.appendChild(el('span', 'ag-s', [date, x.chambre, x.heure].filter(Boolean).join(' · ')));
+    gauche.appendChild(el('span', 'ag-s', [date, x.chambre, x.heure].filter(Boolean).join(' · ')));
+    tete.appendChild(gauche);
+    if(!calendrier && x.fiches.length) tete.appendChild(cartouche(x.fiches));
     tete.addEventListener('click', function(){ etat.detail[id] = !ouvert; dessiner(); });
     bloc.appendChild(tete);
     if(ouvert){
       var zone = el('div', 'fa-bloc');
       if(x.preventions) zone.appendChild(el('div', 'fa-p', x.preventions));
       if(x.jugement) zone.appendChild(el('div', 'ag-s', x.jugement));
+      if(x.fiches.length) zone.appendChild(racine.FichesAffaires.alerte());
       x.fiches.forEach(function(m){
         var p = el('div', 'fa-p'), actions = el('div', 'fa-actions');
         p.appendChild(el('strong', '', m.f.first + ' ' + m.f.last));
@@ -146,6 +168,10 @@
     zone.appendChild(cols);
     colonneSuivre(suivre, tries);
     titre(calendrier, L('Cette semaine', 'Diese Woche') + ' · ' + g.semaine.length);
+    var legende = el('p', 'ag-s pa-legende');
+    legende.appendChild(el('span', 'pa-point'));
+    legende.appendChild(document.createTextNode(L('à suivre', 'im Blick')));
+    calendrier.appendChild(legende);
     if(g.semaine.length) jours(calendrier, g.semaine);
     else calendrier.appendChild(el('p', 'ag-vide', L('Aucune audience connue cette\u00a0semaine', 'Keine bekannte Verhandlung in dieser\u00a0Woche')));
     [['suite', L('Semaines suivantes', 'Folgende Wochen'), g.suite, !g.semaine.length],
@@ -256,7 +282,10 @@
   var style = el('style');
   style.textContent = '#pa-vue{margin-top:20px}.pa-carte{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 16px;margin:6px 0 18px;font-size:13.5px}'
     + '.pa-carte .ag-h{margin:0 0 4px}.pa-carte-actions{display:flex;flex-wrap:wrap;gap:8px}'
-    + '#pa-vue .ag-titre .fa-puce{margin-left:8px}#pa-vue .fa-bloc{margin:6px 0 2px}#pa-vue .ag-ligne{padding:12px 0}'
+    + '#pa-vue .ag-tete.pa-tete{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:start;width:100%}'
+    + '.pa-gauche{display:block;min-width:0}.pa-droite{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}'
+    + '.pa-point{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--filet-suivi);border:1px solid var(--text);margin-right:6px}.pa-legende{margin:4px 0 8px}'
+    + '@container (max-width:380px){#pa-vue .ag-tete.pa-tete{grid-template-columns:minmax(0,1fr)}.pa-droite{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;margin-top:4px}}#pa-vue .fa-bloc{margin:6px 0 2px}#pa-vue .ag-ligne{padding:12px 0}'
     + '#pa-vue .pa-liste{container-type:inline-size}.pa-cols>div{min-width:0}@container (min-width:620px){.pa-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}}';
   document.head.appendChild(style);
 
