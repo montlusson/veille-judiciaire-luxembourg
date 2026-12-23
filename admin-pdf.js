@@ -105,7 +105,7 @@
       zone.value = (zone.value ? zone.value + '\n\n' : '') + blocs.join('\n\n');
       zone.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    dire([blocs.length + ' ' + tx('PDF lu(s). Vérifiez l’aperçu avant d’enregistrer.', 'PDF gelesen. Vor dem Speichern die Vorschau prüfen.'),
+    dire([blocs.length + ' ' + tx((blocs.length > 1 ? 'PDF lus' : 'PDF lu') + '. Vérifiez l’aperçu avant d’enregistrer.', 'PDF gelesen. Vor dem Speichern die Vorschau prüfen.'),
       sansDate.length ? tx('Date non trouvée : ', 'Datum nicht gefunden: ') + sansDate.join(', ') : '',
       illisibles.length ? tx('Non lu : ', 'Nicht gelesen: ') + illisibles.join(', ') : ''].filter(Boolean).join(' '));
   }

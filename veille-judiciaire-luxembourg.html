@@ -1082,7 +1082,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
    (et non à la fin du chargement) ; le script principal continue de le mettre à jour. */
 .tb-ancien{display:none !important;}
 </style>
-<link rel="stylesheet" href="uniforme.css?v=20261223c">
+<link rel="stylesheet" href="uniforme.css?v=20261223d">
 </head>
 <body>
 
@@ -1975,6 +1975,7 @@ const TRANSLATIONS = {
     col_type: "Type d'affaire",
     col_entities: "Entités",
     results_found_one: "1 décision trouvée",
+    results_found_zero: "Aucune décision trouvée",
     results_found: "{n} décisions trouvées",
     veille_eyebrow: "Recherches sauvegardées",
     veille_title: "Radar décisions",
@@ -2016,6 +2017,7 @@ const TRANSLATIONS = {
     radar_new_one: "{n} nouvelle décision correspond à vos recherches",
     radar_new_many: "{n} nouvelles décisions correspondent à vos recherches",
     radar_more: "… et {n} autres",
+    radar_more_one: "… et 1 autre",
     radar_ack: "Marquer comme vues",
     radar_notif_enable: "Activer les notifications du navigateur",
     radar_notif_disable: "Désactiver les notifications du navigateur",
@@ -2034,7 +2036,7 @@ const TRANSLATIONS = {
     upload_view: "Consulter le fichier",
     pdf_viewer_download: "Télécharger",
     upload_zip_extracting: "Extraction des archives ZIP en cours…",
-    upload_zip_done: "{n} fichier(s) extrait(s) de {z} archive(s) ZIP.",
+    upload_zip_done: "{f} de {a}.", zip_file_one: "{n} fichier extrait", zip_file_many: "{n} fichiers extraits", zip_arch_one: "{n} archive ZIP", zip_arch_many: "{n} archives ZIP",
     file_type_pdf: "PDF",
     file_type_csv: "CSV",
     file_type_xlsx: "XLSX",
@@ -2103,6 +2105,8 @@ const TRANSLATIONS = {
     analyse_sheet: "Feuille",
     analyse_rows: "{n} lignes",
     analyse_cols: "{n} colonnes",
+    analyse_rows_one: "{n} ligne",
+    analyse_cols_one: "{n} colonne",
     analyse_err: "Erreur lors de l'extraction : {msg}",
     analyse_empty: "Aucun texte extrait.",
     analyse_scan_warning: "Ce PDF semble être un document scanné (image). L'extraction de texte est limitée ou impossible — les résultats peuvent être incomplets.",
@@ -2244,6 +2248,7 @@ const TRANSLATIONS = {
     col_type: "Falltyp",
     col_entities: "Entitäten",
     results_found_one: "1 Entscheidung gefunden",
+    results_found_zero: "Keine Entscheidung gefunden",
     results_found: "{n} Entscheidungen gefunden",
     veille_eyebrow: "Gespeicherte Suchen",
     veille_title: "Entscheidungsradar",
@@ -2285,6 +2290,7 @@ const TRANSLATIONS = {
     radar_new_one: "{n} neue Entscheidung passt zu Ihren Suchen",
     radar_new_many: "{n} neue Entscheidungen passen zu Ihren Suchen",
     radar_more: "… und {n} weitere",
+    radar_more_one: "… und 1 weitere",
     radar_ack: "Als gesehen markieren",
     radar_notif_enable: "Browser-Benachrichtigungen aktivieren",
     radar_notif_disable: "Browser-Benachrichtigungen deaktivieren",
@@ -2303,7 +2309,7 @@ const TRANSLATIONS = {
     upload_view: "Datei ansehen",
     pdf_viewer_download: "Herunterladen",
     upload_zip_extracting: "ZIP-Archive werden extrahiert…",
-    upload_zip_done: "{n} Datei(en) aus {z} ZIP-Archiv(en) extrahiert.",
+    upload_zip_done: "{f} aus {a} extrahiert.", zip_file_one: "{n} Datei", zip_file_many: "{n} Dateien", zip_arch_one: "{n} ZIP-Archiv", zip_arch_many: "{n} ZIP-Archiven",
     file_type_pdf: "PDF",
     file_type_csv: "CSV",
     file_type_xlsx: "XLSX",
@@ -2372,6 +2378,8 @@ const TRANSLATIONS = {
     analyse_sheet: "Tabelle",
     analyse_rows: "{n} Zeilen",
     analyse_cols: "{n} Spalten",
+    analyse_rows_one: "{n} Zeile",
+    analyse_cols_one: "{n} Spalte",
     analyse_err: "Fehler bei der Extraktion: {msg}",
     analyse_empty: "Kein Text extrahiert.",
     analyse_scan_warning: "Diese PDF scheint ein gescanntes Dokument (Bild) zu sein. Die Textextraktion ist eingeschränkt oder unmöglich — die Ergebnisse können unvollständig sein.",
@@ -3149,7 +3157,7 @@ async function handleFiles(files){
       try { extracted = extracted.concat(await extractZipFile(zf)); }
       catch(e){ console.warn('[import] ZIP illisible', zf.name, e); }
     }
-    if(statusEl){ statusEl.textContent = t('upload_zip_done', { n: extracted.length, z: zipFiles.length }); }
+    if(statusEl){ statusEl.textContent = t('upload_zip_done', { f: t(extracted.length > 1 ? 'zip_file_many' : 'zip_file_one', { n: extracted.length }), a: t(zipFiles.length > 1 ? 'zip_arch_many' : 'zip_arch_one', { n: zipFiles.length }) }); }
   }
   incoming.concat(extracted).forEach(f => {
     const ext = '.'+f.name.split('.').pop().toLowerCase();
@@ -3240,7 +3248,7 @@ function renderResults(){
     return;
   }
   const annotCount = Object.keys(ANNOTATIONS).length;
-  countEl.innerHTML = (list.length===1 ? t('results_found_one') : t('results_found',{n:list.length}))
+  countEl.innerHTML = (list.length===0 ? t('results_found_zero') : list.length===1 ? t('results_found_one') : t('results_found',{n:list.length}))
     + (annotCount ? ' <span class="annot-badge">✎ ' + annotCount + ' annotée' + (annotCount>1?'s':'') + '</span>' : '');
   $('#results-body').innerHTML = list.map(d => {
     const ann = hasAnnotation(d.id);
@@ -3664,7 +3672,7 @@ function renderAlerts(){
       <button class="switch ${a.on?'on':''}" data-i="${i}" aria-pressed="${a.on}" aria-label="${a.on?t('alert_disable'):t('alert_enable')} ${escHtml(a.kw)}"></button>
       <div class="alert-main">
         <div class="alert-kw">${escHtml((a.theme && typeof radarThemeLabel === 'function' && radarThemeLabel(a.theme)) || a.kw)}</div>
-        <div class="alert-meta">${freqLabel(a.freq)} · ${a.matches===1?t('alert_matches',{n:a.matches}):t('alert_matches_pl',{n:a.matches})}</div>
+        <div class="alert-meta">${freqLabel(a.freq)} · ${a.matches<=1?t('alert_matches',{n:a.matches}):t('alert_matches_pl',{n:a.matches})}</div>
       </div>
       <button class="btn-icon del" onclick="deleteAlert(${i})" aria-label="${t('upload_delete')} ${escHtml(a.kw)}">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
@@ -3826,7 +3834,7 @@ function renderRadarNotice(){
     else {
       const rows = _radarPending.slice(0,8).filter(p => p.dec).map(({alert, dec}) =>
         `<li><button type="button" class="radar-open" data-id="${escHtml(String(dec.id))}">${escHtml(dec.ref||dec.id)}</button> <span class="radar-sub">${escHtml(dec.jur||'')} · ${escHtml(alert.kw)}</span></li>`).join('');
-      const more = n > 8 ? `<p class="radar-sub">${escHtml(t('radar_more',{n:n-8}))}</p>` : '';
+      const more = n > 8 ? `<p class="radar-sub">${escHtml(t(n-8===1?'radar_more_one':'radar_more',{n:n-8}))}</p>` : '';
       box.innerHTML = `<div class="radar-notice" role="status"><strong>${escHtml(t(n===1?'radar_new_one':'radar_new_many',{n}))}</strong><ul>${rows}</ul>${more}<button type="button" class="btn btn-primary" id="radar-ack">${escHtml(t('radar_ack'))}</button></div>`;
       $('#radar-ack').addEventListener('click', radarAck);
       box.querySelectorAll('.radar-open').forEach(b => b.addEventListener('click', () => { if(typeof openDecisionFocus === 'function') openDecisionFocus(b.dataset.id, 'veille'); else { openReader(b.dataset.id); showScreen('recherche'); } }));
@@ -3947,8 +3955,8 @@ function renderAudiencesStrip(){
     ? `Ladungen — Abgerufen am ${dateStr} um ${timeStr}`
     : `Convocations — Extraites le ${dateStr} à ${timeStr}`;
   if(meta) meta.textContent = currentLang === 'de'
-    ? `${n.toLocaleString('de-DE')} Sitzungen referenziert`
-    : `${n.toLocaleString('fr-LU')} séances référencées`;
+    ? `${n.toLocaleString('de-DE')} ${n===1?'Sitzung':'Sitzungen'} referenziert`
+    : `${n.toLocaleString('fr-LU')} ${n>1?'séances référencées':'séance référencée'}`;
   if(note) note.textContent = currentLang === 'de'
     ? 'Unabhängig vom Aktualisierungsdatum der Entscheidungsdatenbank'
     : 'Distinct de la mise à jour de la base de décisions';
@@ -4160,7 +4168,7 @@ function renderAgenda(){
     const countLabel = count + ' ' + (count>1 ? (isDE?'Sitzungen':'audiences') : (isDE?'Sitzung':'audience'));
     const idCount = identifiedByDate[dateStr] || 0;
     const idTitle = isDE
-      ? `${idCount} identifizierte(s) Verfahren an diesem Tag (hochgeladene Ladung)`
+      ? `${idCount} ${idCount===1?'identifiziertes':'identifizierte'} Verfahren an diesem Tag (hochgeladene Ladung)`
       : `${idCount} affaire${idCount>1?'s':''} identifiée${idCount>1?'s':''} ce jour (convocation déposée)`;
     return `<button class="agenda-day-card${isToday?' is-today':''}${idCount?' has-identified':''}" onclick="openAgendaDay('${escHtml(dateStr)}')">
       ${idCount ? `<span class="agenda-day-card-id-badge" title="${escHtml(idTitle)}">${idCount}</span>` : ''}
@@ -5176,7 +5184,7 @@ function _feuillesEtatHtml(){
   const isDE = currentLang==='de', x = _feuillesEtat;
   const texte = !x ? (isDE?'Redaktionsdatenbank wird gelesen…':'Lecture de la base de la rédaction…')
     : x.erreur ? (isDE?'⚠ Redaktionsdatenbank nicht lesbar: ':'⚠ Base de la rédaction illisible : ') + x.erreur
-    : (isDE?`Redaktionsdatenbank: ${x.lues} Blatt/Blätter gelesen`:`Base de la rédaction : ${x.lues} feuille(s) lue(s)`)
+    : (isDE?`Redaktionsdatenbank: ${x.lues} ${x.lues===1?'Blatt':'Blätter'} gelesen`:`Base de la rédaction : ${x.lues} ${x.lues>1?'feuilles lues':'feuille lue'}`)
       + (x.illisibles ? (isDE?`, davon ${x.illisibles} unlesbar`:`, dont ${x.illisibles} au format illisible`) : '');
   return `<p style="padding:8px 14px;font-size:12px;color:var(--text-muted);">${escHtml(texte)}</p>`;
 }
@@ -5582,9 +5590,9 @@ async function handleConvocUpload(fileOrFiles){
     const why = [];
     if(failed.length) why.push(failed.some(f => /PDF\.js non chargé/.test(f.msg))
       ? (isDE?'PDF.js konnte nicht geladen werden (Netzwerk/CDN) — Seite neu laden':'PDF.js n\'a pas pu être chargé (réseau/CDN) — recharger la page')
-      : `${failed.length} ${isDE?'Datei(en) unlesbar':'fichier(s) illisible(s)'} (${failed[0].name} : ${failed[0].msg})`);
+      : `${failed.length} ${isDE?(failed.length===1?'Datei unlesbar':'Dateien unlesbar'):(failed.length>1?'fichiers illisibles':'fichier illisible')} (${failed[0].name} : ${failed[0].msg})`);
     if(noText.length) why.push(`${noText.length} PDF ${isDE?'ohne Text (Scan/Bild)':'sans texte (scan/image)'}`);
-    if(noMatch.length) why.push(`${noMatch.length} PDF ${isDE?'mit Text, aber ohne erkanntes Verfahren (Format?)':'lu(s) mais aucune affaire reconnue (format ?)'}`);
+    if(noMatch.length) why.push(`${noMatch.length} PDF ${isDE?'mit Text, aber ohne erkanntes Verfahren (Format?)':(noMatch.length>1?'lus':'lu')+' mais aucune affaire reconnue (format ?)'}`);
     statusEl.textContent = (isDE?'Extraktion fehlgeschlagen':'Échec de l\'extraction')
       + (why.length ? ' — ' + why.join(' ; ') : '') + '.';
     if(ignored.length) console.warn('[convocations] fichiers ignorés (pas des PDF)', ignored.map(f => f.name));
@@ -6240,7 +6248,7 @@ function renderTableResult(rows, fname, bodyEl){
   const dataRows = rows.length - 1;
   const cols = rows[0] ? rows[0].length : 0;
   const infoHtml = `<div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
-    ${t('analyse_rows',{n:dataRows})} · ${t('analyse_cols',{n:cols})}
+    ${t(dataRows>1?'analyse_rows':'analyse_rows_one',{n:dataRows})} · ${t(cols>1?'analyse_cols':'analyse_cols_one',{n:cols})}
   </div>`;
   bodyEl.innerHTML = infoHtml + buildTableHtml(rows);
 
@@ -7483,8 +7491,8 @@ document.addEventListener('DOMContentLoaded', initAuth);
 </div>
 <script src="sources-extra.js?v=20261221e"></script>
 <script src="admin-parse.js?v=20261222b"></script>
-<script src="decisions-admin.js?v=20261222f"></script>
-<script src="admin-pdf.js?v=20261222f"></script>
+<script src="decisions-admin.js?v=20261223"></script>
+<script src="admin-pdf.js?v=20261223"></script>
 <script src="lecteur-admin.js?v=20261222a"></script>
 <script src="lecteur-decision.js?v=20261222e"></script>
 <script src="plein-texte.js?v=20261221e"></script>
@@ -7499,10 +7507,10 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="dossiers.js?v=20261222c"></script>
 <script src="recherche-transversale.js?v=20261222g"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
-<script src="tableau-de-bord.js?v=20261223b"></script>
-<script src="agenda-affaires.js?v=20261223"></script>
+<script src="tableau-de-bord.js?v=20261223c"></script>
+<script src="agenda-affaires.js?v=20261223b"></script>
 <script src="guide-pages.js?v=20261223"></script>
-<script src="traduction-de.js?v=20261221e"></script>
+<script src="traduction-de.js?v=20261223"></script>
 <script>
 (function(){
   var overlay = document.getElementById('rpt-offline-overlay');

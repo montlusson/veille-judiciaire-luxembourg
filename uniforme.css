@@ -66,6 +66,7 @@ main .ag-tete{all:unset;box-sizing:border-box;cursor:pointer;display:block;min-w
 main .ag-tete:hover strong{text-decoration:underline;}
 main .ag-tete:focus-visible, main .ag-repli:focus-visible{outline:2px solid var(--accent-blue);outline-offset:2px;}
 main .ag-titre, main .ag-tete .ag-s{display:block;}
+main .ag-info, main .ag-mention{margin:6px 0 0;}
 main .ag-s{font-size:12.5px;color:var(--text-muted);}
 main .ag-detail{grid-column:1/-1;display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 12px;margin:8px 0 0;font-size:13.5px;}
 main .ag-detail dt{color:var(--text-muted);}

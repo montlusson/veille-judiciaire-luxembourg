@@ -186,8 +186,8 @@
     var rows = ALERTS.slice(0, 8).map(function(a){
       var ids = new Set(radarMatchingIds(a.kw));
       var neuves = liste.filter(function(d){ return ids.has(String(d.id)) && d.created_at >= depuis && recente(d); }).length;
-      return ligne(a.kw.split('|')[0], ids.size + L(' décision(s) au total', ' Entscheidung(en) insgesamt'),
-        neuves ? { texte: neuves + L('\u00a0nouvelle(s)', '\u00a0neu'), fort: true } : { texte: L('rien depuis 7\u00a0jours', 'nichts seit 7\u00a0Tagen') },
+      return ligne(a.kw.split('|')[0], ids.size + L(ids.size > 1 ? ' décisions au total' : ' décision au total', ids.size === 1 ? ' Entscheidung insgesamt' : ' Entscheidungen insgesamt'),
+        neuves ? { texte: neuves + L(neuves > 1 ? '\u00a0nouvelles' : '\u00a0nouvelle', '\u00a0neu'), fort: true } : { texte: L('rien depuis 7\u00a0jours', 'nichts seit 7\u00a0Tagen') },
         function(){ saisie.value = a.kw.split('|')[0]; barre.requestSubmit(); });
     });
     return bloc('sujets', titre, rows.concat([note]), el('div', { class: 'tb-actions' }, [form, radar]));

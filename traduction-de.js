@@ -99,7 +99,8 @@
     [/^Autre \((\d+)\)$/, 'Sonstige ($1)'],
     [/^Année (\d{4})$/, 'Jahr $1'],
     [/^affaires?$/, 'Verfahren'],
-    [/^(\d+) décisions? dans la base — ouvrir dans la recherche$/, '$1 Entscheidung(en) in der Datenbank, in der Suche öffnen']
+    [/^(1) décision dans la base — ouvrir dans la recherche$/, '$1 Entscheidung in der Datenbank, in der Suche öffnen'],
+    [/^(\d+) décisions? dans la base — ouvrir dans la recherche$/, '$1 Entscheidungen in der Datenbank, in der Suche öffnen']
   ];
 
   function segment(s){

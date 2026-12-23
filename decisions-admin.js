@@ -159,10 +159,10 @@
     }).join('');
     var todo = counts.new + counts.complete;
     var head = list.length
-      ? '<p class="admin-sum"><strong>' + list.length + '</strong> ' + escHtml(tx('reconnue(s)', 'erkannt')) + ' · ' +
-        counts.new + ' ' + escHtml(tx('nouvelle(s)', 'neu')) + ' · ' + counts.complete + ' ' + escHtml(tx('à compléter', 'zu ergänzen')) + ' · ' +
+      ? '<p class="admin-sum"><strong>' + list.length + '</strong> ' + escHtml(tx(list.length > 1 ? 'reconnues' : 'reconnue', 'erkannt')) + ' · ' +
+        counts.new + ' ' + escHtml(tx(counts.new > 1 ? 'nouvelles' : 'nouvelle', 'neu')) + ' · ' + counts.complete + ' ' + escHtml(tx('à compléter', 'zu ergänzen')) + ' · ' +
         counts.same + ' ' + escHtml(tx('déjà en base', 'bereits vorhanden')) +
-        (_pending.ignored ? ' · ' + _pending.ignored + ' ' + escHtml(tx('illisible(s)', 'unlesbar')) : '') + '</p>'
+        (_pending.ignored ? ' · ' + _pending.ignored + ' ' + escHtml(tx(_pending.ignored > 1 ? 'illisibles' : 'illisible', 'unlesbar')) : '') + '</p>'
       : '<p class="admin-sum">' + escHtml(tx('Aucun lien reconnu. Un lien ressemble à https://ja.public.lu/45001-50000/49856.pdf',
                                            'Kein Link erkannt. Ein Link sieht so aus: https://ja.public.lu/45001-50000/49856.pdf')) + '</p>';
     var table = list.length
@@ -261,7 +261,7 @@
       }
     }
     var sansTexte = !_avecTexte && _pending.entries.some(function(e){ return e.texte; });
-    say(ok + ' ' + tx('enregistrée(s)', 'gespeichert') + (sansTexte ? ' · ' + tx('SANS le texte intégral : la colonne « texte » manque dans la base.', 'OHNE Volltext: Die Spalte „texte“ fehlt in der Datenbank.') : '') + (failed ? ' · ' + failed + ' ' + tx('en échec', 'fehlgeschlagen') + ' (' + firstErr + ')' : ''));
+    say(ok + ' ' + tx(ok > 1 ? 'enregistrées' : 'enregistrée', 'gespeichert') + (sansTexte ? ' · ' + tx('SANS le texte intégral : la colonne « texte » manque dans la base.', 'OHNE Volltext: Die Spalte „texte“ fehlt in der Datenbank.') : '') + (failed ? ' · ' + failed + ' ' + tx('en échec', 'fehlgeschlagen') + ' (' + firstErr + ')' : ''));
     if(ok){
       _pending = null; var ta = $('#admin-paste'); if(ta) ta.value = '';
       refreshPreview();

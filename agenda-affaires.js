@@ -151,9 +151,11 @@
       + (depot ? L(' · dernier dépôt de convocations le ', ' · letzte Ladung hinterlegt am ')
         + quand(depot.slice(0, 10), { day: 'numeric', month: 'long' }) : '');
     if(cour){
-      ['Plaidoirie', 'Mise en état', 'Délibéré'].forEach(function(st){
-        var n = vues.filter(function(a){ return a.stade === st; }).length;
-        if(n) info.textContent += ' · ' + n + ' ' + st.toLowerCase();
+      [['Plaidoirie', 'plaidoirie', 'plaidoiries', 'mündliche Verhandlung', 'mündliche Verhandlungen'],
+       ['Mise en état', 'mise en état', 'mises en état', 'Verfahrensvorbereitung', 'Verfahrensvorbereitungen'],
+       ['Délibéré', 'délibéré', 'délibérés', 'Beratung', 'Beratungen']].forEach(function(st){
+        var n = vues.filter(function(a){ return a.stade === st[0]; }).length;
+        if(n) info.textContent += ' · ' + n + ' ' + L(n > 1 ? st[2] : st[1], n === 1 ? st[3] : st[4]);
       });
     }
 
@@ -172,7 +174,6 @@
         if(suivies.length){
           titre(zone, L('Suivies par la rédaction', 'Von der Redaktion beobachtet'), 'ag-suivi');
           suivies.forEach(function(a){ zone.appendChild(ligne(a, true)); });
-          zone.appendChild(el('p', 'ag-s', L('Une affaire suivie est visible par toute la\u00a0rédaction', 'Eine beobachtete Sache ist für die ganze Redaktion\u00a0sichtbar')));
         }
         titre(zone, L('Cette semaine', 'Diese Woche') + ' · ' + g.semaine.length);
         if(g.semaine.length) jours(zone, g.semaine);
@@ -200,13 +201,15 @@
       choix.addEventListener('change', function(){ etat.chambre = choix.value; liste(); });
       barre.appendChild(champ);
       barre.appendChild(choix);
-      var info = el('p', 'ag-s ag-info');
+      var info = el('p', 'ag-s ag-info'), mention = el('p', 'ag-s ag-mention');
       info.setAttribute('aria-live', 'polite');
       vue.textContent = '';
       vue.appendChild(barre);
       vue.appendChild(info);
+      vue.appendChild(mention);
       vue.appendChild(el('div', 'ag-liste'));
     }
+    vue.querySelector('.ag-mention').textContent = L('Surveiller une affaire la rend visible à toute la\u00a0rédaction', 'Eine beobachtete Sache ist für die ganze Redaktion\u00a0sichtbar');
     var filtre = vue.querySelector('.ag-filtre'), select = vue.querySelector('.ag-chambre');
     filtre.placeholder = L('Nom, matière, avocat ou numéro', 'Name, Sachgebiet, Anwalt oder Nummer');
     filtre.setAttribute('aria-label', L('Filtrer les affaires', 'Sachen filtern'));
