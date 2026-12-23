@@ -1,0 +1,15 @@
+const assert = require('assert');
+const { de } = require('./accusations.js');
+const v = (t, attendu, nom) => assert.deepStrictEqual(de(t, nom || 'DURAND Camille'), attendu, t);
+v('Viol', ['Viol']);
+v('Violences domestiques, violation de domicile', []);
+v('Blanchiment détention de l_objet ou du produit du trafic de stupéfiants', []);
+v('Escroquerie et Blanchiment-Détention', ['Blanchiment', 'Escroquerie']);
+v('Escroquerie à subvention', ['Escroquerie à subvention']);
+v('Détention de matériel pornographique impliquant des mineurs', ['Pornographie impliquant des mineurs']);
+v('Circulation sous influence d’alcool, vol qualifié, menace d’attentat', []);
+v('Délit de fuite- PETIT Sacha Banqueroute frauduleuse', []);
+v('Continuation des débats- DURAND Camille Corruption', ['Corruption']);
+v('Vol- DA SILVA Lou Viol- DURAND Camille Abus de confiance', ['Abus de confiance']);
+assert.deepStrictEqual(de('Viol', 'X Y', true), ['Vergewaltigung']);
+console.log('ok');

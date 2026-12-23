@@ -6,7 +6,7 @@
   'use strict';
   if(!racine.FichesAffaires || !racine.FichesAffaires.actif) return;
 
-  var etat = { texte: '', ouvert: {}, detail: {}, page: {}, mois: '', jour: '', parJour: 10 };
+  var etat = { texte: '', filtre: 'tous', ouvert: {}, detail: {}, page: {}, mois: '', jour: '', parJour: 10 };
   function L(fr, de){ return currentLang === 'de' ? de : fr; }
   function el(balise, classe, texte){
     var e = document.createElement(balise);
@@ -27,16 +27,18 @@
         au.prevenus.forEach(function(p){
           var d = au.dateAudience || entry.dateAudience || '', cle = p.nom + '|' + d + '|' + (au.chambre || '');
           vus[cle] = { cle: cle, num: p.nom, date_audience: d, heure: au.heure || p.heure || '', chambre: au.chambre || '',
-            preventions: p.preventions || '', jugement: p.jugement || '', entry: entry, fiches: whoswhoMatches(p.nom) };
+            preventions: p.preventions || '', jugement: p.jugement || '', entry: entry, fiches: whoswhoMatches(p.nom),
+            acc: racine.Accusations.de(p.preventions, p.nom, currentLang === 'de') };
         });
       });
     });
     return Object.keys(vus).map(function(k){ return vus[k]; });
   }
 
-  /* Une pastille par qualité du who's who ; les professions réglementées en trait épais. */
-  function cartouche(fiches){
-    var droite = el('span', 'pa-droite'), vues = [];
+  /* Pastilles rondes pour les qualités du who's who (professions réglementées en trait épais),
+     rectangles à filet pour les accusations relevées dans la prévention. */
+  function cartouche(x){
+    var fiches = x.fiches, droite = el('span', 'pa-droite'), vues = [];
     fiches.forEach(function(m){
       racine.FichesAffaires.qualites(m.f).forEach(function(t){
         if(vues.indexOf(t) !== -1) return;
@@ -44,8 +46,9 @@
         droite.appendChild(el('span', 'fa-puce' + (reglee(m.f) ? ' fa-pro' : ''), t));
       });
     });
-    if(!vues.length) droite.appendChild(el('span', 'fa-puce', L('Fiche', 'Karte')));
-    droite.appendChild(el('span', 'ag-s', fiches.length > 1
+    if(fiches.length && !vues.length) droite.appendChild(el('span', 'fa-puce', L('Fiche', 'Karte')));
+    x.acc.forEach(function(t){ droite.appendChild(el('span', 'pa-acc', t)); });
+    if(fiches.length) droite.appendChild(el('span', 'ag-s', fiches.length > 1
       ? fiches.length + L(' personnes possibles', ' mögliche Personen') : L('à vérifier', 'zu prüfen')));
     return droite;
   }
@@ -55,20 +58,13 @@
     tete.type = 'button';
     tete.dataset.cle = id;
     tete.setAttribute('aria-expanded', ouvert);
-    /* « À suivre » et la recherche : cartouche à droite. Calendrier : un point devant le nom. */
-    var calendrier = zoneCle === 'j', gauche = el('span', 'pa-gauche'), titre = el('span', 'ag-titre');
-    if(calendrier && x.fiches.length){
-      var point = el('span', 'pa-point');
-      point.setAttribute('aria-hidden', 'true');
-      titre.appendChild(point);
-    }
+    var gauche = el('span', 'pa-gauche'), titre = el('span', 'ag-titre');
     titre.appendChild(el('strong', '', x.num));
-    if(calendrier && x.fiches.length) titre.appendChild(el('span', 'sr-only', L(', à suivre', ', im Blick')));
     gauche.appendChild(titre);
     var date = avecDate && x.date_audience ? quand(x.date_audience, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     gauche.appendChild(el('span', 'ag-s', [date, x.chambre, x.heure].filter(Boolean).join(' · ')));
     tete.appendChild(gauche);
-    if(!calendrier && x.fiches.length) tete.appendChild(cartouche(x.fiches));
+    if(potentiel(x)) tete.appendChild(cartouche(x));
     tete.addEventListener('click', function(){ etat.detail[id] = !ouvert; dessiner(); });
     bloc.appendChild(tete);
     if(ouvert){
@@ -93,7 +89,7 @@
           action: function(){ switchAgendaTab('prevenus'); dessiner(); document.getElementById('pa-vue').scrollIntoView(); } });
       });
       zone.appendChild(voir);
-      if(x.fiches.length && x.date_audience)
+      if(potentiel(x) && x.date_audience)
         zone.appendChild(exporter([x], L('Ajouter au calendrier (.ics)', 'Zum Kalender hinzufügen (.ics)'), 'audience-' + x.date_audience + '.ics', 'ics' + id));
       bloc.appendChild(zone);
     }
@@ -137,13 +133,15 @@
   }
 
   function aFiche(x){ return x.fiches.length > 0; }
-  function sansFiche(x){ return !x.fiches.length; }
+  function aAccusation(x){ return x.acc.length > 0; }
+  function potentiel(x){ return aFiche(x) || aAccusation(x); }
+  function autre(x){ return !potentiel(x); }
 
-  /* Calendrier du mois : les dates d'audience des prévenus identifiés par le who's who. */
+  /* Calendrier du mois : tous les cas potentiels, ● fiche who's who, ■ accusation relevée. */
   function calendrier(zone, tous){
     var aujourdhui = iso(new Date()), parDate = {};
     tous.forEach(function(x){ if(x.date_audience) (parDate[x.date_audience] = parDate[x.date_audience] || []).push(x); });
-    var dates = Object.keys(parDate).sort(), suivies = dates.filter(function(d){ return parDate[d].some(aFiche); });
+    var dates = Object.keys(parDate).sort(), suivies = dates.filter(function(d){ return parDate[d].some(potentiel); });
     var reference = suivies.filter(function(d){ return d >= aujourdhui; })[0] || suivies[suivies.length - 1] || aujourdhui;
     var mois = etat.mois || reference.slice(0, 7);
     var jour = etat.jour && etat.jour.slice(0, 7) === mois ? etat.jour
@@ -176,37 +174,39 @@
       var d = mois + '-' + String(k).padStart(2, '0'), l = parDate[d];
       var classe = 'pa-jour' + (d === aujourdhui ? ' pa-auj' : '');
       if(!l){ grille.appendChild(el('span', classe, String(k))); continue; }
-      var n = l.filter(aFiche).length, b = el('button', classe + (n ? ' pa-suivi' : ''));
+      var n = l.filter(aFiche).length, m = l.filter(aAccusation).length, b = el('button', classe + (n || m ? ' pa-suivi' : ''));
       b.type = 'button';
       b.dataset.cle = 'j' + d;
       b.dataset.jour = d;
       b.setAttribute('aria-pressed', d === jour);
-      b.setAttribute('aria-label', quand(d, { day: 'numeric', month: 'long' }) + ', ' + (n
-        ? n + L(n > 1 ? ' prévenus à suivre' : ' prévenu à suivre', ' im Blick')
-        : L('audience sans fiche', 'Verhandlung ohne Karte')));
+      b.setAttribute('aria-label', quand(d, { day: 'numeric', month: 'long' }) + ', ' + (n || m
+        ? [n ? n + L(' avec fiche', ' mit Karte') : '', m ? m + L(' avec accusation', ' mit Vorwurf') : ''].filter(Boolean).join(', ')
+        : L('audience sans cas à suivre', 'Verhandlung ohne Fall im Blick')));
       b.appendChild(el('span', '', String(k)));
-      b.appendChild(el('span', 'pa-nb', n ? String(n) : '–'));
+      if(n) b.appendChild(el('span', 'pa-nb', '●' + n));
+      if(m) b.appendChild(el('span', 'pa-nb', '■' + m));
+      if(!n && !m) b.appendChild(el('span', 'pa-nb', '–'));
       b.addEventListener('click', function(){
         etat.mois = mois; etat.jour = this.dataset.jour; etat.page.jour = etat.page.autres = 0; dessiner();
       });
       grille.appendChild(b);
     }
     zone.appendChild(grille);
-    zone.appendChild(el('p', 'ag-s', L('Chiffre, prévenus à suivre · tiret, audience sans\u00a0fiche', 'Zahl, im Blick · Strich, Verhandlung ohne\u00a0Karte')));
+    zone.appendChild(el('p', 'ag-s', L('● fiche who\u2019s\u00a0who · ■ accusation à relever · tiret, aucun des\u00a0deux', '● Who\u2019s\u00a0who-Karte · ■ Vorwurf · Strich, keines von\u00a0beiden')));
 
     if(jour){
-      var avec = parDate[jour].filter(aFiche), autres = parDate[jour].filter(sansFiche);
+      var avec = parDate[jour].filter(potentiel), autres = parDate[jour].filter(autre);
       titre(zone, quand(jour, { weekday: 'long', day: 'numeric', month: 'long' }));
       pages(zone, 'jour', avec, false, 'j', etat.parJour);
       if(autres.length) repli(zone, 'autres' + jour, autres.length + ' ' + (autres.length > 1
-        ? L('prévenus sans fiche', 'Angeklagte ohne Karte') : L('prévenu sans fiche', 'Angeklagter ohne Karte')), false,
+        ? L('autres prévenus', 'weitere Angeklagte') : L('autre prévenu', 'weiterer Angeklagter')), false,
         function(){ pages(zone, 'autres', autres, false, 'j', etat.parJour); });
     } else zone.appendChild(el('p', 'ag-vide', L('Aucune audience connue ce\u00a0mois', 'Keine bekannte Verhandlung in diesem\u00a0Monat')));
 
     var sansDate = tous.filter(function(x){ return !x.date_audience; });
     if(sansDate.length) repli(zone, 'sansDate', L('Date non renseignée', 'Ohne Datum') + ' · ' + sansDate.length, false,
-      function(){ pages(zone, 'sansDate', sansDate.filter(aFiche).concat(sansDate.filter(sansFiche)), false, 'j'); });
-    var aVenir = tous.filter(function(x){ return aFiche(x) && x.date_audience >= aujourdhui; });
+      function(){ pages(zone, 'sansDate', sansDate.filter(potentiel).concat(sansDate.filter(autre)), false, 'j'); });
+    var aVenir = tous.filter(function(x){ return potentiel(x) && x.date_audience >= aujourdhui; });
     var pied = el('div', 'pa-pied');
     pied.appendChild(exporter(aVenir, L('Exporter les cas à venir (.ics) · ', 'Kommende Fälle exportieren (.ics) · ') + aVenir.length,
       'cas-potentiels-' + aujourdhui + '.ics', 'ics'));
@@ -222,9 +222,12 @@
     b.addEventListener('click', function(){
       racine.IcsPrevenus.telecharger(rangees.map(function(x){
         var qui = x.fiches.map(function(m){ return (m.f.first + ' ' + m.f.last).trim() + ', ' + racine.FichesAffaires.qualites(m.f).join(', '); });
+        /* Les accusations restent hors du fichier, comme les préventions. */
         return { cle: x.cle, date: x.date_audience, heure: x.heure, lieu: x.chambre,
           titre: L('Audience à vérifier · ', 'Verhandlung, zu prüfen · ') + x.num,
-          description: L('Cas potentiel, un même nom ne prouve pas qu\u2019il s\u2019agit de la même personne', 'Möglicher Fall, ein gleicher Name beweist nicht, dass es dieselbe Person ist') + '\n' + qui.join('\n') };
+          description: qui.length
+            ? L('Cas potentiel, un même nom ne prouve pas qu\u2019il s\u2019agit de la même personne', 'Möglicher Fall, ein gleicher Name beweist nicht, dass es dieselbe Person ist') + '\n' + qui.join('\n')
+            : L('Cas potentiel, à vérifier sur la feuille d\u2019audience', 'Möglicher Fall, im Sitzungsblatt zu prüfen') };
       }), fichier);
     });
     return b;
@@ -284,13 +287,30 @@
     cols.style.alignItems = '';
   }
 
-  /* Prévenus avec une fiche : professions réglementées d'abord, à venir avant les passées. */
+  /* Cas potentiels : audiences à venir du mois en cours seulement, professions réglementées d'abord.
+     Les autres mois et le passé restent dans le calendrier et la recherche. */
   function colonneSuivre(zone, tries){
     var pro = function(x){ return x.fiches.some(function(m){ return reglee(m.f); }); };
-    var avec = tries.filter(aFiche);
+    var jourJ = iso(new Date()), tous = tries.filter(function(x){
+      return potentiel(x) && x.date_audience >= jourJ && x.date_audience.slice(0, 7) === jourJ.slice(0, 7);
+    });
+    var choix = [['tous', L('Tous', 'Alle'), tous], ['fiche', '● Who\u2019s\u00a0who', tous.filter(aFiche)],
+      ['acc', '■ ' + L('Accusation', 'Vorwurf'), tous.filter(aAccusation)]];
+    var avec = choix.filter(function(c){ return c[0] === etat.filtre; })[0][2];
     var rangees = avec.filter(pro).concat(avec.filter(function(x){ return !pro(x); }));
-    titre(zone, L('Cas potentiels à suivre', 'Mögliche Fälle im Blick') + ' · ' + rangees.length, 'ag-suivi');
-    if(!rangees.length) zone.appendChild(el('p', 'ag-vide', L('Aucun prévenu avec une fiche', 'Kein Angeklagter mit Karte')));
+    titre(zone, L('Cas potentiels à suivre', 'Mögliche Fälle im Blick') + ' · ' + tous.length, 'ag-suivi');
+    zone.appendChild(el('p', 'ag-s', L('Audiences à venir en ', 'Kommende Verhandlungen im ') + quand(jourJ, { month: 'long', year: 'numeric' })));
+    var filtres = el('div', 'pa-filtres');
+    choix.forEach(function(c){
+      var b = el('button', 'fa-b', c[1] + ' · ' + c[2].length);
+      b.type = 'button';
+      b.dataset.cle = 'f' + c[0];
+      b.setAttribute('aria-pressed', etat.filtre === c[0]);
+      b.addEventListener('click', function(){ etat.filtre = c[0]; etat.page.suivre = 0; dessiner(); });
+      filtres.appendChild(b);
+    });
+    zone.appendChild(filtres);
+    if(!rangees.length) zone.appendChild(el('p', 'ag-vide', L('Aucun cas à venir ce\u00a0mois pour ce\u00a0choix', 'Kein kommender Fall in diesem\u00a0Monat für diese\u00a0Auswahl')));
     pages(zone, 'suivre', rangees, true, 'p');
   }
 
@@ -390,7 +410,8 @@
     + '.pa-carte .ag-h{margin:0 0 4px}.pa-carte-actions{display:flex;flex-wrap:wrap;gap:8px}'
     + '#pa-vue .ag-tete.pa-tete{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:start;width:100%}'
     + '.pa-gauche{display:block;min-width:0}.pa-droite{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}'
-    + '.pa-point{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--filet-suivi);border:1px solid var(--text);margin-right:6px}.pa-legende{margin:4px 0 8px}'
+    + '.pa-acc{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border:1px solid var(--text);border-left-width:5px;border-radius:2px}'
+    + '.pa-filtres{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pa-filtres .fa-b[aria-pressed="true"]{border:2px solid var(--text);font-weight:700}'
     + '@container (max-width:380px){#pa-vue .ag-tete.pa-tete{grid-template-columns:minmax(0,1fr)}.pa-droite{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;margin-top:4px}}#pa-vue .fa-bloc{margin:6px 0 2px}#pa-vue .ag-ligne{padding:12px 0}'
     + '#pa-vue .pa-liste{container-type:inline-size}.pa-cols>div{min-width:0}@container (min-width:620px){.pa-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}}'
     + '.pa-cols>div{display:flex;flex-direction:column;border:1px solid var(--card-border);border-radius:12px;padding:14px 16px}.pa-cols>div>.ag-h{align-self:flex-start}'
