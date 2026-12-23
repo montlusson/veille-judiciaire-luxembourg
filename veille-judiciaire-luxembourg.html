@@ -750,9 +750,6 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .watchlist-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-md);margin-bottom:8px;gap:12px;}
 .affaires-duo{display:grid;grid-template-columns:minmax(0,1fr);gap:0 22px;align-items:stretch;}
 @media(min-width:900px){.affaires-duo{grid-template-columns:repeat(2,minmax(0,1fr));}}
-.affaires-suivi .affaires-section-head{background:#5E71A1;color:#fff;}
-.affaires-recents .affaires-section-head{background:#FBC86D;color:#222;}
-#affaires-view-all .affaires-section-head h2,#affaires-view-all .affaires-section-head p{color:inherit;}
 .affaires-saisie{display:flex;flex-wrap:wrap;gap:10px;}
 .affaires-saisie .input{flex:1 1 180px;min-width:0;}
 #lookup-result:empty::after{content:"Le résultat s’affiche ici.";display:block;margin-top:14px;font-size:12.5px;color:var(--text-faint);}
@@ -1093,6 +1090,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
    (et non à la fin du chargement) ; le script principal continue de le mettre à jour. */
 .tb-ancien{display:none !important;}
 </style>
+<link rel="stylesheet" href="uniforme.css?v=20261223">
 </head>
 <body>
 
@@ -1679,7 +1677,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
       <div id="radar-notice"></div>
       <div id="radar-notif"></div>
 
-      <div style="display:flex;align-items:flex-start;gap:10px;background:#FBF1DC;border:1px solid #e6d3b0;border-radius:var(--radius-md);padding:10px 14px;margin-bottom:20px;font-size:12.5px;color:#8A6418;">
+      <div class="note-portee" style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;margin-bottom:20px;font-size:12.5px;">
         <svg class="u37" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
         <span id="veille-scope-msg" data-i18n="veille_scope">
           <strong>Couverture réelle :</strong> décisions indexées (texte complet, avocats, entités).
@@ -6604,6 +6602,16 @@ async function initAuth(){
 
 /* ── Affaires en cours — données réelles depuis archives/index.json ── */
 let AFFAIRES_DATA = [];
+/* Jamais de données d'exemple : sans affaire réelle, la page dit pourquoi. */
+let _affairesEtat = 'attente'; /* attente | vide | erreur */
+
+function _affairesMessage(){
+  if(AFFAIRES_DATA.length) return '';
+  const de = currentLang === 'de';
+  if(_affairesEtat === 'erreur') return de ? 'Laden nicht möglich, laufende Verfahren nicht verfügbar' : 'Chargement impossible, affaires en cours indisponibles';
+  if(_affairesEtat === 'vide') return de ? 'Keine Ladung hinterlegt' : 'Aucune convocation chargée';
+  return de ? 'Ladungen werden geladen…' : 'Chargement des convocations…';
+}
 
 function parseConvocationText(text, court, chambre){
   const isCour = /cour administrative/i.test(court);
@@ -6692,7 +6700,7 @@ function parseConvocationText(text, court, chambre){
    1000, comme pour les décisions (_sbFetchAllDecisions), pour toujours
    récupérer l'intégralité de la table. */
 async function loadAffairesFromSupabase(){
-  if(!_sb) return;
+  if(!_sb){ _affairesEtat = 'erreur'; renderAffaires(); renderStats(); return; }
   try {
     const PAGE = 1000;
     let data = [], from = 0;
@@ -6706,7 +6714,7 @@ async function loadAffairesFromSupabase(){
       if(!page || page.length < PAGE) break;
       from += PAGE;
     }
-    if(!data.length) return;
+    if(!data.length){ _affairesEtat = 'vide'; renderAffaires(); renderStats(); return; }
     AFFAIRES_DATA = data;
     /* La tuile "Affaires en cours" du tableau de bord affiche désormais le
        nombre de séances programmées (calendrier automatique) plutôt que ce
@@ -6715,7 +6723,10 @@ async function loadAffairesFromSupabase(){
     renderStats();
     renderWatchlistPanel();
     renderAudiencesArchive();
-  } catch(e){ console.warn('[affaires] chargement échoué', e); }
+  } catch(e){
+    console.warn('[affaires] chargement échoué', e);
+    _affairesEtat = 'erreur'; renderAffaires(); renderStats();
+  }
 }
 
 /* Watchlist partagée (table `watchlist`) — remplace le localStorage
@@ -6733,27 +6744,6 @@ async function loadWatchlistFromSupabase(){
     renderAudiencesArchive();
   } catch(e){ console.warn('[watchlist] chargement échoué', e); }
 }
-
-const DEMO_AFFAIRES_DATA = [
-  { num:"54701C", matiere:"Fonction publique", defendeur:"Min. Fonction publique", avocat:"Me Lux", stade:"Plaidoirie", semaines:3 },
-  { num:"54533C", matiere:"Urbanisme / permis de construire", defendeur:"Commune de Strassen", avocat:"Me Bonn", stade:"Mise en état", semaines:7 },
-  { num:"53988C", matiere:"Droit des étrangers / séjour", defendeur:"Min. Immigration", avocat:"Me Welter", stade:"Plaidoirie", semaines:11 },
-  { num:"54102C", matiere:"Droit des étrangers / protection internationale", defendeur:"Min. Immigration", avocat:"Me Steichen", stade:"Plaidoirie", semaines:9 },
-  { num:"54234C", matiere:"Marchés publics", defendeur:"Administration des bâtiments publics", avocat:"Me Hansen", stade:"Mise en état", semaines:5 },
-  { num:"53741C", matiere:"Fiscalité directe", defendeur:"Administration des contributions directes", avocat:"Me Schmit", stade:"Délibéré", semaines:14 },
-  { num:"54389C", matiere:"Droit des étrangers / séjour", defendeur:"Min. Immigration", avocat:"Me Engel", stade:"Plaidoirie", semaines:6 },
-  { num:"54012C", matiere:"Environnement / autorisation", defendeur:"Min. Environnement", avocat:"Me Pierret", stade:"Mise en état", semaines:12 },
-  { num:"54567C", matiere:"Fonction publique", defendeur:"Min. Éducation nationale", avocat:"Me Becker", stade:"Plaidoirie", semaines:4 },
-  { num:"53890C", matiere:"Urbanisme / permis de construire", defendeur:"Ville de Luxembourg", avocat:"Me Weyrich", stade:"Délibéré", semaines:16 },
-  { num:"54445C", matiere:"Droit des étrangers / protection internationale", defendeur:"Min. Immigration", avocat:"Me Kieffer", stade:"Plaidoirie", semaines:8 },
-  { num:"54178C", matiere:"Fiscalité directe", defendeur:"Administration des contributions directes", avocat:"Me Lux", stade:"Mise en état", semaines:6 },
-  { num:"54623C", matiere:"Marchés publics", defendeur:"Ville de Esch-sur-Alzette", avocat:"Me Muller", stade:"Plaidoirie", semaines:3 },
-  { num:"53654C", matiere:"Environnement / autorisation", defendeur:"Min. Environnement", avocat:"Me Theis", stade:"Délibéré", semaines:19 },
-  { num:"54290C", matiere:"Droit des étrangers / séjour", defendeur:"Min. Immigration", avocat:"Me Simon", stade:"Plaidoirie", semaines:5 },
-  { num:"54456C", matiere:"Fonction publique", defendeur:"Min. Santé", avocat:"Me Groben", stade:"Mise en état", semaines:7 },
-  { num:"54334C", matiere:"Urbanisme / plan d'aménagement", defendeur:"Commune de Bertrange", avocat:"Me Braun", stade:"Plaidoirie", semaines:9 },
-  { num:"53999C", matiere:"Marchés publics", defendeur:"Fonds du Logement", avocat:"Me Kayser", stade:"Délibéré", semaines:13 }
-];
 
 const STADE_CONFIG = {
   "Mise en état": { cls:"stade-setup",     label:"Mise en état" },
@@ -7127,7 +7117,7 @@ function setAffairesFilter(f){
 }
 
 function _affairesData(){
-  return AFFAIRES_DATA.length ? AFFAIRES_DATA : DEMO_AFFAIRES_DATA;
+  return AFFAIRES_DATA;
 }
 
 function _isCour(a){
@@ -7225,6 +7215,10 @@ function renderTribunalChambres(trib){
   }
   const tbody = document.getElementById('affaires-tbody-tribunal');
   if(!tbody) return;
+  if(_affairesMessage()){
+    tbody.innerHTML = `<tr><td colspan="5" style="padding:24px;text-align:center;">${escHtml(_affairesMessage())}</td></tr>`;
+    return;
+  }
   if(!_tribunalChambreFilter || !groups.has(_tribunalChambreFilter)){
     tbody.innerHTML = `<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--text-faint);">Cliquez sur une chambre ci-dessus pour voir le détail.</td></tr>`;
     return;
@@ -7246,9 +7240,9 @@ function renderAffaires(){
   const elAll  = document.getElementById('tab-count-all');
   const elCour = document.getElementById('tab-count-cour');
   const elTrib = document.getElementById('tab-count-tribunal');
-  if(elAll)  elAll.textContent  = `(${data.length})`;
-  if(elCour) elCour.textContent = `(${cour.length})`;
-  if(elTrib) elTrib.textContent = `(${trib.length})`;
+  if(elAll)  elAll.textContent  = _affairesMessage() ? '' : `(${data.length})`;
+  if(elCour) elCour.textContent = _affairesMessage() ? '' : `(${cour.length})`;
+  if(elTrib) elTrib.textContent = _affairesMessage() ? '' : `(${trib.length})`;
 
   renderAffairesRecentes('affaires-recentes-cour', cour);
   renderAffairesRecentes('affaires-recentes-tribunal', trib);
@@ -7264,7 +7258,9 @@ function renderAffaires(){
       </span>`).join('');
     }
     const tbody = document.getElementById('affaires-tbody-cour');
-    if(tbody) tbody.innerHTML = cour.map(a => renderAffaireRow(a, true)).join('');
+    if(tbody) tbody.innerHTML = _affairesMessage()
+      ? `<tr><td colspan="7" style="padding:24px;text-align:center;">${escHtml(_affairesMessage())}</td></tr>`
+      : cour.map(a => renderAffaireRow(a, true)).join('');
   } else if(_affairesFilter === 'tribunal'){
     renderTribunalChambres(trib);
   }
@@ -7286,7 +7282,7 @@ function renderAffairesRecentes(id, liste){
         <div class="qui">${escHtml([a.demandeur, a.matiere, a.defendeur].filter(Boolean).join(' · '))}</div></div>
       <button onclick="${escHtml(`toggleWatchlist(${JSON.stringify(String(a.num))})`)}" class="watchlist-toggle${inWL ? ' watching' : ''}" aria-pressed="${inWL}">${inWL ? '✓ Suivi' : 'Surveiller'}</button>
     </div>`;
-  }).join('') : '<p class="meta">Aucune affaire dans les convocations déposées.</p>';
+  }).join('') : `<p class="meta">${escHtml(_affairesMessage() || 'Aucune affaire dans les convocations déposées.')}</p>`;
 }
 
 async function toggleWatchlist(num){
@@ -7326,7 +7322,7 @@ function renderWatchlistPanel(){
     return;
   }
   container.innerHTML = _watchlist.map(num => {
-    const _aData = AFFAIRES_DATA.length ? AFFAIRES_DATA : DEMO_AFFAIRES_DATA;
+    const _aData = _affairesData();
     const a = _aData.find(d => d.num === num);
     return `<div class="watchlist-item">
       <div>
@@ -7344,7 +7340,11 @@ function lookupAffaire(){
   if(!inp || !out) return;
   const q = inp.value.trim().toUpperCase();
   if(!q){ out.innerHTML = ""; return; }
-  const _aData = AFFAIRES_DATA.length ? AFFAIRES_DATA : DEMO_AFFAIRES_DATA;
+  if(_affairesMessage()){
+    out.innerHTML = `<div class="lookup-not-found">${escHtml(_affairesMessage())}</div>`;
+    return;
+  }
+  const _aData = _affairesData();
   const found = _aData.find(a => a.num === q || a.num.startsWith(q));
   if(found){
     const sc  = STADE_CONFIG[found.stade] || { cls:"stade-setup", label:found.stade };
@@ -7463,6 +7463,14 @@ function renderStats(){
   function setMeta(id, n){
     const el = document.getElementById(id);
     if(el) el.innerHTML = `<span class="stats-period-total-num">${n}</span> affaire${n>1?"s":""}`;
+  }
+
+  if(_affairesMessage()){
+    ['stats-week-meta','stats-year-meta','stats-defendeur-week','stats-stade-week','stats-matiere-year','stats-defendeur-year','stats-stade-year']
+      .forEach(id => { const el = document.getElementById(id); if(el) el.textContent = ''; });
+    document.getElementById('stats-year-label').textContent = 'Année';
+    document.getElementById('stats-matiere-week').textContent = _affairesMessage();
+    return;
   }
 
   const _aData = _affairesData();
@@ -7597,8 +7605,8 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="dossiers.js?v=20261222c"></script>
 <script src="recherche-transversale.js?v=20261222g"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
-<script src="tableau-de-bord.js?v=20261222zh"></script>
-<script src="guide-pages.js?v=20261222d"></script>
+<script src="tableau-de-bord.js?v=20261223"></script>
+<script src="guide-pages.js?v=20261223"></script>
 <script src="traduction-de.js?v=20261221e"></script>
 <script>
 (function(){

@@ -10,29 +10,29 @@
   /* page : [français, allemand] ; chacun = [phrase principale, précision] */
   var TEXTES = {
     publications: [
-      ['Les jugements arrivés dans l’outil.',
+      ['Les jugements arrivés dans l’outil',
        'Vous cherchez une affaire qui n’a pas encore été jugée ? Voyez ' + lien('affaires', 'Affaires en cours') + '. Les jugements arrivent automatiquement, sauf ceux des juridictions administratives, que la rédaction ajoute à la main.'],
-      ['Die im Tool eingegangenen Urteile.',
+      ['Die im Tool eingegangenen Urteile',
        'Sie suchen eine noch nicht entschiedene Sache? Siehe ' + lien('affaires', 'Laufende Verfahren') + '. Die Urteile kommen automatisch, außer jene der Verwaltungsgerichte: Diese fügt die Redaktion von Hand hinzu.']],
     affaires: [
-      ['Les affaires qui attendent encore leur jugement devant le Tribunal administratif et la Cour administrative.',
+      ['Les affaires qui attendent encore leur jugement devant le Tribunal administratif et la Cour administrative',
        'La liste vient des convocations que la rédaction dépose. Une fois le jugement rendu, cherchez-le dans ' + lien('publications', 'Publications récentes') + '.'],
-      ['Die Sachen, die vor Verwaltungsgericht und Verwaltungsgerichtshof noch auf ihr Urteil warten.',
+      ['Die Sachen, die vor Verwaltungsgericht und Verwaltungsgerichtshof noch auf ihr Urteil warten',
        'Die Liste stammt aus den Ladungen, die die Redaktion hinterlegt. Ergangene Urteile finden Sie unter ' + lien('publications', 'Neue Veröffentlichungen') + '.']],
     agenda: [
-      ['Quand les tribunaux siègent et quelles affaires la rédaction a repérées.',
+      ['Quand les tribunaux siègent et quelles affaires la rédaction a repérées',
        'Cette page ne dit pas ce qui a été décidé. Pour cela, voyez ' + lien('publications', 'Publications récentes') + '.'],
-      ['Wann die Gerichte tagen und welche Sachen die Redaktion erfasst hat.',
+      ['Wann die Gerichte tagen und welche Sachen die Redaktion erfasst hat',
        'Was entschieden wurde, steht nicht hier, sondern unter ' + lien('publications', 'Neue Veröffentlichungen') + '.']],
     recherche: [
-      ['Retrouvez un jugement, récent ou ancien, à partir d’un mot, d’un nom ou d’un numéro.',
+      ['Retrouvez un jugement, récent ou ancien, à partir d’un mot, d’un nom ou d’un numéro',
        'Les jugements sont systématiquement anonymisés. Pour retrouver les noms (personnes ou sociétés), utilisez les outils proposés.'],
-      ['Finden Sie ein neues oder altes Urteil über ein Wort, einen Namen oder ein Aktenzeichen.',
+      ['Finden Sie ein neues oder altes Urteil über ein Wort, einen Namen oder ein Aktenzeichen',
        'Die Urteile werden systematisch anonymisiert. Um Namen (Personen oder Gesellschaften) zu finden, nutzen Sie die angebotenen Werkzeuge.']],
     veille: [
-      ['Enregistrez un mot-clé ou un nom et les jugements associés s’affichent ici.',
+      ['Enregistrez un mot-clé ou un nom et les jugements associés s’affichent ici',
        'Le radar ne regarde pas les dates d’audience (voir ' + lien('agenda', 'Audiences') + '). Vos mots-clés restent dans ce navigateur.'],
-      ['Speichern Sie ein Stichwort oder einen Namen, und die zugehörigen Urteile erscheinen hier.',
+      ['Speichern Sie ein Stichwort oder einen Namen, und die zugehörigen Urteile erscheinen hier',
        'Der Radar prüft keine Verhandlungstermine (siehe ' + lien('agenda', 'Termine') + '). Ihre Stichwörter bleiben in diesem Browser.']]
   };
 

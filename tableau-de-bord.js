@@ -50,9 +50,9 @@
     + '.tb-bloc{display:flex;flex-direction:column;min-width:0;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);overflow:hidden;padding:0 16px 16px}'
     + '.tb-bloc h2{font-size:17px;margin:0;white-space:nowrap}'
     /* Bandeaux aux couleurs de Reporter : bleu = les tribunaux, jaune du bouton Abo = mon suivi et l’équipe. */
-    + '.tb-tete{display:flex;align-items:center;gap:10px;margin:0 -16px 6px;padding:9px 16px;background:#5E71A1;color:#fff;min-width:0}.tb-tete svg{flex:none}'
-    + '.tb-tete h2{color:inherit}.tb-tete small{min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-    + '.tb-perso .tb-tete{background:#FBC86D;color:#222}.tb-corps .tb-bloc .tb-tete h2{margin:0}'
+    + '.tb-tete{display:flex;align-items:center;gap:10px;margin:0 0 4px;padding:12px 0 6px;color:var(--text);min-width:0}.tb-tete svg{flex:none}'
+    + '.tb-tete h2{color:inherit}.tb-tete small{min-width:0;font-size:12.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.tb-corps .tb-bloc .tb-tete h2{margin:0}'
     + '.tb-ligne{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:66px;padding:8px 0;border-top:1px solid var(--row-sep);overflow-wrap:anywhere}'
     + 'button.tb-ligne{cursor:pointer}button.tb-ligne:hover strong{text-decoration:underline}button.tb-ligne:focus-visible{outline:2px solid var(--accent-blue)}'
     + '.tb-ligne small{display:block;color:var(--text-muted)}.tb-n{color:var(--accent-red);font-weight:700;white-space:nowrap}'

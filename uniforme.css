@@ -1,0 +1,52 @@
+/* ===================== DESIGN COMMUN À TOUTES LES PAGES =====================
+   Modèle : le tableau de bord. Blocs blancs bordés, titre souligné d'un filet de couleur,
+   aucun fond bleu ni jaune. Bleu = les tribunaux, jaune Reporter = mon suivi et l'équipe.
+   Chargée après les styles de la page ; les sélecteurs commencent par main pour passer aussi
+   devant les styles ajoutés par les scripts. Présentation seule. */
+:root{--filet-tribunaux:#5E71A1;--filet-suivi:#FBC86D;}
+
+/* ── Titres de blocs soulignés ── */
+main .tb-tete h2,
+main .affaires-section-head h2,
+main .pubs-col h2>span:first-child,
+main .section-h h2,
+main .radar-notice strong:first-child{
+  display:inline-block;padding-bottom:4px;border-bottom:4px solid var(--filet,var(--filet-tribunaux));
+  font-size:17px;line-height:1.25;text-wrap:pretty;
+}
+main .tb-perso,
+main .affaires-recents,
+main .screen[data-screen="veille"]{--filet:var(--filet-suivi);}
+main .pubs-col h2{align-items:flex-end;border-bottom:0;}
+main .faq-section-title,
+#faq-modal-overlay .faq-section-title{border-bottom:4px solid var(--filet-tribunaux);display:table;color:var(--text);}
+main .radar-notice{--filet:var(--accent-red);}
+
+/* ── Bandeaux : blancs, comme le corps du bloc ── */
+main .affaires-section-head{background:none;border-bottom:1px solid var(--row-sep);}
+main .stats-period-head{border-bottom:1px solid var(--card-border);}
+
+/* ── Encadrés d'information : blancs, la couleur reste sur le bord gauche ── */
+main .guide{border-radius:var(--radius-lg);}
+main .radar-notice{background:var(--card-bg);border:1px solid var(--card-border);border-left:4px solid var(--accent-red);border-radius:var(--radius-lg);}
+main .note-portee{background:var(--card-bg);border:1px solid var(--card-border);border-left:4px solid var(--filet-suivi);border-radius:var(--radius-lg);color:var(--text-muted);}
+main .section-notice.info,
+main .section-notice.moderate{background:var(--card-bg);}
+
+/* ── Audiences : convocations, semaines passées, export ── */
+main .convoc-row{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);}
+main .convoc-row-head{color:var(--text);justify-self:start;padding-bottom:4px;border-bottom:4px solid var(--filet-tribunaux);}
+main .convoc-link{border-color:var(--card-border);color:var(--text);}
+main .convoc-link:hover{background:var(--row-sep);border-color:var(--accent-blue);}
+main .archive-week-header{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);color:var(--text);}
+main .archive-week > *:not(.archive-week-header){border-left-color:var(--card-border);}
+main .ics-btn{background:none;border-color:var(--card-border);color:var(--text);border-radius:var(--radius-sm);}
+main .ics-btn:hover{background:var(--row-sep);}
+
+/* ── Recherche : l'outil principal est encadré comme sur le tableau de bord ── */
+main .rc-form #rt-cle{border:2px solid #222;}
+main .rc-form .rc-l1 .btn-primary{background:var(--text);color:var(--card-bg);}
+
+/* ── Dépôt des décisions administratives ── */
+main .pubs-admin .admin-drop{background:none;}
+main .pubs-admin.survol .admin-drop{background:var(--row-sep);}
