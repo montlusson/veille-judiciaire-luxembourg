@@ -1,12 +1,12 @@
-/* Essai (?essai=fiches) : la page Audiences montre les prévenus des feuilles par date, comme les
-   affaires en cours ; le dépôt des fichiers se replie dessous.
+/* Essai (?essai=fiches) : un onglet « Prévenus » de la page Audiences les montre par date, comme les
+   affaires en cours ; la page de dépôt ne change pas.
    Dépend des globaux du module : currentLang, depositedConvocFiles, whoswhoMatches, _wwState,
-   loadWhoswhoIndex, FichesAffaires, AgendaRepartir, WHOSWHOLU_URL, escHtml. */
+   switchAgendaTab, _wwSummary, _wwSyncInfo, retryWhoswhoIndex, FichesAffaires, AgendaRepartir, WHOSWHOLU_URL, escHtml. */
 (function(racine){
   'use strict';
   if(!racine.FichesAffaires || !racine.FichesAffaires.actif) return;
 
-  var etat = { texte: '', depot: false, ouvert: {}, detail: {} };
+  var etat = { texte: '', ouvert: {}, detail: {} };
   function L(fr, de){ return currentLang === 'de' ? de : fr; }
   function el(balise, classe, texte){
     var e = document.createElement(balise);
@@ -47,11 +47,11 @@
     tete.appendChild(titre);
     var date = avecDate && x.date_audience ? quand(x.date_audience, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     tete.appendChild(el('span', 'ag-s', [date, x.chambre, x.heure].filter(Boolean).join(' · ')));
-    if(x.preventions) tete.appendChild(el('span', 'ag-s', ouvert || x.preventions.length <= 110 ? x.preventions : x.preventions.slice(0, 110) + '…'));
     tete.addEventListener('click', function(){ etat.detail[id] = !ouvert; dessiner(); });
     bloc.appendChild(tete);
     if(ouvert){
       var zone = el('div', 'fa-bloc');
+      if(x.preventions) zone.appendChild(el('div', 'fa-p', x.preventions));
       if(x.jugement) zone.appendChild(el('div', 'ag-s', x.jugement));
       x.fiches.forEach(function(m){
         var p = el('div', 'fa-p'), actions = el('div', 'fa-actions');
@@ -67,7 +67,7 @@
       voir.type = 'button';
       voir.addEventListener('click', function(){
         ouvrirPrevenu(x.entry, x.num, { date: x.date_audience, texte: L('← Retour aux prévenus', '← Zurück zu den Angeklagten'),
-          action: function(){ etat.depot = false; dessiner(); document.getElementById('pa-vue').scrollIntoView(); } });
+          action: function(){ switchAgendaTab('prevenus'); dessiner(); document.getElementById('pa-vue').scrollIntoView(); } });
       });
       zone.appendChild(voir);
       bloc.appendChild(zone);
@@ -133,44 +133,68 @@
       return;
     }
     var g = racine.AgendaRepartir(vus, iso(new Date()));
-    var pros = g.semaine.concat(g.suite, g.sansDate, g.passees).filter(function(x){ return x.fiches.some(function(m){ return reglee(m.f); }); });
+    var tries = g.semaine.concat(g.suite, g.sansDate, g.passees);
     if(mot){
       titre(zone, L('Résultats', 'Treffer'));
-      g.semaine.concat(g.suite, g.sansDate, g.passees).forEach(function(x){ zone.appendChild(ligne(x, true, 'm')); });
+      tries.forEach(function(x){ zone.appendChild(ligne(x, true, 'm')); });
       return;
     }
-    if(pros.length){
-      titre(zone, L('Professions réglementées', 'Reglementierte Berufe') + ' · ' + pros.length, 'ag-suivi');
-      pros.forEach(function(x){ zone.appendChild(ligne(x, true, 'p')); });
-    }
-    titre(zone, L('Cette semaine', 'Diese Woche') + ' · ' + g.semaine.length);
-    if(g.semaine.length) jours(zone, g.semaine);
-    else zone.appendChild(el('p', 'ag-vide', L('Aucune audience connue cette\u00a0semaine', 'Keine bekannte Verhandlung in dieser\u00a0Woche')));
+    /* Grand écran : à gauche ce qu'il faut suivre, à droite le calendrier. */
+    var cols = el('div', 'pa-cols'), suivre = el('div'), calendrier = el('div');
+    cols.appendChild(suivre);
+    cols.appendChild(calendrier);
+    zone.appendChild(cols);
+    colonneSuivre(suivre, tries);
+    titre(calendrier, L('Cette semaine', 'Diese Woche') + ' · ' + g.semaine.length);
+    if(g.semaine.length) jours(calendrier, g.semaine);
+    else calendrier.appendChild(el('p', 'ag-vide', L('Aucune audience connue cette\u00a0semaine', 'Keine bekannte Verhandlung in dieser\u00a0Woche')));
     [['suite', L('Semaines suivantes', 'Folgende Wochen'), g.suite, !g.semaine.length],
      ['sansDate', L('Date non renseignée', 'Ohne Datum'), g.sansDate, false],
      ['passees', L('Audiences passées', 'Vergangene Verhandlungen'), g.passees, false]].forEach(function(s){
-      if(s[2].length) repli(zone, s[0], s[1] + ' · ' + s[2].length, s[3], function(){ jours(zone, s[2]); });
+      if(s[2].length) repli(calendrier, s[0], s[1] + ' · ' + s[2].length, s[3], function(){ jours(calendrier, s[2]); });
     });
   }
 
+  /* Prévenus avec une fiche : professions réglementées d'abord, à venir avant les passées. */
+  function colonneSuivre(zone, tries){
+    var pro = function(x){ return x.fiches.some(function(m){ return reglee(m.f); }); };
+    var avec = tries.filter(function(x){ return x.fiches.length; });
+    var liste = avec.filter(pro).concat(avec.filter(function(x){ return !pro(x); }));
+    titre(zone, L('À suivre', 'Im Blick') + ' · ' + liste.length, 'ag-suivi');
+    if(!liste.length) zone.appendChild(el('p', 'ag-vide', L('Aucun prévenu avec une fiche', 'Kein Angeklagter mit Karte')));
+    liste.slice(0, 8).forEach(function(x){ zone.appendChild(ligne(x, true, 'p')); });
+    var reste = liste.slice(8);
+    if(reste.length) repli(zone, 'suivre', reste.length + ' ' + L(reste.length > 1 ? 'autres à suivre' : 'autre à suivre', 'weitere'), false,
+      function(){ reste.forEach(function(x){ zone.appendChild(ligne(x, true, 'p')); }); });
+  }
+
+  /* Onglet « Prévenus » à côté du dépôt, qui reste tel quel. */
+  function installer(){
+    var depot = document.getElementById('agendapanel-deposit'), avant = document.getElementById('subtab-agenda-deposit');
+    if(!depot || !avant || document.getElementById('pa-vue')) return;
+    var onglet = el('button', 'subtab subtab-agenda', L('Prévenus', 'Angeklagte'));
+    onglet.type = 'button';
+    onglet.id = 'subtab-agenda-prevenus';
+    onglet.addEventListener('click', function(){ switchAgendaTab('prevenus'); dessiner(); });
+    avant.parentNode.insertBefore(onglet, avant.nextSibling);
+    var panneau = el('div'), vue = el('div'), barre = el('div', 'ag-barre'), champ = el('input', 'ag-filtre');
+    panneau.id = 'agendapanel-prevenus';
+    panneau.style.display = 'none';
+    vue.id = 'pa-vue';
+    champ.type = 'search';
+    champ.addEventListener('input', function(){ etat.texte = champ.value; dessiner(); });
+    barre.appendChild(champ);
+    vue.appendChild(barre);
+    vue.appendChild(el('div', 'pa-liste'));
+    panneau.appendChild(vue);
+    depot.parentNode.insertBefore(panneau, depot);
+  }
+
   function dessiner(){
-    var panneau = document.getElementById('agendapanel-deposit');
-    if(!panneau) return;
+    installer();
     var vue = document.getElementById('pa-vue');
-    if(!vue){
-      vue = el('div');
-      vue.id = 'pa-vue';
-      var champ = el('input', 'ag-filtre');
-      champ.type = 'search';
-      champ.addEventListener('input', function(){ etat.texte = champ.value; dessiner(); });
-      var barre = el('div', 'ag-barre');
-      barre.appendChild(champ);
-      vue.appendChild(barre);
-      vue.appendChild(el('div', 'pa-liste'));
-      panneau.insertBefore(vue, panneau.firstChild);
-    }
-    var onglet = document.getElementById('subtab-agenda-deposit');
-    if(onglet){ onglet.removeAttribute('data-i18n'); onglet.textContent = L('Prévenus', 'Angeklagte'); }
+    if(!vue) return;
+    document.getElementById('subtab-agenda-prevenus').textContent = L('Prévenus', 'Angeklagte');
     var f = vue.querySelector('.ag-filtre');
     f.placeholder = L('Nom, prévention ou chambre', 'Name, Vorwurf oder Kammer');
     f.setAttribute('aria-label', L('Filtrer les prévenus', 'Angeklagte filtern'));
@@ -178,26 +202,64 @@
     var actif = zone.contains(document.activeElement) ? document.activeElement.dataset.cle : null;
     zone.textContent = '';
     liste(zone);
-    var b = el('button', 'ag-repli');
-    b.type = 'button';
-    b.dataset.cle = 'depot';
-    b.setAttribute('aria-expanded', etat.depot);
-    b.appendChild(el('span', '', L('Déposer des feuilles d\u2019audience ou des convocations', 'Sitzungsblätter oder Ladungen hinterlegen')));
-    b.appendChild(el('span', '', etat.depot ? L('Masquer', 'Ausblenden') : L('Afficher', 'Anzeigen')));
-    b.addEventListener('click', function(){ etat.depot = !etat.depot; dessiner(); });
-    zone.appendChild(b);
-    panneau.classList.toggle('pa-replie', !etat.depot);
     if(actif){
       var cible = zone.querySelector('[data-cle="' + CSS.escape(actif) + '"]');
       if(cible) cible.focus({ preventScroll: true });
     }
-    if(_wwState === 'idle') loadWhoswhoIndex();
+  }
+
+  /* Page de dépôt : le recoupement tient en une ligne d'état ; le détail est dans « Prévenus ». */
+  function carte(zone){
+    var ligneCarte = el('div', 'pa-carte'), texte = el('div'), actions = el('div', 'pa-carte-actions');
+    var t = el('h3', 'ag-h', 'Who\u2019s\u00a0who');
+    texte.appendChild(t);
+    function dire(a, classe){ texte.appendChild(el('div', classe || '', a)); }
+    var feuilles = depositedConvocFiles.filter(function(e){ return e.kind === 'feuille'; });
+    if(!feuilles.length) dire(L('Aucune feuille d\u2019audience pénale à recouper', 'Kein Sitzungsblatt in Strafsachen zum Abgleich'));
+    else if(_wwState === 'idle' || _wwState === 'loading') dire(L('Chargement de l\u2019annuaire…', 'Verzeichnis wird geladen…'));
+    else if(_wwState === 'unavailable'){
+      dire(L('Annuaire injoignable, vos feuilles ne sont pas touchées', 'Verzeichnis nicht erreichbar, Ihre Blätter bleiben unberührt'));
+      var encore = el('button', 'fa-b', L('Réessayer', 'Erneut versuchen'));
+      encore.type = 'button';
+      encore.addEventListener('click', retryWhoswhoIndex);
+      actions.appendChild(encore);
+    } else {
+      var groupes = _wwSummary(false), n = groupes.length, pros = groupes.filter(function(g){ return reglee(g.f); }).length;
+      if(!n){
+        var total = prevenus().length;
+        dire(L('Aucune fiche parmi ' + total + (total > 1 ? ' prévenus' : ' prévenu'), 'Keine Karte bei ' + total + (total > 1 ? ' Angeklagten' : ' Angeklagtem')));
+      } else {
+        dire(n + ' ' + L(n > 1 ? 'fiches concernées' : 'fiche concernée', n > 1 ? 'Karten betroffen' : 'Karte betroffen')
+          + (pros ? L(', dont ' + pros + (pros > 1 ? ' professions réglementées' : ' profession réglementée'),
+              ', davon ' + pros + (pros > 1 ? ' reglementierte Berufe' : ' reglementierter Beruf')) : ''));
+        var envoi = _wwSyncInfo.state === 'running' ? L('Transmission à who\u2019s\u00a0who…', 'Übermittlung an Who\u2019s\u00a0who…')
+          : _wwSyncInfo.state === 'error' ? L('Non transmis à who\u2019s\u00a0who', 'Nicht an Who\u2019s\u00a0who übermittelt') + ' (' + _wwSyncInfo.msg + ')'
+          : _wwSyncInfo.state === 'done' ? L('Signalé dans who\u2019s\u00a0who, à vérifier', 'In Who\u2019s\u00a0who signalisiert, zu prüfen') : '';
+        if(envoi) dire(envoi, 'ag-s');
+        var voir = el('button', 'fa-b', L('Voir les prévenus', 'Angeklagte ansehen'));
+        voir.type = 'button';
+        voir.addEventListener('click', function(){ switchAgendaTab('prevenus'); dessiner(); });
+        var lien = el('a', 'fa-b', L('Vérifier dans who\u2019s\u00a0who', 'In Who\u2019s\u00a0who prüfen'));
+        lien.href = WHOSWHOLU_URL + '/?cat=Justice&sub=__veille_a_verifier__';
+        lien.target = '_blank';
+        lien.rel = 'noopener';
+        actions.appendChild(voir);
+        actions.appendChild(lien);
+      }
+    }
+    ligneCarte.appendChild(texte);
+    ligneCarte.appendChild(actions);
+    zone.textContent = '';
+    zone.appendChild(ligneCarte);
   }
 
   var style = el('style');
-  style.textContent = '#agendapanel-deposit.pa-replie>:not(#pa-vue){display:none !important}#pa-vue{margin-top:12px}'
-    + '#pa-vue .ag-titre .fa-puce{margin-left:8px}#pa-vue .fa-bloc{margin:6px 0 2px}';
+  style.textContent = '#pa-vue{margin-top:20px}.pa-carte{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 16px;margin:6px 0 18px;font-size:13.5px}'
+    + '.pa-carte .ag-h{margin:0 0 4px}.pa-carte-actions{display:flex;flex-wrap:wrap;gap:8px}'
+    + '#pa-vue .ag-titre .fa-puce{margin-left:8px}#pa-vue .fa-bloc{margin:6px 0 2px}#pa-vue .ag-ligne{padding:12px 0}'
+    + '#pa-vue .pa-liste{container-type:inline-size}.pa-cols>div{min-width:0}@container (min-width:620px){.pa-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}}';
   document.head.appendChild(style);
 
-  racine.PrevenusAgenda = { dessiner: dessiner, ouvrirDepot: function(){ etat.depot = true; dessiner(); } };
+  racine.PrevenusAgenda = { dessiner: dessiner, carte: carte };
+  installer();
 })(this);

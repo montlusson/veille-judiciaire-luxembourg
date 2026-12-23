@@ -4277,7 +4277,7 @@ function closePdfViewer(){
 
 /* ── Tabs Agenda ── */
 function switchAgendaTab(tab){
-  ['cal','deposit','archives'].forEach(function(t){
+  ['cal','deposit','archives','prevenus'].forEach(function(t){
     var btn = document.getElementById('subtab-agenda-' + t);
     var panel = document.getElementById('agendapanel-' + t);
     if(btn){ btn.classList.toggle('active', t === tab); btn.setAttribute('aria-selected', t === tab ? 'true' : 'false'); }
@@ -5103,6 +5103,7 @@ function renderWhoswhoCard(){
   if(window.PrevenusAgenda) PrevenusAgenda.dessiner();
   const el = $('#ww-card');
   if(!el) return;
+  if(window.PrevenusAgenda) return PrevenusAgenda.carte(el);
   const isDE = currentLang === 'de';
   const feuilles = depositedConvocFiles.filter(e => e.kind === 'feuille');
   const title = `<div class="ww-card-title">${isDE ? 'Abgleich mit dem whoswho-Verzeichnis' : 'Recoupement avec l\'annuaire whoswho'}</div>
@@ -5212,7 +5213,7 @@ function renderConvocFilesList(){
       <div class="archive-pdf-icon">PDF</div>
       <div class="archive-pdf-main">
         <div class="archive-pdf-name">${escHtml(entry.name)}</div>
-        <div class="archive-pdf-meta">${escHtml(entry.jur)}${entry.chambre?' · '+escHtml(entry.chambre):''} · ${entry.kind==='feuille' ? escHtml(String(Number(entry.feuille.nb)||0))+' '+(isDE?'Angeklagte':'prévenus')+(_wwEntryMatchCount(entry)?` · <span class="ww-pill" style="margin-left:0;">${_wwEntryMatchCount(entry)} whoswho</span>`:'') : entry.parsed.length+' '+(isDE?'Verfahren':'affaires')}</div>
+        <div class="archive-pdf-meta">${escHtml(entry.jur)}${entry.chambre?' · '+escHtml(entry.chambre):''} · ${entry.kind==='feuille' ? escHtml(String(Number(entry.feuille.nb)||0))+' '+(isDE?(Number(entry.feuille.nb)===1?'Angeklagter':'Angeklagte'):(Number(entry.feuille.nb)>1?'prévenus':'prévenu'))+(_wwEntryMatchCount(entry)?` · <span class="ww-pill" style="margin-left:0;">${_wwEntryMatchCount(entry)} whoswho</span>`:'') : entry.parsed.length+' '+(isDE?'Verfahren':(entry.parsed.length>1?'affaires':'affaire'))}</div>
       </div>
     </div>`;
   }).join('');
@@ -7509,7 +7510,7 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="agenda-depots.js?v=20261222u"></script>
 <script src="fiche-popup.js?v=20261222p"></script>
 <script src="onglet-whoswho.js?v=20261222j"></script>
-<script src="arrivee-nom.js?v=20261223a"></script>
+<script src="arrivee-nom.js?v=20261223b"></script>
 <script src="recherche-issue.js?v=20261221e"></script>
 <script src="dossiers.js?v=20261222c"></script>
 <script src="recherche-transversale.js?v=20261222g"></script>
@@ -7517,7 +7518,7 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="tableau-de-bord.js?v=20261223d"></script>
 <script src="fiches-affaires.js?v=20261223b"></script>
 <script src="agenda-affaires.js?v=20261223d"></script>
-<script src="prevenus-agenda.js?v=20261223a"></script>
+<script src="prevenus-agenda.js?v=20261223d"></script>
 <script src="guide-pages.js?v=20261223d"></script>
 <script src="traduction-de.js?v=20261223"></script>
 <script>
