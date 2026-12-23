@@ -2443,6 +2443,7 @@ function setLang(lang) {
   if(_sb && _currentUser) _sb.auth.updateUser({ data:{ lang } });
   applyI18n();
   renderAll();
+  if(window.PrevenusAgenda) PrevenusAgenda.dessiner();
 }
 
 function applyI18n() {
@@ -5099,6 +5100,7 @@ const _wwFmtDate = (iso, isDE) => iso ? new Date(iso + 'T00:00:00').toLocaleDate
 /* Bloc d'état permanent, au-dessus de la liste des fichiers : dit en une phrase où en est le
    recoupement et propose l'action utile — jamais de bouton caché ni de symbole sans sens. */
 function renderWhoswhoCard(){
+  if(window.PrevenusAgenda) PrevenusAgenda.dessiner();
   const el = $('#ww-card');
   if(!el) return;
   const isDE = currentLang === 'de';
@@ -7507,14 +7509,15 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="agenda-depots.js?v=20261222u"></script>
 <script src="fiche-popup.js?v=20261222p"></script>
 <script src="onglet-whoswho.js?v=20261222j"></script>
-<script src="arrivee-nom.js?v=20261222k"></script>
+<script src="arrivee-nom.js?v=20261223a"></script>
 <script src="recherche-issue.js?v=20261221e"></script>
 <script src="dossiers.js?v=20261222c"></script>
 <script src="recherche-transversale.js?v=20261222g"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
 <script src="tableau-de-bord.js?v=20261223d"></script>
 <script src="fiches-affaires.js?v=20261223b"></script>
-<script src="agenda-affaires.js?v=20261223c"></script>
+<script src="agenda-affaires.js?v=20261223d"></script>
+<script src="prevenus-agenda.js?v=20261223a"></script>
 <script src="guide-pages.js?v=20261223d"></script>
 <script src="traduction-de.js?v=20261223"></script>
 <script>

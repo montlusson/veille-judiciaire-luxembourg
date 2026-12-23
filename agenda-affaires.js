@@ -24,6 +24,8 @@
     return g;
   }
 
+  if(racine) racine.AgendaRepartir = repartir;
+
   if(typeof module !== 'undefined' && module.exports){ module.exports = { repartir: repartir }; return; }
 
   function L(fr, de){ return currentLang === 'de' ? de : fr; }

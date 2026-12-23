@@ -35,6 +35,7 @@
     if(idx < 0) return;
     showScreen('agenda');
     switchAgendaTab('deposit');
+    if(window.PrevenusAgenda) PrevenusAgenda.ouvrirDepot();
     openConvocFileDetail(idx);
     var zone = document.getElementById('convoc-detail-zone');
     var lignes = Array.prototype.filter.call(zone.querySelectorAll('[data-prevenu]'), function(l){ return l.dataset.prevenu === nom; });
