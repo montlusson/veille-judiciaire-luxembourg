@@ -80,7 +80,7 @@
     try {
       for(var i = 0; typeof racine.pdfjsLib === 'undefined' && i < 50; i++) await new Promise(function(r){ setTimeout(r, 100); });
       var doc = await racine.pdfjsLib.getDocument({ data: await fichier.arrayBuffer() }).promise;
-      var large = Math.max(pages.clientWidth - 32, 200), net = Math.min(racine.devicePixelRatio || 1, 2);
+      var large = Math.max(pages.clientWidth - 52, 200), net = Math.min(racine.devicePixelRatio || 1, 2);
       for(var n = 1; n <= doc.numPages; n++){
         var page = await doc.getPage(n);
         var vue = page.getViewport({ scale: zoom * large / page.getViewport({ scale: 1 }).width });
