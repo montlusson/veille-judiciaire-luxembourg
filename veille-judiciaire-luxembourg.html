@@ -5205,18 +5205,30 @@ function renderConvocFilesList(){
     return;
   }
   const isDE = currentLang==='de';
-  const nStored = depositedConvocFiles.filter(e => e.kind === 'feuille' && !e.remote).length;
-  const clearBtn = nStored ? `<div style="padding:8px 14px;border-bottom:1px solid var(--row-sep);"><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;" onclick="clearStoredFeuilles()" title="${isDE?'Für die ganze Redaktion gelöscht; 6 Monate Aufbewahrung':'Retirées pour toute la rédaction ; conservation de 6 mois'}">${isDE?'Meine Sitzungsblätter entfernen':'Retirer mes feuilles'} (${nStored})</button></div>` : '';
-  el.innerHTML = _feuillesEtatHtml() + clearBtn + depositedConvocFiles.map((entry, i) => {
+  /* « Mes » fichiers : ceux de ce navigateur et ceux que ce compte a déposés ailleurs, soit ce que le bouton supprime. */
+  const nStored = depositedConvocFiles.filter(e => !e.remote || (_currentUser && e.uploadedBy === _currentUser.email)).length;
+  const clearTexte = isDE ? (nStored > 1 ? `Meine ${nStored} hinterlegten Dateien löschen` : 'Meine hinterlegte Datei löschen')
+    : (nStored > 1 ? `Supprimer les ${nStored}\u00a0fichiers que j'ai déposés` : `Supprimer le fichier que j'ai déposé`);
+  const clearBtn = nStored ? `<div style="padding:12px 14px;border-top:1px solid var(--card-border);"><button class="btn btn-secondary" style="font-size:12px;padding:6px 10px;" onclick="clearStoredFeuilles()">${clearTexte}</button><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${isDE?'Für die ganze Redaktion, die Dateien anderer Konten bleiben':'Pour toute la rédaction, ceux des autres comptes restent'}</div></div>` : '';
+  /* Par date d'audience : à venir de la plus proche à la plus lointaine, puis passées de la plus récente à la plus ancienne. */
+  const aujourdhui = new Date().toLocaleDateString('sv-SE'); /* AAAA-MM-JJ, heure locale */
+  const dateDe = e => e.dateAudience || (e.kind === 'feuille' ? e.feuille.audiences.map(a => a.dateAudience).filter(Boolean).sort()[0] : '') || '';
+  const rang = d => !d ? 2 : d >= aujourdhui ? 0 : 1;
+  const lignes = depositedConvocFiles.map((entry, i) => ({ entry, i, d: dateDe(entry) }))
+    .sort((a, b) => rang(a.d) - rang(b.d) || (rang(a.d) === 1 ? b.d.localeCompare(a.d) : a.d.localeCompare(b.d)) || a.entry.name.localeCompare(b.entry.name));
+  const groupes = isDE ? ['Anstehende Verhandlungen', 'Vergangene Verhandlungen', 'Ohne Datum'] : ['Audiences à venir', 'Audiences passées', 'Sans date'];
+  el.innerHTML = _feuillesEtatHtml() + lignes.map(({ entry, i, d }, n) => {
     const sel = i === _selectedConvocFileIdx;
-    return `<div class="archive-pdf-row" role="button" tabindex="0" data-clavier style="cursor:pointer;${sel?'background:var(--row-sep);':''}" onclick="openConvocFileDetail(${i})">
+    const titre = !n || rang(d) !== rang(lignes[n - 1].d) ? `<h3 class="ag-h" style="margin:14px 14px 4px;">${groupes[rang(d)]}</h3>` : '';
+    const jour = d ? new Date(d + 'T12:00:00').toLocaleDateString(isDE ? 'de-DE' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    return titre + `<div class="archive-pdf-row" role="button" tabindex="0" data-clavier style="cursor:pointer;${sel?'background:var(--row-sep);':''}" onclick="openConvocFileDetail(${i})">
       <div class="archive-pdf-icon">PDF</div>
       <div class="archive-pdf-main">
         <div class="archive-pdf-name">${escHtml(entry.name)}</div>
-        <div class="archive-pdf-meta">${escHtml(entry.jur)}${entry.chambre?' · '+escHtml(entry.chambre):''} · ${entry.kind==='feuille' ? escHtml(String(Number(entry.feuille.nb)||0))+' '+(isDE?(Number(entry.feuille.nb)===1?'Angeklagter':'Angeklagte'):(Number(entry.feuille.nb)>1?'prévenus':'prévenu'))+(_wwEntryMatchCount(entry)?` · <span class="ww-pill" style="margin-left:0;">${_wwEntryMatchCount(entry)} whoswho</span>`:'') : entry.parsed.length+' '+(isDE?'Verfahren':(entry.parsed.length>1?'affaires':'affaire'))}</div>
+        <div class="archive-pdf-meta">${jour ? `<strong>${escHtml(jour)}</strong> · ` : ''}${escHtml(entry.jur)}${entry.chambre?' · '+escHtml(entry.chambre):''} · ${entry.kind==='feuille' ? escHtml(String(Number(entry.feuille.nb)||0))+' '+(isDE?(Number(entry.feuille.nb)===1?'Angeklagter':'Angeklagte'):(Number(entry.feuille.nb)>1?'prévenus':'prévenu'))+(_wwEntryMatchCount(entry)?` · <span class="ww-pill" style="margin-left:0;">${_wwEntryMatchCount(entry)} whoswho</span>`:'') : entry.parsed.length+' '+(isDE?'Verfahren':(entry.parsed.length>1?'affaires':'affaire'))}</div>
       </div>
     </div>`;
-  }).join('');
+  }).join('') + clearBtn;
 }
 
 function openConvocFileDetail(idx){
