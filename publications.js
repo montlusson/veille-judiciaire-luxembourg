@@ -390,7 +390,7 @@
     return DECISIONS.filter(function(d){ return d && !d._demo && re.test(roleText(d)); });
   };
 
-  /* Ouvre « Recherche & entités » avec cette saisie déjà lancée. */
+  /* Ouvre «Recherche» avec cette saisie déjà lancée. */
   window.openSearchFor = function(q){
     var input = $('#search-input');
     if(input) input.value = q;

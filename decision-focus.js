@@ -1,10 +1,10 @@
 /* ===================== LECTURE ISOLÉE D'UNE DÉCISION =====================
    Quand l'utilisateur clique sur UNE décision depuis un autre écran (Publications récentes,
    Radar, lien partagé), il veut lire cette décision — pas se retrouver dans l'écran
-   « Recherche & entités » avec le moteur, les filtres et la liste de toutes les décisions.
+   «Recherche» avec le moteur, les filtres et la liste de toutes les décisions.
 
    Ce fichier ouvre donc la décision dans l'écran de lecture SEUL (liste et filtres masqués)
-   avec un lien de retour vers l'écran d'origine. L'écran « Recherche & entités » complet
+   avec un lien de retour vers l'écran d'origine. L'écran «Recherche» complet
    reste ce qu'on obtient en l'ouvrant volontairement (menu, tuile, recherche lancée) :
    showScreen() retire alors ce mode (voir veille-judiciaire-luxembourg.html).
 

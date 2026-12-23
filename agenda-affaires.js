@@ -66,6 +66,8 @@
       ? quand(a.date_audience, { day: 'numeric', month: 'long', year: 'numeric' })
       : L('Sans date', 'Ohne Datum')) + ' · ';
     tete.appendChild(el('span', 'ag-s', date + [a.matiere, cour ? a.stade : chambre(a.juridiction)].filter(Boolean).join(' · ')));
+    var essai = racine.FichesAffaires && racine.FichesAffaires.actif;
+    if(essai) tete.appendChild(racine.FichesAffaires.puce(a));
     tete.addEventListener('click', function(){ etat.detail[a.num] = !ouvert; liste(); });
 
     var suivi = _watchlist.indexOf(a.num) !== -1;
@@ -84,10 +86,12 @@
         detail.appendChild(el('dt', '', c[0]));
         var dd = el('dd', '', c[1] || '—');
         /* Rapprochement annuaire : HTML déjà échappé par _wwAvocat. */
-        if(i === 1 && a.avocat) dd.insertAdjacentHTML('beforeend', _wwAvocat(a.avocat));
+        if(i === 1 && a.avocat && !essai) dd.insertAdjacentHTML('beforeend', _wwAvocat(a.avocat));
         detail.appendChild(dd);
       });
       bloc.appendChild(detail);
+      var fiches = essai && racine.FichesAffaires.bloc(a);
+      if(fiches) bloc.appendChild(fiches);
     }
     return bloc;
   }
@@ -158,6 +162,9 @@
         if(n) info.textContent += ' · ' + n + ' ' + L(n > 1 ? st[2] : st[1], n === 1 ? st[3] : st[4]);
       });
     }
+
+    if(racine.FichesAffaires && racine.FichesAffaires.actif)
+      zone.appendChild(el('p', 'ag-s fa-bilan', racine.FichesAffaires.bilan(vues)));
 
     if(!vues.length){
       zone.appendChild(el('p', 'ag-vide', affaires.length

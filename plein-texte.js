@@ -6,7 +6,7 @@
    config « french ») et ne renvoie que des identifiants : le texte reste sur le serveur.
 
    Deux usages, tous deux « en plus » du filtrage local (jamais à sa place) :
-   - la recherche de l'écran « Recherche & entités » ;
+   - la recherche de l'écran «Recherche» ;
    - les mots-clés du Radar et les pastilles de « Publications récentes ».
 
    Un mot-clé peut contenir plusieurs variantes séparées par « | » (utilisé par les thèmes
@@ -64,7 +64,7 @@
     }
   }
 
-  /* ── Recherche de l'écran « Recherche & entités » ── */
+  /* ── Recherche de l'écran «Recherche» ── */
   var _search = { q: '', ids: null };
   var _timer = null;
 
