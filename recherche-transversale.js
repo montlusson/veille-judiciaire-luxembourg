@@ -58,7 +58,8 @@
       f.feuille.audiences.forEach(function(au){
         (au.prevenus || []).forEach(function(p){
           var score = nameScore(norm(p.nom), n);
-          var rest = norm([p.nom, p.preventions, p.jugement, f.jur, au.chambre || f.chambre, f.name].join(' '));
+          var rest = norm([p.nom, p.preventions, p.jugement, f.jur, au.chambre || f.chambre, au.salle, f.name,
+            data.marques ? data.marques(p) : '', data.notes ? data.notes('convoc:' + f.name) : ''].join(' '));
           if(score && keyOk(rest, k)) out.prevenus.push({ p: p, au: au, f: f, score: score });
         });
       });
@@ -75,8 +76,16 @@
 
   function de(){ return currentLang === 'de'; }
   function L(fr, al){ return de() ? al : fr; }
+  /* Les pastilles de l'onglet « Prévenus » : accusations relevées et qualités des fiches. */
+  function marques(p){
+    var m = window.Accusations ? window.Accusations.de(p.preventions, p.nom, de()) : [];
+    if(window.FichesAffaires) whoswhoMatches(p.nom).forEach(function(x){
+      window.FichesAffaires.qualites(x.f).forEach(function(q){ if(m.indexOf(q) === -1) m.push(q); });
+    });
+    return m.join(' · ');
+  }
   function data(){
-    return { decisions: DECISIONS, annotations: ANNOTATIONS, notes: notesText,
+    return { decisions: DECISIONS, annotations: ANNOTATIONS, notes: notesText, marques: marques,
       affaires: AFFAIRES_DATA, feuilles: depositedConvocFiles.filter(function(e){ return e.kind === 'feuille'; }) };
   }
   function el(tag, attrs, kids){
@@ -356,6 +365,7 @@
         el('strong', { text: x.p.nom || '' }), el('small', { text: quand }),
         x.p.preventions ? el('span', { class: 'x', text: x.p.preventions }) : null,
         x.p.jugement ? el('small', { text: x.p.jugement }) : null,
+        marques(x.p) ? el('small', { text: marques(x.p) }) : null,
         el('small', { text: L('Homonyme possible · ouvrir la feuille sur ce nom', 'Namensgleichheit möglich · Liste bei diesem Namen öffnen') })]);
       /* Lien vers la fiche, hors du bouton (un lien ne s'imbrique pas dans un bouton). */
       var fiches = el('div'); fiches.innerHTML = _wwPills(x.p.nom || '');

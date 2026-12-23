@@ -3539,6 +3539,10 @@ const FAQ_CONTENT = {
         ["D’où vient le calendrier ?", "<p>De la page <a href=\"https://justice.public.lu/fr/audiences.html\" target=\"_blank\" rel=\"noopener noreferrer\">Audiences</a> du site de la justice, complétée par les documents que la rédaction dépose. Les créneaux habituels sont à confirmer.</p>"],
         ["Comment déposer une convocation ou une feuille d’audience pénale ?", "<p>Dans « Audiences », onglet « Déposer les convocations » : un PDF, plusieurs, ou un ZIP. Les informations extraites sont partagées avec la rédaction ; le fichier PDF n’est pas conservé sur le serveur. Ces documents contiennent des noms.</p>"],
         ["Que contient « Affaires en cours » ?", "<p>Les affaires administratives tirées des convocations déposées : recherche par numéro, alertes, dernières affaires de la Cour et du Tribunal, puis les listes complètes et les statistiques.</p><p>« Surveiller » ajoute un numéro à la liste commune : la décision correspondante sera signalée.</p>"],
+        ["Que montre l’onglet «Prévenus» ?", "<p>Encore à l’essai. Les prévenus des feuilles déposées, à partir du jour où vous consultez la page. «Cas potentiels à suivre» reprend les audiences à venir du mois en cours qui ont une fiche personnalités ou une accusation à relever. Le calendrier s’ouvre à la date du jour. Les audiences passées restent trouvables dans «Recherche».</p>"],
+        ["Que veulent dire les pastilles, ● et ■ ?", "<p>Une pastille ronde donne la qualité tirée de la fiche personnalités (●). Un rectangle à bord épais nomme une accusation relevée dans la prévention (■) : argent et entreprises, corruption, travail, environnement, haine, atteintes graves aux personnes. Ni la route, ni les vols, ni les stupéfiants, ni les coups. Un même nom ne prouve pas qu’il s’agit de la même personne, et une prévention n’est pas une condamnation. La liste par mots peut manquer des affaires.</p>"],
+        ["Comment lire un document déposé ?", "<p>Un clic sur le fichier l’ouvre dans une fenêtre avec zoom, impression, note et téléchargement. Cela marche pour les fichiers déposés sur ce navigateur ; des autres dépôts, seul le texte extrait est partagé.</p>"],
+        ["Que cherche la «Recherche» dans les audiences ?", "<p>Les noms, préventions, jugements attaqués, chambres, salles et noms de fichiers des feuilles, passées comprises, ainsi que les accusations relevées, les qualités des fiches et les notes sur les documents.</p>"],
         ["Combien de temps les données sont-elles gardées ?", "<p>Un an pour les audiences passées et les feuilles pénales. Une affaire administrative surveillée reste affichée.</p>"]
       ]],
       ["Sujets, notes et fiches", [
@@ -3578,6 +3582,10 @@ const FAQ_CONTENT = {
         ["Woher stammt der Kalender?", "<p>Von der Seite <a href=\"https://justice.public.lu/fr/audiences.html\" target=\"_blank\" rel=\"noopener noreferrer\">Audiences</a> der Justiz, ergänzt um die von der Redaktion hinterlegten Dokumente. Übliche Termine sind zu bestätigen.</p>"],
         ["Wie hinterlege ich eine Ladung oder eine Strafsitzungsliste?", "<p>Unter den Sitzungen im Reiter zum Hinterlegen: ein oder mehrere PDF oder ein ZIP. Die ausgelesenen Angaben werden mit der Redaktion geteilt; die PDF-Datei wird nicht auf dem Server aufbewahrt. Diese Dokumente enthalten Namen.</p>"],
         ["Was enthält « Laufende Verfahren »?", "<p>Die Verwaltungssachen aus den hinterlegten Ladungen: Suche nach Aktenzeichen, Beobachtung, neueste Sachen von Gerichtshof und Gericht, vollständige Listen und Statistiken.</p><p>Eine beobachtete Sache gilt für alle: Die passende Entscheidung wird gemeldet.</p>"],
+        ["Was zeigt der Reiter «Angeklagte»?", "<p>Noch im Test. Die Angeklagten aus den hinterlegten Listen ab dem Tag, an dem Sie die Seite aufrufen. «Mögliche Fälle im Blick» zeigt die kommenden Verhandlungen des laufenden Monats mit einer Persönlichkeitenkarte oder einem hervorgehobenen Vorwurf. Der Kalender öffnet sich beim heutigen Tag. Vergangene Verhandlungen bleiben in der Suche auffindbar.</p>"],
+        ["Was bedeuten die Zeichen ● und ■?", "<p>Ein rundes Zeichen nennt die Eigenschaft aus der Persönlichkeitenkarte (●). Ein Rechteck mit dickem Rand nennt einen Vorwurf (■): Geld und Unternehmen, Korruption, Arbeit, Umwelt, Hass, schwere Taten gegen Personen. Verkehr, Diebstahl, Drogen und Körperverletzung werden nicht markiert. Ein gleicher Name beweist nicht, dass es dieselbe Person ist, und ein Vorwurf ist keine Verurteilung. Die Wortliste kann Fälle übersehen.</p>"],
+        ["Wie lese ich ein hinterlegtes Dokument?", "<p>Ein Klick auf die Datei öffnet sie in einem Fenster mit Zoom, Drucken, Notiz und Herunterladen. Das geht für Dateien, die in diesem Browser hinterlegt wurden; von anderen wird nur der ausgelesene Text geteilt.</p>"],
+        ["Was durchsucht die Suche bei den Verhandlungen?", "<p>Namen, Vorwürfe, angefochtene Urteile, Kammern, Säle und Dateinamen der Listen, auch vergangene, sowie die hervorgehobenen Vorwürfe, die Eigenschaften der Karten und die Notizen zu den Dokumenten.</p>"],
         ["Wie lange bleiben die Daten gespeichert?", "<p>Ein Jahr für vergangene Sitzungen und Strafsitzungslisten. Eine beobachtete Verwaltungssache bleibt sichtbar.</p>"]
       ]],
       ["Themen, Notizen und Profile", [
@@ -7535,14 +7543,14 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="arrivee-nom.js?v=20261223b"></script>
 <script src="recherche-issue.js?v=20261221e"></script>
 <script src="dossiers.js?v=20261222c"></script>
-<script src="recherche-transversale.js?v=20261222g"></script>
+<script src="recherche-transversale.js?v=20261223r"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
 <script src="tableau-de-bord.js?v=20261223d"></script>
 <script src="fiches-affaires.js?v=20261223q"></script>
 <script src="agenda-affaires.js?v=20261223d"></script>
 <script src="ics-prevenus.js?v=20261223a"></script>
 <script src="accusations.js?v=20261223a"></script>
-<script src="prevenus-agenda.js?v=20261223q"></script>
+<script src="prevenus-agenda.js?v=20261223r"></script>
 <script src="guide-pages.js?v=20261223d"></script>
 <script src="traduction-de.js?v=20261223q"></script>
 <script>

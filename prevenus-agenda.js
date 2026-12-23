@@ -142,11 +142,11 @@
     var aujourdhui = iso(new Date()), parDate = {};
     tous.forEach(function(x){ if(x.date_audience) (parDate[x.date_audience] = parDate[x.date_audience] || []).push(x); });
     var dates = Object.keys(parDate).sort(), suivies = dates.filter(function(d){ return parDate[d].some(potentiel); });
-    var reference = suivies.filter(function(d){ return d >= aujourdhui; })[0] || suivies[suivies.length - 1] || aujourdhui;
-    var mois = etat.mois || reference.slice(0, 7);
+    /* Le calendrier s'ouvre sur aujourd'hui et ne remonte pas avant le mois en cours. */
+    var courant = aujourdhui.slice(0, 7), mois = etat.mois > courant ? etat.mois : courant;
     var jour = etat.jour && etat.jour.slice(0, 7) === mois ? etat.jour
-      : (suivies.concat(dates).filter(function(d){ return d.slice(0, 7) === mois && d >= aujourdhui; })[0]
-        || suivies.concat(dates).filter(function(d){ return d.slice(0, 7) === mois; })[0] || '');
+      : mois === courant ? aujourdhui
+      : (suivies.concat(dates).filter(function(d){ return d.slice(0, 7) === mois; })[0] || '');
 
     titre(zone, L('Calendrier des cas potentiels', 'Kalender der möglichen Fälle'));
     var tete = el('div', 'pa-mois'), premier = new Date(mois + '-01T12:00:00');
@@ -155,6 +155,7 @@
       b.type = 'button';
       b.dataset.cle = 'm' + pas;
       b.setAttribute('aria-label', nom);
+      b.disabled = pas < 0 && mois <= courant;
       b.addEventListener('click', function(){
         var d = new Date(premier); d.setMonth(d.getMonth() + pas);
         etat.mois = iso(d).slice(0, 7); etat.jour = ''; etat.page.jour = etat.page.autres = 0; dessiner();
@@ -195,8 +196,9 @@
     zone.appendChild(el('p', 'ag-s', L('● fiche personnalités · ■ accusation à\u00a0relever', '● Persönlichkeitenkarte · ■\u00a0Vorwurf')));
 
     if(jour){
-      var avec = parDate[jour].filter(potentiel), autres = parDate[jour].filter(autre);
+      var duJour = parDate[jour] || [], avec = duJour.filter(potentiel), autres = duJour.filter(autre);
       titre(zone, quand(jour, { weekday: 'long', day: 'numeric', month: 'long' }));
+      if(!duJour.length) zone.appendChild(el('p', 'ag-vide', L('Aucune audience connue ce\u00a0jour', 'Keine bekannte Verhandlung an diesem\u00a0Tag')));
       pages(zone, 'jour', avec, false, 'j', etat.parJour);
       if(autres.length) repli(zone, 'autres' + jour, autres.length + ' ' + (autres.length > 1
         ? L('autres prévenus', 'weitere Angeklagte') : L('autre prévenu', 'weiterer Angeklagter')), false,
@@ -234,9 +236,11 @@
   }
 
   function liste(zone){
-    var tous = prevenus(), mot = etat.texte.trim().toLowerCase();
+    /* Tout part du jour de consultation : les audiences passées restent dans « Recherche ». */
+    var jourJ = iso(new Date()), tous = prevenus().filter(function(x){ return !x.date_audience || x.date_audience >= jourJ; });
+    var mot = etat.texte.trim().toLowerCase();
     var vus = tous.filter(function(x){ return !mot || (x.num + ' ' + x.preventions + ' ' + x.chambre).toLowerCase().indexOf(mot) !== -1; });
-    var info = el('p', 'ag-s', vus.length + ' ' + L(vus.length > 1 ? 'prévenus' : 'prévenu', vus.length === 1 ? 'Angeklagter' : 'Angeklagte'));
+    var info = el('p', 'ag-s', vus.length + ' ' + L(vus.length > 1 ? 'prévenus à venir' : 'prévenu à venir', vus.length === 1 ? 'kommender Angeklagter' : 'kommende Angeklagte'));
     if(_wwState === 'loading' || _wwState === 'idle') info.textContent += L(' · chargement des fiches…', ' · Karten werden geladen…');
     if(_wwState === 'unavailable') info.textContent += L(' · Personnalités inaccessible', ' · Persönlichkeiten nicht erreichbar');
     info.setAttribute('aria-live', 'polite');
@@ -244,7 +248,7 @@
     if(!vus.length){
       zone.appendChild(el('p', 'ag-vide', tous.length
         ? L('Aucun prévenu ne correspond à ce filtre', 'Kein Angeklagter entspricht diesem Filter')
-        : L('Aucune feuille d\u2019audience pénale déposée', 'Kein Sitzungsblatt in Strafsachen hinterlegt')));
+        : L('Aucune audience à venir dans les feuilles déposées', 'Keine kommende Verhandlung in den hinterlegten Blättern')));
       return;
     }
     var g = racine.AgendaRepartir(vus, iso(new Date()));
@@ -415,7 +419,7 @@
     + '@container (max-width:380px){#pa-vue .ag-tete.pa-tete{grid-template-columns:minmax(0,1fr)}.pa-droite{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;margin-top:4px}}#pa-vue .fa-bloc{margin:6px 0 2px}#pa-vue .ag-ligne{padding:12px 0}'
     + '#pa-vue .pa-liste{container-type:inline-size}.pa-cols>div{min-width:0}@container (min-width:620px){.pa-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}}'
     + '.pa-cols>div{display:flex;flex-direction:column;border:1px solid var(--card-border);border-radius:12px;padding:14px 16px}.pa-cols>div>.ag-h{align-self:flex-start}'
-    + '.pa-cols>div>.pa-pied,.pa-cols>div:first-child>.pa-pages:last-child{margin-top:auto}.pa-pied{padding-top:12px}.pa-pied .fa-b:disabled{opacity:.4;cursor:default}@container (max-width:619px){.pa-cols>div+div{margin-top:16px}}';
+    + '.pa-cols>div>.pa-pied,.pa-cols>div:first-child>.pa-pages:last-child{margin-top:auto}.pa-mois .fa-b:disabled{opacity:.3;cursor:default}.pa-pied{padding-top:12px}.pa-pied .fa-b:disabled{opacity:.4;cursor:default}@container (max-width:619px){.pa-cols>div+div{margin-top:16px}}';
   document.head.appendChild(style);
 
   var attente, largeur = racine.innerWidth;
