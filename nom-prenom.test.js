@@ -1,0 +1,15 @@
+const assert = require('assert');
+const html = require('fs').readFileSync(__dirname + '/veille-judiciaire-luxembourg.html', 'utf8');
+const prendre = nom => html.match(new RegExp('function ' + nom + '\\([^]*?\\n}\\n'))[0];
+const f = new Function(['_wwNorm', '_wwTete', '_wwMemePrenom', '_wwSplitPrevenu'].map(prendre).join('') + 'return { _wwNorm, _wwTete, _wwMemePrenom, _wwSplitPrevenu };')();
+const ok = (feuille, fiche) => f._wwMemePrenom({ _first: f._wwNorm(fiche).split(' '), _tete: f._wwTete(fiche) }, f._wwSplitPrevenu('NOM ' + feuille));
+assert(ok('Jean-Luc', 'Jean-Luc'));
+assert(ok('Jean-Luc', 'Jean Luc'));
+assert(ok('Jean Luc', 'Jean-Luc'));
+assert(!ok('Jean-Luc', 'Jean-Pierre'));
+assert(!ok('Jean-Luc', 'Jean'));
+assert(!ok('Jean', 'Jean-Paul'));
+assert(ok('Benoît Albert Maurice', 'Benoit'));
+assert(ok('Marie', 'Marie Anne'));
+assert(!ok('Paul', 'Pierre'));
+console.log('ok');

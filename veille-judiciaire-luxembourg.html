@@ -4926,6 +4926,14 @@ const _wwCache = new Map();               // nom de prévenu -> correspondances 
 function _wwNorm(s){
   return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
+/* Un prénom composé compte pour un seul : « Jean-Luc » ne correspond pas à « Jean-Pierre ». */
+function _wwTete(prenoms){
+  return _wwNorm((prenoms || '').replace(/\([^)]*\)/g, ' ').trim().split(/\s+/)[0]).split(' ').filter(Boolean).length;
+}
+function _wwMemePrenom(f, p){
+  const k = Math.max(f._tete, p.tete);
+  return k > 0 && f._first.length >= k && p.first.length >= k && p.first.slice(0, k).every((t, i) => t === f._first[i]);
+}
 function _wwBuild(payload){
   const base = payload && payload.base, extra = (payload && payload.extra) || { rows: [], hidden: [] };
   if(!base || !Array.isArray(base.rows)) return null;
@@ -4940,6 +4948,7 @@ function _wwBuild(payload){
   const map = new Map();
   byId.forEach(f => {
     f._first = _wwNorm(f.first.replace(/\([^)]*\)/g, ' ')).split(' ').filter(Boolean);
+    f._tete = _wwTete(f.first);
     _wwLastKeys(f.last).forEach(k => (map.get(k) || map.set(k, []).get(k)).push(f));
   });
   return map;
@@ -4992,14 +5001,14 @@ function _wwSplitPrevenu(nom){
   let i = 0;
   while(i < words.length && words[i] === words[i].toLocaleUpperCase('fr') && /\p{L}/u.test(words[i])) i++;
   if(i === 0 || i === words.length) return null;
-  return { last: _wwNorm(words.slice(0, i).join(' ')), first: _wwNorm(words.slice(i).join(' ')).split(' ').filter(Boolean) };
+  return { last: _wwNorm(words.slice(0, i).join(' ')), first: _wwNorm(words.slice(i).join(' ')).split(' ').filter(Boolean), tete: _wwTete(words.slice(i).join(' ')) };
 }
 function whoswhoMatches(nom){
   if(!_wwByLast) return [];
   if(_wwCache.has(nom)) return _wwCache.get(nom);
   const p = _wwSplitPrevenu(nom);
   const res = (!p || !p.first.length) ? [] : (_wwByLast.get(p.last) || [])
-    .filter(f => f._first.length && f._first[0] === p.first[0])
+    .filter(f => _wwMemePrenom(f, p))
     .map(f => ({ f, exact: f._first.length === p.first.length && f._first.every((t, k) => t === p.first[k]) }));
   _wwCache.set(nom, res);
   return res;
