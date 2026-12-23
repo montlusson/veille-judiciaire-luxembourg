@@ -24,7 +24,39 @@
 
   /* Professions réglementées, lues dans la catégorie et l'intitulé de la fiche. */
   var PROFESSION = /avocat|b[âa]tonnier|m[ée]decin|dentiste|pharmacien|notaire|huissier|architecte|ing[ée]nieur[- ]conseil|expert[- ]comptable|r[ée]viseur/i;
-  function reglementee(f){ return PROFESSION.test((f.cat || '') + ' ' + (f.headline || '')); }
+  function reglementee(f){ return f.cat === 'Professions réglementées' || PROFESSION.test((f.cat || '') + ' ' + (f.headline || '')); }
+
+  /* Sous-catégorie du who's who → libellé [masculin, féminin]. Le féminin n'est repris que si
+     la fiche l'écrit elle-même dans son intitulé ; une sous-catégorie absente d'ici est affichée telle quelle. */
+  var QUALITES = {
+    'Élus locaux': ['Élu local', 'Élue locale'], 'Chambre des députés': ['Député', 'Députée'], 'Gouvernement': ['Membre du gouvernement'],
+    'Cabinet ministériel': ['Cabinet ministériel'], 'Chefs de service': ['Fonctionnaire · chef de service', 'Fonctionnaire · cheffe de service'],
+    'Directeurs d\'administration': ['Fonctionnaire · directeur d\'administration', 'Fonctionnaire · directrice d\'administration'],
+    'Premiers conseillers': ['Fonctionnaire · premier conseiller', 'Fonctionnaire · première conseillère'],
+    'Conseillers': ['Conseiller', 'Conseillère'], 'Médecins': ['Médecin'], 'Avocats': ['Avocat', 'Avocate'],
+    'Experts-comptables': ['Expert-comptable', 'Experte-comptable'], 'Médecins-dentistes': ['Médecin-dentiste'],
+    'Architectes/Ingénieurs-conseils': ['Architecte ou ingénieur-conseil'], 'Pharmaciens': ['Pharmacien', 'Pharmacienne'],
+    'Radiés': ['Radié du tableau', 'Radiée du tableau'], 'Réviseurs d\'entreprises agréés': ['Réviseur d\'entreprises', 'Réviseuse d\'entreprises'],
+    'Notaires': ['Notaire'], 'Huissiers de justice': ['Huissier de justice', 'Huissière de justice'],
+    'Juridictions judiciaires': ['Justice judiciaire'], 'Juridictions administratives': ['Justice administrative'],
+    'Juridictions internationales': ['Juridiction internationale'], 'Syndicats': ['Syndicat'],
+    'Organisations patronales': ['Organisation patronale'], 'Principaux employeurs': ['Grand employeur'],
+    'Entrepreneurs': ['Entrepreneur', 'Entrepreneuse'], 'Banques/Assurances': ['Banque ou assurance']
+  };
+  /* Une même sous-catégorie s'écrit de deux façons dans les données. */
+  QUALITES['Chambre des Députés'] = QUALITES['Chambre des députés'];
+
+  /* Qualités à afficher, de la plus précise à défaut : sous-catégories, profession lue, catégorie. */
+  function qualites(f){
+    var intitule = (f.headline || '').toLowerCase(), liste = [];
+    (f.sub || []).forEach(function(s){
+      var q = QUALITES[s], libelle = !q ? (s === 'Institutions' || s === 'Santé' ? f.cat + ' · ' + s : s)
+        : q[1] && intitule.indexOf(q[1].split(' · ').pop().split(' ')[0].toLowerCase()) !== -1 ? q[1] : q[0];
+      if(liste.indexOf(libelle) === -1) liste.push(libelle);
+    });
+    if(!liste.length){ var repli = profession(f) || f.cat; if(repli) liste.push(repli); }
+    return liste;
+  }
 
   /* Libellé court de la profession, tel que la fiche l'écrit (« Avocate », « Médecin »). */
   function profession(f){
@@ -35,7 +67,7 @@
     return mot.charAt(0).toUpperCase() + mot.slice(1).toLowerCase();
   }
 
-  if(typeof module !== 'undefined' && module.exports){ module.exports = { noms: noms, genre: genre, reglementee: reglementee, profession: profession }; return; }
+  if(typeof module !== 'undefined' && module.exports){ module.exports = { noms: noms, genre: genre, reglementee: reglementee, profession: profession, qualites: qualites }; return; }
 
   var CLE = 'vj_essai_fiches', REPONSES = 'vj_essai_reponses';
   var demande = new URLSearchParams(location.search).get('essai');
@@ -123,7 +155,7 @@
       if(!x.mandat) tete.appendChild(el('span', 'fa-puce' + (x.etat === 'oui' ? ' ok' : ''),
         x.etat === 'oui' ? L('confirmé', 'bestätigt') : L('à vérifier', 'zu prüfen')));
       p.appendChild(tete);
-      p.appendChild(el('div', 'ag-s', [x.role, x.f.cat, x.f.headline].filter(Boolean).join(' · ')));
+      p.appendChild(el('div', 'ag-s', [x.role, qualites(x.f).join(', '), x.f.headline].filter(Boolean).join(' · ')));
       if(!x.exact && !x.mandat) p.appendChild(el('div', 'ag-s', L('Prénom proche, homonymie possible', 'Ähnlicher Vorname, Namensgleichheit möglich')));
       var lien = el('a', 'fa-b', L('Voir la fiche', 'Karte ansehen'));
       lien.href = WHOSWHOLU_URL + '/#personne=' + encodeURIComponent(x.f.id);
@@ -177,5 +209,5 @@
     document.head.appendChild(style);
   }
 
-  racine.FichesAffaires = { actif: actif, puce: puce, bloc: bloc, bilan: bilan, marquePrevenu: marquePrevenu, reglementee: reglementee, profession: profession, alerte: alerte };
+  racine.FichesAffaires = { actif: actif, puce: puce, bloc: bloc, bilan: bilan, marquePrevenu: marquePrevenu, reglementee: reglementee, profession: profession, qualites: qualites, alerte: alerte };
 })(this);

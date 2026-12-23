@@ -6,7 +6,7 @@
   'use strict';
   if(!racine.FichesAffaires || !racine.FichesAffaires.actif) return;
 
-  var etat = { texte: '', ouvert: {}, detail: {} };
+  var etat = { texte: '', ouvert: {}, detail: {}, page: {}, mois: '', jour: '', parJour: 10 };
   function L(fr, de){ return currentLang === 'de' ? de : fr; }
   function el(balise, classe, texte){
     var e = document.createElement(balise);
@@ -34,18 +34,19 @@
     return Object.keys(vus).map(function(k){ return vus[k]; });
   }
 
-  /* Une pastille par profession ; à défaut « Fiche ». La vérification reste écrite dessous. */
+  /* Une pastille par qualité du who's who ; les professions réglementées en trait épais. */
   function cartouche(fiches){
-    var droite = el('span', 'pa-droite'), libelles = [];
+    var droite = el('span', 'pa-droite'), vues = [];
     fiches.forEach(function(m){
-      var p = racine.FichesAffaires.profession(m.f);
-      if(p && libelles.indexOf(p) === -1) libelles.push(p);
+      racine.FichesAffaires.qualites(m.f).forEach(function(t){
+        if(vues.indexOf(t) !== -1) return;
+        vues.push(t);
+        droite.appendChild(el('span', 'fa-puce' + (reglee(m.f) ? ' fa-pro' : ''), t));
+      });
     });
-    (libelles.length ? libelles : [fiches.length > 1
-      ? fiches.length + L(' fiches', ' Karten') : L('Fiche', 'Karte')]).forEach(function(t){
-      droite.appendChild(el('span', 'fa-puce' + (libelles.length ? ' fa-pro' : ''), t));
-    });
-    droite.appendChild(el('span', 'ag-s', L('à vérifier', 'zu prüfen')));
+    if(!vues.length) droite.appendChild(el('span', 'fa-puce', L('Fiche', 'Karte')));
+    droite.appendChild(el('span', 'ag-s', fiches.length > 1
+      ? fiches.length + L(' personnes possibles', ' mögliche Personen') : L('à vérifier', 'zu prüfen')));
     return droite;
   }
 
@@ -78,7 +79,7 @@
       x.fiches.forEach(function(m){
         var p = el('div', 'fa-p'), actions = el('div', 'fa-actions');
         p.appendChild(el('strong', '', m.f.first + ' ' + m.f.last));
-        p.appendChild(el('div', 'ag-s', [m.f.cat, m.f.headline].filter(Boolean).join(' · ')));
+        p.appendChild(el('div', 'ag-s', [racine.FichesAffaires.qualites(m.f).join(', '), m.f.headline].filter(Boolean).join(' · ')));
         var lien = el('a', 'fa-b', L('Voir la fiche', 'Karte ansehen'));
         lien.href = WHOSWHOLU_URL + '/#personne=' + encodeURIComponent(m.f.id);
         actions.appendChild(lien);
@@ -92,6 +93,8 @@
           action: function(){ switchAgendaTab('prevenus'); dessiner(); document.getElementById('pa-vue').scrollIntoView(); } });
       });
       zone.appendChild(voir);
+      if(x.fiches.length && x.date_audience)
+        zone.appendChild(exporter([x], L('Ajouter au calendrier (.ics)', 'Zum Kalender hinzufügen (.ics)'), 'audience-' + x.date_audience + '.ics', 'ics' + id));
       bloc.appendChild(zone);
     }
     return bloc;
@@ -112,32 +115,119 @@
     if(ouvert) remplir();
   }
 
-  /* Par date : les prévenus avec une fiche d'abord visibles, les autres repliés. */
-  function jours(zone, rangees){
-    var parDate = [], index = {};
-    rangees.forEach(function(x){
-      if(!index[x.date_audience]) parDate.push(index[x.date_audience] = { date: x.date_audience, l: [] });
-      index[x.date_audience].l.push(x);
+  /* Dix cas par page, avec « Retour » et « Suivant ». */
+  var PAR_PAGE = 10;
+  function pages(zone, cle, liste, avecDate, zoneCle, taille){
+    var par = taille || PAR_PAGE, n = Math.max(1, Math.ceil(liste.length / par)), p = Math.min(etat.page[cle] || 0, n - 1);
+    liste.slice(p * par, (p + 1) * par).forEach(function(x){ zone.appendChild(ligne(x, avecDate, zoneCle)); });
+    if(n === 1) return;
+    var nav = el('div', 'pa-pages');
+    function bouton(texte, vers, nom){
+      var b = el('button', 'fa-b', texte);
+      b.type = 'button';
+      b.dataset.cle = 'g' + cle + nom;
+      b.disabled = vers < 0 || vers >= n;
+      b.addEventListener('click', function(){ etat.page[cle] = vers; dessiner(); });
+      return b;
+    }
+    nav.appendChild(bouton(L('‹ Retour', '‹ Zurück'), p - 1, 'r'));
+    nav.appendChild(el('span', 'ag-s', L('Page ', 'Seite ') + (p + 1) + L(' sur ', ' von ') + n));
+    nav.appendChild(bouton(L('Suivant ›', 'Weiter ›'), p + 1, 's'));
+    zone.appendChild(nav);
+  }
+
+  function aFiche(x){ return x.fiches.length > 0; }
+  function sansFiche(x){ return !x.fiches.length; }
+
+  /* Calendrier du mois : les dates d'audience des prévenus identifiés par le who's who. */
+  function calendrier(zone, tous){
+    var aujourdhui = iso(new Date()), parDate = {};
+    tous.forEach(function(x){ if(x.date_audience) (parDate[x.date_audience] = parDate[x.date_audience] || []).push(x); });
+    var dates = Object.keys(parDate).sort(), suivies = dates.filter(function(d){ return parDate[d].some(aFiche); });
+    var reference = suivies.filter(function(d){ return d >= aujourdhui; })[0] || suivies[suivies.length - 1] || aujourdhui;
+    var mois = etat.mois || reference.slice(0, 7);
+    var jour = etat.jour && etat.jour.slice(0, 7) === mois ? etat.jour
+      : (suivies.concat(dates).filter(function(d){ return d.slice(0, 7) === mois && d >= aujourdhui; })[0]
+        || suivies.concat(dates).filter(function(d){ return d.slice(0, 7) === mois; })[0] || '');
+
+    titre(zone, L('Calendrier des cas potentiels', 'Kalender der möglichen Fälle'));
+    var tete = el('div', 'pa-mois'), premier = new Date(mois + '-01T12:00:00');
+    function aller(pas, texte, nom){
+      var b = el('button', 'fa-b', pas < 0 ? '‹' : '›');
+      b.type = 'button';
+      b.dataset.cle = 'm' + pas;
+      b.setAttribute('aria-label', nom);
+      b.addEventListener('click', function(){
+        var d = new Date(premier); d.setMonth(d.getMonth() + pas);
+        etat.mois = iso(d).slice(0, 7); etat.jour = ''; etat.page.jour = etat.page.autres = 0; dessiner();
+      });
+      return b;
+    }
+    tete.appendChild(aller(-1, '‹', L('Mois précédent', 'Voriger Monat')));
+    tete.appendChild(el('strong', '', quand(mois + '-01', { month: 'long', year: 'numeric' })));
+    tete.appendChild(aller(1, '›', L('Mois suivant', 'Nächster Monat')));
+    zone.appendChild(tete);
+
+    var grille = el('div', 'pa-grille');
+    for(var j = 0; j < 7; j++) grille.appendChild(el('span', 'pa-sem', quand('2027-02-0' + (j + 1), { weekday: 'short' })));
+    for(var v = (premier.getDay() + 6) % 7; v > 0; v--) grille.appendChild(el('span'));
+    var nb = new Date(premier.getFullYear(), premier.getMonth() + 1, 0).getDate();
+    for(var k = 1; k <= nb; k++){
+      var d = mois + '-' + String(k).padStart(2, '0'), l = parDate[d];
+      var classe = 'pa-jour' + (d === aujourdhui ? ' pa-auj' : '');
+      if(!l){ grille.appendChild(el('span', classe, String(k))); continue; }
+      var n = l.filter(aFiche).length, b = el('button', classe + (n ? ' pa-suivi' : ''));
+      b.type = 'button';
+      b.dataset.cle = 'j' + d;
+      b.dataset.jour = d;
+      b.setAttribute('aria-pressed', d === jour);
+      b.setAttribute('aria-label', quand(d, { day: 'numeric', month: 'long' }) + ', ' + (n
+        ? n + L(n > 1 ? ' prévenus à suivre' : ' prévenu à suivre', ' im Blick')
+        : L('audience sans fiche', 'Verhandlung ohne Karte')));
+      b.appendChild(el('span', '', String(k)));
+      b.appendChild(el('span', 'pa-nb', n ? String(n) : '–'));
+      b.addEventListener('click', function(){
+        etat.mois = mois; etat.jour = this.dataset.jour; etat.page.jour = etat.page.autres = 0; dessiner();
+      });
+      grille.appendChild(b);
+    }
+    zone.appendChild(grille);
+    zone.appendChild(el('p', 'ag-s', L('Chiffre, prévenus à suivre · tiret, audience sans\u00a0fiche', 'Zahl, im Blick · Strich, Verhandlung ohne\u00a0Karte')));
+
+    if(jour){
+      var avec = parDate[jour].filter(aFiche), autres = parDate[jour].filter(sansFiche);
+      titre(zone, quand(jour, { weekday: 'long', day: 'numeric', month: 'long' }));
+      pages(zone, 'jour', avec, false, 'j', etat.parJour);
+      if(autres.length) repli(zone, 'autres' + jour, autres.length + ' ' + (autres.length > 1
+        ? L('prévenus sans fiche', 'Angeklagte ohne Karte') : L('prévenu sans fiche', 'Angeklagter ohne Karte')), false,
+        function(){ pages(zone, 'autres', autres, false, 'j', etat.parJour); });
+    } else zone.appendChild(el('p', 'ag-vide', L('Aucune audience connue ce\u00a0mois', 'Keine bekannte Verhandlung in diesem\u00a0Monat')));
+
+    var sansDate = tous.filter(function(x){ return !x.date_audience; });
+    if(sansDate.length) repli(zone, 'sansDate', L('Date non renseignée', 'Ohne Datum') + ' · ' + sansDate.length, false,
+      function(){ pages(zone, 'sansDate', sansDate.filter(aFiche).concat(sansDate.filter(sansFiche)), false, 'j'); });
+    var aVenir = tous.filter(function(x){ return aFiche(x) && x.date_audience >= aujourdhui; });
+    var pied = el('div', 'pa-pied');
+    pied.appendChild(exporter(aVenir, L('Exporter les cas à venir (.ics) · ', 'Kommende Fälle exportieren (.ics) · ') + aVenir.length,
+      'cas-potentiels-' + aujourdhui + '.ics', 'ics'));
+    zone.appendChild(pied);
+  }
+
+  /* Calendrier .ics, partagé ou personnel. Chaque entrée dit que le rapprochement reste à vérifier. */
+  function exporter(rangees, texte, fichier, cle){
+    var b = el('button', 'fa-b', texte);
+    b.type = 'button';
+    b.dataset.cle = cle;
+    b.disabled = !rangees.length;
+    b.addEventListener('click', function(){
+      racine.IcsPrevenus.telecharger(rangees.map(function(x){
+        var qui = x.fiches.map(function(m){ return (m.f.first + ' ' + m.f.last).trim() + ', ' + racine.FichesAffaires.qualites(m.f).join(', '); });
+        return { cle: x.cle, date: x.date_audience, heure: x.heure, lieu: x.chambre,
+          titre: L('Audience à vérifier · ', 'Verhandlung, zu prüfen · ') + x.num,
+          description: L('Cas potentiel, un même nom ne prouve pas qu\u2019il s\u2019agit de la même personne', 'Möglicher Fall, ein gleicher Name beweist nicht, dass es dieselbe Person ist') + '\n' + qui.join('\n') };
+      }), fichier);
     });
-    parDate.forEach(function(j){
-      var jour = el('div', 'ag-jour'), marge = el('div', 'ag-date'), corps = el('div');
-      if(j.date){
-        var mois = quand(j.date, { month: 'short' });
-        if(j.date.slice(0, 4) !== String(new Date().getFullYear())) mois += ' ' + j.date.slice(0, 4);
-        marge.appendChild(el('strong', '', quand(j.date, { day: 'numeric' }).replace('.', '')));
-        marge.appendChild(el('span', '', quand(j.date, { weekday: 'short' })));
-        marge.appendChild(el('span', '', mois));
-      }
-      var avec = j.l.filter(function(x){ return x.fiches.length; }), sans = j.l.filter(function(x){ return !x.fiches.length; });
-      avec.forEach(function(x){ corps.appendChild(ligne(x, false, 'j')); });
-      if(sans.length) repli(corps, 'j' + j.date, sans.length + ' ' + (sans.length > 1
-        ? L(avec.length ? 'autres prévenus sans fiche' : 'prévenus sans fiche', 'Angeklagte ohne Karte')
-        : L(avec.length ? 'autre prévenu sans fiche' : 'prévenu sans fiche', 'Angeklagter ohne Karte')), false,
-        function(){ sans.forEach(function(x){ corps.appendChild(ligne(x, false, 'j')); }); });
-      jour.appendChild(marge);
-      jour.appendChild(corps);
-      zone.appendChild(jour);
-    });
+    return b;
   }
 
   function liste(zone){
@@ -157,41 +247,51 @@
     var g = racine.AgendaRepartir(vus, iso(new Date()));
     var tries = g.semaine.concat(g.suite, g.sansDate, g.passees);
     if(mot){
-      titre(zone, L('Résultats', 'Treffer'));
-      tries.forEach(function(x){ zone.appendChild(ligne(x, true, 'm')); });
+      titre(zone, L('Résultats', 'Treffer') + ' · ' + tries.length);
+      pages(zone, 'mot', tries, true, 'm');
       return;
     }
     /* Grand écran : à gauche ce qu'il faut suivre, à droite le calendrier. */
-    var cols = el('div', 'pa-cols'), suivre = el('div'), calendrier = el('div');
+    var cols = el('div', 'pa-cols'), suivre = el('div'), droite = el('div');
     cols.appendChild(suivre);
-    cols.appendChild(calendrier);
+    cols.appendChild(droite);
     zone.appendChild(cols);
     colonneSuivre(suivre, tries);
-    titre(calendrier, L('Cette semaine', 'Diese Woche') + ' · ' + g.semaine.length);
-    var legende = el('p', 'ag-s pa-legende');
-    legende.appendChild(el('span', 'pa-point'));
-    legende.appendChild(document.createTextNode(L('à suivre', 'im Blick')));
-    calendrier.appendChild(legende);
-    if(g.semaine.length) jours(calendrier, g.semaine);
-    else calendrier.appendChild(el('p', 'ag-vide', L('Aucune audience connue cette\u00a0semaine', 'Keine bekannte Verhandlung in dieser\u00a0Woche')));
-    [['suite', L('Semaines suivantes', 'Folgende Wochen'), g.suite, !g.semaine.length],
-     ['sansDate', L('Date non renseignée', 'Ohne Datum'), g.sansDate, false],
-     ['passees', L('Audiences passées', 'Vergangene Verhandlungen'), g.passees, false]].forEach(function(s){
-      if(s[2].length) repli(calendrier, s[0], s[1] + ' · ' + s[2].length, s[3], function(){ jours(calendrier, s[2]); });
-    });
+    calendrier(droite, tous);
+    ajuster(cols, suivre, droite, tous);
+  }
+
+  /* En deux colonnes, la droite ne descend pas plus bas que la gauche : on réduit sa liste de noms.
+     Une fiche ouverte à droite ne change pas le découpage, pour ne pas la faire changer de page. */
+  function ajuster(cols, suivre, droite, tous){
+    var ouverte = Object.keys(etat.detail).some(function(k){ return k.charAt(0) === 'j' && etat.detail[k]; });
+    if(ouverte || !suivre.offsetHeight || getComputedStyle(cols).display !== 'grid') return;
+    /* On mesure les hauteurs naturelles ; ensuite la grille les étire à la même hauteur. */
+    cols.style.alignItems = 'start';
+    /* La mesure se fait sur la première page : une dernière page, plus courte, fausserait le compte. */
+    var page = etat.page.jour, pageAutres = etat.page.autres;
+    etat.page.jour = etat.page.autres = 0;
+    function refaire(){ droite.textContent = ''; calendrier(droite, tous); }
+    for(var n = PAR_PAGE; n >= 1; n--){
+      etat.parJour = n;
+      refaire();
+      if(droite.offsetHeight <= suivre.offsetHeight) break;
+    }
+    etat.parJour = Math.max(n, 1);
+    etat.page.jour = page;
+    etat.page.autres = pageAutres;
+    if(page || pageAutres) refaire();
+    cols.style.alignItems = '';
   }
 
   /* Prévenus avec une fiche : professions réglementées d'abord, à venir avant les passées. */
   function colonneSuivre(zone, tries){
     var pro = function(x){ return x.fiches.some(function(m){ return reglee(m.f); }); };
-    var avec = tries.filter(function(x){ return x.fiches.length; });
-    var liste = avec.filter(pro).concat(avec.filter(function(x){ return !pro(x); }));
-    titre(zone, L('À suivre', 'Im Blick') + ' · ' + liste.length, 'ag-suivi');
-    if(!liste.length) zone.appendChild(el('p', 'ag-vide', L('Aucun prévenu avec une fiche', 'Kein Angeklagter mit Karte')));
-    liste.slice(0, 8).forEach(function(x){ zone.appendChild(ligne(x, true, 'p')); });
-    var reste = liste.slice(8);
-    if(reste.length) repli(zone, 'suivre', reste.length + ' ' + L(reste.length > 1 ? 'autres à suivre' : 'autre à suivre', 'weitere'), false,
-      function(){ reste.forEach(function(x){ zone.appendChild(ligne(x, true, 'p')); }); });
+    var avec = tries.filter(aFiche);
+    var rangees = avec.filter(pro).concat(avec.filter(function(x){ return !pro(x); }));
+    titre(zone, L('Cas potentiels à suivre', 'Mögliche Fälle im Blick') + ' · ' + rangees.length, 'ag-suivi');
+    if(!rangees.length) zone.appendChild(el('p', 'ag-vide', L('Aucun prévenu avec une fiche', 'Kein Angeklagter mit Karte')));
+    pages(zone, 'suivre', rangees, true, 'p');
   }
 
   /* Onglet « Prévenus » à côté du dépôt, qui reste tel quel. */
@@ -208,7 +308,7 @@
     panneau.style.display = 'none';
     vue.id = 'pa-vue';
     champ.type = 'search';
-    champ.addEventListener('input', function(){ etat.texte = champ.value; dessiner(); });
+    champ.addEventListener('input', function(){ etat.texte = champ.value; etat.page = {}; dessiner(); });
     barre.appendChild(champ);
     vue.appendChild(barre);
     vue.appendChild(el('div', 'pa-liste'));
@@ -280,14 +380,30 @@
   }
 
   var style = el('style');
-  style.textContent = '#pa-vue{margin-top:20px}.pa-carte{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 16px;margin:6px 0 18px;font-size:13.5px}'
+  style.textContent = '.pa-pages{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--card-border);padding:10px 0}.pa-pages .fa-b:disabled{opacity:.4;cursor:default}'
+    + '.pa-mois{display:flex;align-items:center;justify-content:space-between;margin:8px 0;text-transform:capitalize}'
+    + '.pa-grille{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.pa-sem{font-size:12px;color:var(--text-muted);text-align:center}'
+    + '.pa-jour{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;border:1px solid transparent;border-radius:8px;font:inherit;font-size:13px;color:var(--text-muted);background:none;padding:0}'
+    + 'button.pa-jour{cursor:pointer;color:var(--text);border-color:var(--card-border)}button.pa-jour.pa-suivi{border:2px solid var(--filet-suivi)}'
+    + '.pa-jour.pa-auj{text-decoration:underline;font-weight:700}button.pa-jour[aria-pressed="true"]{background:var(--text);color:var(--card-bg);border-color:var(--text)}.pa-nb{font-size:12px;font-weight:700;line-height:1}'
+    + '#pa-vue{margin-top:20px}.pa-carte{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 16px;margin:6px 0 18px;font-size:13.5px}'
     + '.pa-carte .ag-h{margin:0 0 4px}.pa-carte-actions{display:flex;flex-wrap:wrap;gap:8px}'
     + '#pa-vue .ag-tete.pa-tete{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:start;width:100%}'
     + '.pa-gauche{display:block;min-width:0}.pa-droite{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}'
     + '.pa-point{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--filet-suivi);border:1px solid var(--text);margin-right:6px}.pa-legende{margin:4px 0 8px}'
     + '@container (max-width:380px){#pa-vue .ag-tete.pa-tete{grid-template-columns:minmax(0,1fr)}.pa-droite{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;margin-top:4px}}#pa-vue .fa-bloc{margin:6px 0 2px}#pa-vue .ag-ligne{padding:12px 0}'
-    + '#pa-vue .pa-liste{container-type:inline-size}.pa-cols>div{min-width:0}@container (min-width:620px){.pa-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}}';
+    + '#pa-vue .pa-liste{container-type:inline-size}.pa-cols>div{min-width:0}@container (min-width:620px){.pa-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}}'
+    + '.pa-cols>div{display:flex;flex-direction:column;border:1px solid var(--card-border);border-radius:12px;padding:14px 16px}.pa-cols>div>.ag-h{align-self:flex-start}'
+    + '.pa-cols>div>.pa-pied,.pa-cols>div:first-child>.pa-pages:last-child{margin-top:auto}.pa-pied{padding-top:12px}.pa-pied .fa-b:disabled{opacity:.4;cursor:default}@container (max-width:619px){.pa-cols>div+div{margin-top:16px}}';
   document.head.appendChild(style);
+
+  var attente, largeur = racine.innerWidth;
+  racine.addEventListener('resize', function(){
+    if(racine.innerWidth === largeur) return;
+    largeur = racine.innerWidth;
+    clearTimeout(attente);
+    attente = setTimeout(function(){ etat.parJour = PAR_PAGE; etat.page.jour = etat.page.autres = 0; dessiner(); }, 150);
+  });
 
   racine.PrevenusAgenda = { dessiner: dessiner, carte: carte };
   installer();

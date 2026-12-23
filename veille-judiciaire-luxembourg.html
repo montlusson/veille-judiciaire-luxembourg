@@ -4930,12 +4930,12 @@ function _wwBuild(payload){
   const base = payload && payload.base, extra = (payload && payload.extra) || { rows: [], hidden: [] };
   if(!base || !Array.isArray(base.rows)) return null;
   const byId = new Map();
-  base.rows.forEach(r => byId.set(r[0], { id: r[0], last: r[1], first: r[2], cat: base.cats[r[3]] || '', headline: r[4] || '' }));
+  base.rows.forEach(r => byId.set(r[0], { id: r[0], last: r[1], first: r[2], cat: base.cats[r[3]] || '', headline: r[4] || '', sub: r[5] || [] }));
   (extra.hidden || []).forEach(id => byId.delete(id));
   /* Fiche modifiée : les champs que l'édition ne renseigne pas gardent leur valeur de base. */
   (extra.rows || []).forEach(r => {
     const prev = byId.get(r[0]) || {};
-    byId.set(r[0], { id: r[0], last: r[1], first: r[2], cat: r[3] || prev.cat || '', headline: r[4] || prev.headline || '' });
+    byId.set(r[0], { id: r[0], last: r[1], first: r[2], cat: r[3] || prev.cat || '', headline: r[4] || prev.headline || '', sub: r[5] && r[5].length ? r[5] : prev.sub || [] });
   });
   const map = new Map();
   byId.forEach(f => {
@@ -4963,7 +4963,7 @@ async function loadWhoswhoIndex(){
   if(_wwState === 'loading' || _wwState === 'ready') return;
   _wwState = 'loading';
   let payload = null, cached = null;
-  try { cached = await _feuillesTx('readonly', s => s.get('wwIndex'), WW_STORE); } catch(e){ /* cache absent */ }
+  try { cached = await _feuillesTx('readonly', s => s.get('wwIndex2'), WW_STORE); } catch(e){ /* cache absent */ }
   if(cached && Date.now() - cached.savedAt < WW_INDEX_TTL_MS) payload = cached.data;
   if(!payload){
     try {
@@ -4972,7 +4972,7 @@ async function loadWhoswhoIndex(){
       const res = await fetch(WW_INDEX_URL, { headers: { Authorization: 'Bearer ' + session.access_token }, cache: 'no-store' });
       if(!res.ok) throw new Error('HTTP ' + res.status);
       payload = await res.json();
-      _feuillesTx('readwrite', s => s.put({ key: 'wwIndex', savedAt: Date.now(), data: payload }), WW_STORE).catch(() => {});
+      _feuillesTx('readwrite', s => s.put({ key: 'wwIndex2', savedAt: Date.now(), data: payload }), WW_STORE).catch(() => {});
     } catch(e){
       console.warn('[whoswho] index de noms indisponible', e);
       payload = cached ? cached.data : null;   // à défaut, l'index expiré vaut mieux que rien
@@ -5015,7 +5015,7 @@ function _wwPills(nom){
     const label = [f.cat, f.headline].filter(Boolean).join(' — ');
     const title = (exact ? 'Fiche whoswho-lu : ' : 'Fiche whoswho-lu (prénom proche, homonymie possible) : ') + f.first + ' ' + f.last + (label ? ' — ' + label : '');
     const href = `${WHOSWHOLU_URL}/#personne=${encodeURIComponent(f.id)}`;
-    return `<a class="ww-pill${exact ? '' : ' is-probable'}" href="${escHtml(href)}" title="${escHtml(title)}">${WHOSWHO_ICON} ${currentLang === 'de' ? 'Karte' : 'Fiche'}${f.cat ? ' · ' + escHtml(f.cat) : ''}</a>`;
+    return `<a class="ww-pill${exact ? '' : ' is-probable'}" href="${escHtml(href)}" title="${escHtml(title)}">${WHOSWHO_ICON} ${currentLang === 'de' ? 'Karte' : 'Fiche'}${f.cat ? ' · ' + escHtml(window.FichesAffaires && FichesAffaires.actif ? FichesAffaires.qualites(f).join(', ') : f.cat) : ''}</a>`;
   }).join('');
 }
 function _wwEntryMatchCount(entry){
@@ -7516,9 +7516,10 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="recherche-transversale.js?v=20261222g"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
 <script src="tableau-de-bord.js?v=20261223d"></script>
-<script src="fiches-affaires.js?v=20261223d"></script>
+<script src="fiches-affaires.js?v=20261223e"></script>
 <script src="agenda-affaires.js?v=20261223d"></script>
-<script src="prevenus-agenda.js?v=20261223f"></script>
+<script src="ics-prevenus.js?v=20261223a"></script>
+<script src="prevenus-agenda.js?v=20261223l"></script>
 <script src="guide-pages.js?v=20261223d"></script>
 <script src="traduction-de.js?v=20261223"></script>
 <script>

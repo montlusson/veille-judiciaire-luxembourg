@@ -17,4 +17,10 @@ assert.strictEqual(f.reglementee({ cat: 'Politique', headline: 'Députée' }), f
 assert.strictEqual(f.profession({ cat: 'Justice', headline: 'avocate à la Cour' }), 'Avocate');
 assert.strictEqual(f.profession({ cat: 'Médecins', headline: '' }), 'Médecin');
 assert.strictEqual(f.profession({ cat: 'Politique', headline: 'Députée' }), '');
+assert.deepStrictEqual(f.qualites({ cat: 'Politique', sub: ['Élus locaux'], headline: 'Échevin' }), ['Élu local']);
+assert.deepStrictEqual(f.qualites({ cat: 'Politique', sub: ['Chambre des Députés'], headline: 'Députée' }), ['Députée']);
+assert.deepStrictEqual(f.qualites({ cat: 'Politique', sub: ['Chefs de service'], headline: '' }), ['Fonctionnaire · chef de service']);
+assert.deepStrictEqual(f.qualites({ cat: 'Économie', sub: ['Santé'], headline: '' }), ['Économie · Santé']);
+assert.deepStrictEqual(f.qualites({ cat: 'Politique', headline: '' }), ['Politique']);
+assert.strictEqual(f.reglementee({ cat: 'Professions réglementées', headline: '' }), true);
 console.log('ok');
