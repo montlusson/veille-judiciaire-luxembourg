@@ -51,7 +51,6 @@
     'Retirer':'Entfernen', 'Copié':'Kopiert', "Copier le numéro d'affaire":'Aktenzeichen kopieren',
     'Rechercher dans whoswho-lu':'In whoswho-lu suchen',
     'Chambres du Tribunal administratif':'Kammern des Verwaltungsgerichts',
-    'Cliquez sur une chambre ci-dessus pour voir le détail.':'Klicken Sie oben auf eine Kammer, um die Einzelheiten zu sehen.',
     "Aucune affaire surveillée pour l'instant.":'Noch keine Verfahren beobachtet.',
     'N° non trouvé dans les données actuelles':'Aktenzeichen in den aktuellen Daten nicht gefunden',
     'Vérifier manuellement sur justice.public.lu':'Auf justice.public.lu selbst prüfen',

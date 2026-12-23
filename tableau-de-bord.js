@@ -51,7 +51,7 @@
     + '.tb-bloc h2{font-size:17px;margin:0;white-space:nowrap}'
     /* Bandeaux aux couleurs de Reporter : bleu = les tribunaux, jaune du bouton Abo = mon suivi et l’équipe. */
     + '.tb-tete{display:flex;align-items:center;gap:10px;margin:0 0 4px;padding:12px 0 6px;color:var(--text);min-width:0}.tb-tete svg{flex:none}'
-    + '.tb-tete h2{color:inherit}.tb-tete small{min-width:0;font-size:12.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.tb-tete h2{color:inherit}'
     + '.tb-corps .tb-bloc .tb-tete h2{margin:0}'
     + '.tb-ligne{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:66px;padding:8px 0;border-top:1px solid var(--row-sep);overflow-wrap:anywhere}'
     + 'button.tb-ligne{cursor:pointer}button.tb-ligne:hover strong{text-decoration:underline}button.tb-ligne:focus-visible{outline:2px solid var(--accent-blue)}'
@@ -137,11 +137,8 @@
     return s;
   }
   function bloc(cle, titre, contenu, pied){
-    var sous = { audiences: L('Ce qui passe bientôt au tribunal', 'Was bald verhandelt wird'),
-      publications: L('Les derniers jugements parus', 'Die neuesten Urteile'),
-      sujets: L('Les noms que je surveille', 'Namen, die ich verfolge') }[cle] || L('Ce que les collègues ont noté', 'Was die Kollegen notiert haben');
     var perso = cle !== 'audiences' && cle !== 'publications';
-    var tete = el('div', { class: 'tb-tete' }, [icone(cle), el('h2', { text: titre }), el('small', { text: sous })]);
+    var tete = el('div', { class: 'tb-tete' }, [icone(cle), el('h2', { text: titre })]);
     return el('section', { class: perso ? 'tb-bloc tb-perso' : 'tb-bloc' }, [tete].concat(contenu, [pied ? el('div', { class: 'tb-pied' }, [pied]) : null]));
   }
   function bouton(texte, action){ return el('button', { class: 'btn btn-secondary', type: 'button', text: texte, click: action }); }

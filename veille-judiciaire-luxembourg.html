@@ -830,14 +830,6 @@ table.analyse-tbl tbody tr:hover{background:var(--row-sep);}
 .affaires-tabs-lg{padding:0;border-bottom:2px solid var(--card-border);background:none;margin-top:22px;gap:4px;}
 .affaires-tabs-lg .affaires-tab{padding:12px 22px;font-size:15px;font-weight:700;font-family:'Roboto Condensed','Arial Narrow',sans-serif;border-bottom-width:3px;}
 .affaires-tabs-lg .affaires-tab .tab-count{font-size:12px;}
-.affaires-subtabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
-.affaires-subtab{padding:6px 14px;border-radius:20px;font-size:12.5px;font-weight:600;cursor:pointer;border:1.5px solid var(--card-border);background:var(--card-bg);color:var(--text-muted);font-family:inherit;transition:all .15s;white-space:nowrap;}
-.affaires-subtab:hover{color:var(--text-main);}
-.affaires-subtab.active{background:var(--accent-blue);border-color:var(--accent-blue);color:#fff;}
-.affaires-subtab .tab-count{opacity:.8;font-weight:500;margin-left:3px;}
-.affaires-summary{display:flex;align-items:center;gap:18px;padding:8px 20px;background:var(--card-bg);border-bottom:1px solid var(--row-sep);flex-wrap:wrap;}
-.affaires-summary-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-faint);}
-.affaires-summary-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
 .affaires-group-row td{background:var(--row-sep) !important;padding:5px 10px !important;border-bottom:1px solid var(--card-border) !important;border-top:1px solid var(--card-border) !important;}
 .affaires-group-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);}
 .affaires-group-count{font-size:12px;font-weight:400;color:var(--text-faint);margin-left:8px;}
@@ -1090,7 +1082,7 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
    (et non à la fin du chargement) ; le script principal continue de le mettre à jour. */
 .tb-ancien{display:none !important;}
 </style>
-<link rel="stylesheet" href="uniforme.css?v=20261223">
+<link rel="stylesheet" href="uniforme.css?v=20261223c">
 </head>
 <body>
 
@@ -1839,46 +1831,10 @@ body.printing-decision #print-decision-area{display:block!important;color:#000;b
       </div>
 
       <!-- ── VUE "COUR ADM." : liste simple ── -->
-      <div id="affaires-view-cour" style="display:none;margin-top:20px;">
-        <div class="affaires-summary" id="affaires-summary-cour" aria-live="polite"></div>
-        <div class="u44">
-          <table class="affaires-table" role="grid">
-            <thead>
-              <tr>
-                <th class="u45">N° d'affaire</th>
-                <th class="u46">Demandeur</th>
-                <th>Matière</th>
-                <th class="u47">Défendeur / Ministère</th>
-                <th class="u46">Avocat</th>
-                <th class="u48">Stade</th>
-                <th class="u49"></th>
-              </tr>
-            </thead>
-            <tbody id="affaires-tbody-cour"></tbody>
-          </table>
-        </div>
-      </div>
+      <!-- ── VUES "COUR ADM." et "TRIBUNAL ADM." : agendas dessinés par agenda-affaires.js ── -->
+      <div id="affaires-view-cour" style="display:none;margin-top:20px;"></div>
 
-      <!-- ── VUE "TRIBUNAL ADM." : sous-onglets par chambre ── -->
-      <div id="affaires-view-tribunal" style="display:none;margin-top:20px;">
-        <div class="affaires-subtabs" id="tribunal-chambre-tabs" role="tablist" aria-label="Chambres du Tribunal administratif"></div>
-        <div class="u44">
-          <table class="affaires-table" role="grid">
-            <thead>
-              <tr>
-                <th class="u45">N° d'affaire</th>
-                <th class="u46">Demandeur</th>
-                <th>Matière</th>
-                <th class="u47">Défendeur / Ministère</th>
-                <th class="u46">Avocat</th>
-                <th class="u48">Stade</th>
-                <th class="u49"></th>
-              </tr>
-            </thead>
-            <tbody id="affaires-tbody-tribunal"></tbody>
-          </table>
-        </div>
-      </div>
+      <div id="affaires-view-tribunal" style="display:none;margin-top:20px;"></div>
 
     </section>
 
@@ -7099,11 +7055,9 @@ function _ragLinkWhoswho(professionId, candidat){
 }
 
 let _affairesFilter = 'all';
-let _tribunalChambreFilter = null;
 
 function setAffairesFilter(f){
   _affairesFilter = f;
-  _tribunalChambreFilter = null;
   document.querySelectorAll('.affaires-tab').forEach(t => {
     const active = t.dataset.filter === f;
     t.classList.toggle('active', active);
@@ -7122,12 +7076,6 @@ function _affairesData(){
 
 function _isCour(a){
   return a.juridiction === 'Cour adm.' || (!a.juridiction && a.num.endsWith('C'));
-}
-
-function computeStadeCounts(data){
-  const counts = { 'Mise en état':0, 'Plaidoirie':0, 'Délibéré':0 };
-  data.forEach(a => { if(counts[a.stade] !== undefined) counts[a.stade]++; });
-  return counts;
 }
 
 /* Semaine ISO d'une affaire = celle de son AUDIENCE (date_audience, extraite du PDF). Le repli sur
@@ -7192,45 +7140,6 @@ function renderAffaireRow(a, hideJur, celluleDecision){
 }
 
 
-function renderTribunalChambres(trib){
-  const jurOrder = ['Trib. 1re ch.','Trib. 2e ch.','Trib. 3e ch.','Trib. 4e ch.','Trib. 5e ch.','Trib. 6e ch.'];
-  const groups = new Map();
-  trib.forEach(a => {
-    const k = a.juridiction || 'Trib. adm.';
-    if(!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(a);
-  });
-  const sortedKeys = [...groups.keys()].sort((a,b) => {
-    const ia = jurOrder.indexOf(a), ib = jurOrder.indexOf(b);
-    if(ia !== -1 && ib !== -1) return ia - ib;
-    if(ia !== -1) return -1; if(ib !== -1) return 1;
-    return a.localeCompare(b);
-  });
-  const tabsEl = document.getElementById('tribunal-chambre-tabs');
-  if(tabsEl){
-    tabsEl.innerHTML = sortedKeys.map(k => {
-      const active = _tribunalChambreFilter === k;
-      return `<button class="affaires-subtab${active?' active':''}" role="tab" aria-selected="${active}" onclick="${escHtml(`setTribunalChambre(${JSON.stringify(k)})`)}">${escHtml(k)} <span class="tab-count">(${groups.get(k).length})</span></button>`;
-    }).join('');
-  }
-  const tbody = document.getElementById('affaires-tbody-tribunal');
-  if(!tbody) return;
-  if(_affairesMessage()){
-    tbody.innerHTML = `<tr><td colspan="5" style="padding:24px;text-align:center;">${escHtml(_affairesMessage())}</td></tr>`;
-    return;
-  }
-  if(!_tribunalChambreFilter || !groups.has(_tribunalChambreFilter)){
-    tbody.innerHTML = `<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--text-faint);">Cliquez sur une chambre ci-dessus pour voir le détail.</td></tr>`;
-    return;
-  }
-  tbody.innerHTML = groups.get(_tribunalChambreFilter).map(a => renderAffaireRow(a, true)).join('');
-}
-
-function setTribunalChambre(k){
-  _tribunalChambreFilter = k;
-  renderAffaires();
-}
-
 function renderAffaires(){
   const data = _affairesData();
   const cour = data.filter(a =>  _isCour(a));
@@ -7247,23 +7156,8 @@ function renderAffaires(){
   renderAffairesRecentes('affaires-recentes-cour', cour);
   renderAffairesRecentes('affaires-recentes-tribunal', trib);
 
-  if(_affairesFilter === 'cour'){
-    const summary = document.getElementById('affaires-summary-cour');
-    if(summary){
-      const counts = computeStadeCounts(cour);
-      const STADE_DOT = { 'Plaidoirie':'var(--accent-blue)', 'Mise en état':'#C0891A', 'Délibéré':'var(--success-fg)' };
-      summary.innerHTML = Object.entries(counts).filter(([,v])=>v>0).map(([k,v]) => `<span class="affaires-summary-item">
-        <span class="affaires-summary-dot" style="background:${STADE_DOT[k]||'var(--text-faint)'}"></span>
-        <strong style="color:var(--text-main);">${v}</strong>&nbsp;${escHtml(k.toLowerCase())}
-      </span>`).join('');
-    }
-    const tbody = document.getElementById('affaires-tbody-cour');
-    if(tbody) tbody.innerHTML = _affairesMessage()
-      ? `<tr><td colspan="7" style="padding:24px;text-align:center;">${escHtml(_affairesMessage())}</td></tr>`
-      : cour.map(a => renderAffaireRow(a, true)).join('');
-  } else if(_affairesFilter === 'tribunal'){
-    renderTribunalChambres(trib);
-  }
+  if(_affairesFilter === 'cour') AgendaCour.dessiner(cour, _affairesMessage());
+  else if(_affairesFilter === 'tribunal') AgendaTribunal.dessiner(trib, _affairesMessage());
 }
 
 /* Les cinq affaires à la date d'audience la plus récente (à défaut, semaine de dépôt). */
@@ -7605,7 +7499,8 @@ document.addEventListener('DOMContentLoaded', initAuth);
 <script src="dossiers.js?v=20261222c"></script>
 <script src="recherche-transversale.js?v=20261222g"></script>
 <script src="alerte-collecte.js?v=20261221e"></script>
-<script src="tableau-de-bord.js?v=20261223"></script>
+<script src="tableau-de-bord.js?v=20261223b"></script>
+<script src="agenda-affaires.js?v=20261223"></script>
 <script src="guide-pages.js?v=20261223"></script>
 <script src="traduction-de.js?v=20261221e"></script>
 <script>
